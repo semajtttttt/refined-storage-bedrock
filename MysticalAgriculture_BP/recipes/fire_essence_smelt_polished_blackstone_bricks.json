@@ -1,0 +1,49 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "ma:fire_essence_smelt_polished_blackstone_bricks"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "minecraft:polished_blackstone_bricks"
+   },
+   {
+    "item": "minecraft:polished_blackstone_bricks"
+   },
+   {
+    "item": "minecraft:polished_blackstone_bricks"
+   },
+   {
+    "item": "minecraft:polished_blackstone_bricks"
+   },
+   {
+    "item": "minecraft:polished_blackstone_bricks"
+   },
+   {
+    "item": "minecraft:polished_blackstone_bricks"
+   },
+   {
+    "item": "minecraft:polished_blackstone_bricks"
+   },
+   {
+    "item": "minecraft:polished_blackstone_bricks"
+   },
+   {
+    "item": "ma:fire_essence"
+   }
+  ],
+  "result": {
+   "item": "minecraft:cracked_polished_blackstone_bricks",
+   "count": 8
+  },
+  "unlock": [
+   {
+    "item": "ma:inferium_essence"
+   }
+  ]
+ }
+}

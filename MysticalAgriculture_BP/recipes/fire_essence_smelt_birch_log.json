@@ -1,0 +1,49 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "ma:fire_essence_smelt_birch_log"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "minecraft:birch_log"
+   },
+   {
+    "item": "minecraft:birch_log"
+   },
+   {
+    "item": "minecraft:birch_log"
+   },
+   {
+    "item": "minecraft:birch_log"
+   },
+   {
+    "item": "minecraft:birch_log"
+   },
+   {
+    "item": "minecraft:birch_log"
+   },
+   {
+    "item": "minecraft:birch_log"
+   },
+   {
+    "item": "minecraft:birch_log"
+   },
+   {
+    "item": "ma:fire_essence"
+   }
+  ],
+  "result": {
+   "item": "minecraft:charcoal",
+   "count": 8
+  },
+  "unlock": [
+   {
+    "item": "ma:inferium_essence"
+   }
+  ]
+ }
+}

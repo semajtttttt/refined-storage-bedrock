@@ -1,0 +1,31 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "ma:fire_essence_cow_to_cooked_beef"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "ma:cow_essence"
+   },
+   {
+    "item": "ma:cow_essence"
+   },
+   {
+    "item": "ma:fire_essence"
+   }
+  ],
+  "result": {
+   "item": "minecraft:cooked_beef",
+   "count": 4
+  },
+  "unlock": [
+   {
+    "item": "ma:inferium_essence"
+   }
+  ]
+ }
+}

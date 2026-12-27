@@ -2033,6 +2033,96 @@
   },
   "ma_crop3d_dirt": {
    "textures": "textures/blocks/ma_crop3d_dirt"
+  },
+  "ma_crop_sand_0": {
+   "textures": "textures/blocks/ma_crop_sand_0"
+  },
+  "ma_crop_sand_1": {
+   "textures": "textures/blocks/ma_crop_sand_1"
+  },
+  "ma_crop_sand_2": {
+   "textures": "textures/blocks/ma_crop_sand_2"
+  },
+  "ma_crop_sand_3": {
+   "textures": "textures/blocks/ma_crop_sand_3"
+  },
+  "ma_crop_sand_4": {
+   "textures": "textures/blocks/ma_crop_sand_4"
+  },
+  "ma_crop_sand_5": {
+   "textures": "textures/blocks/ma_crop_sand_5"
+  },
+  "ma_crop_sand_6": {
+   "textures": "textures/blocks/ma_crop_sand_6"
+  },
+  "ma_crop_sand_7": {
+   "textures": "textures/blocks/ma_crop_sand_7"
+  },
+  "ma_bonsai_ma_sand": {
+   "textures": "textures/blocks/ma_bonsai_ma_sand"
+  },
+  "ma_crop3d_sand": {
+   "textures": "textures/blocks/ma_crop3d_sand"
+  },
+  "ma_crop_fire_0": {
+   "textures": "textures/blocks/ma_crop_fire_0"
+  },
+  "ma_crop_fire_1": {
+   "textures": "textures/blocks/ma_crop_fire_1"
+  },
+  "ma_crop_fire_2": {
+   "textures": "textures/blocks/ma_crop_fire_2"
+  },
+  "ma_crop_fire_3": {
+   "textures": "textures/blocks/ma_crop_fire_3"
+  },
+  "ma_crop_fire_4": {
+   "textures": "textures/blocks/ma_crop_fire_4"
+  },
+  "ma_crop_fire_5": {
+   "textures": "textures/blocks/ma_crop_fire_5"
+  },
+  "ma_crop_fire_6": {
+   "textures": "textures/blocks/ma_crop_fire_6"
+  },
+  "ma_crop_fire_7": {
+   "textures": "textures/blocks/ma_crop_fire_7"
+  },
+  "ma_bonsai_ma_fire": {
+   "textures": "textures/blocks/ma_bonsai_ma_fire"
+  },
+  "ma_crop3d_fire": {
+   "textures": "textures/blocks/ma_crop3d_fire"
+  },
+  "ma_crop_water_0": {
+   "textures": "textures/blocks/ma_crop_water_0"
+  },
+  "ma_crop_water_1": {
+   "textures": "textures/blocks/ma_crop_water_1"
+  },
+  "ma_crop_water_2": {
+   "textures": "textures/blocks/ma_crop_water_2"
+  },
+  "ma_crop_water_3": {
+   "textures": "textures/blocks/ma_crop_water_3"
+  },
+  "ma_crop_water_4": {
+   "textures": "textures/blocks/ma_crop_water_4"
+  },
+  "ma_crop_water_5": {
+   "textures": "textures/blocks/ma_crop_water_5"
+  },
+  "ma_crop_water_6": {
+   "textures": "textures/blocks/ma_crop_water_6"
+  },
+  "ma_crop_water_7": {
+   "textures": "textures/blocks/ma_crop_water_7"
+  },
+  "ma_bonsai_ma_water": {
+   "textures": "textures/blocks/ma_bonsai_ma_water"
+  },
+  "ma_crop3d_water": {
+   "textures": "textures/blocks/ma_crop3d_water"
   }
  }
 }

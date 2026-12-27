@@ -1,0 +1,49 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "ma:fire_essence_smelt_cactus"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "minecraft:cactus"
+   },
+   {
+    "item": "minecraft:cactus"
+   },
+   {
+    "item": "minecraft:cactus"
+   },
+   {
+    "item": "minecraft:cactus"
+   },
+   {
+    "item": "minecraft:cactus"
+   },
+   {
+    "item": "minecraft:cactus"
+   },
+   {
+    "item": "minecraft:cactus"
+   },
+   {
+    "item": "minecraft:cactus"
+   },
+   {
+    "item": "ma:fire_essence"
+   }
+  ],
+  "result": {
+   "item": "minecraft:green_dye",
+   "count": 8
+  },
+  "unlock": [
+   {
+    "item": "ma:inferium_essence"
+   }
+  ]
+ }
+}

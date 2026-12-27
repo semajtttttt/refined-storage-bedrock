@@ -1,0 +1,49 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "ma:fire_essence_smelt_chorus_fruit"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "minecraft:chorus_fruit"
+   },
+   {
+    "item": "minecraft:chorus_fruit"
+   },
+   {
+    "item": "minecraft:chorus_fruit"
+   },
+   {
+    "item": "minecraft:chorus_fruit"
+   },
+   {
+    "item": "minecraft:chorus_fruit"
+   },
+   {
+    "item": "minecraft:chorus_fruit"
+   },
+   {
+    "item": "minecraft:chorus_fruit"
+   },
+   {
+    "item": "minecraft:chorus_fruit"
+   },
+   {
+    "item": "ma:fire_essence"
+   }
+  ],
+  "result": {
+   "item": "minecraft:popped_chorus_fruit",
+   "count": 8
+  },
+  "unlock": [
+   {
+    "item": "ma:inferium_essence"
+   }
+  ]
+ }
+}

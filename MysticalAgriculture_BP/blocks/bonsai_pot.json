@@ -1055,6 +1055,42 @@
      }
     }
    }
+,
+   {
+    "condition": "q.block_state('ma:plant_a') == 11 && q.block_state('ma:plant_b') == 1",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_sand",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   }
+,
+   {
+    "condition": "q.block_state('ma:plant_a') == 11 && q.block_state('ma:plant_b') == 2",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_fire",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   }
+,
+   {
+    "condition": "q.block_state('ma:plant_a') == 11 && q.block_state('ma:plant_b') == 3",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_water",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   }
   ]
  }
 }

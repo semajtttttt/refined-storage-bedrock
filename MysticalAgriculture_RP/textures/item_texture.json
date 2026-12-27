@@ -392,6 +392,24 @@
   },
   "ma_dirt_essence": {
    "textures": "textures/items/ma_dirt_essence"
+  },
+  "ma_sand_seeds": {
+   "textures": "textures/items/ma_sand_seeds"
+  },
+  "ma_sand_essence": {
+   "textures": "textures/items/ma_sand_essence"
+  },
+  "ma_fire_seeds": {
+   "textures": "textures/items/ma_fire_seeds"
+  },
+  "ma_fire_essence": {
+   "textures": "textures/items/ma_fire_essence"
+  },
+  "ma_water_seeds": {
+   "textures": "textures/items/ma_water_seeds"
+  },
+  "ma_water_essence": {
+   "textures": "textures/items/ma_water_essence"
   }
  }
 }
