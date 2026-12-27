@@ -1,0 +1,31 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "ma:polar_bear_essence_to_salmon"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "ma:polar_bear_essence"
+   },
+   {
+    "item": "ma:polar_bear_essence"
+   },
+   {
+    "item": "ma:polar_bear_essence"
+   }
+  ],
+  "result": {
+   "item": "minecraft:salmon",
+   "count": 4
+  },
+  "unlock": [
+   {
+    "item": "ma:polar_bear_essence"
+   }
+  ]
+ }
+}

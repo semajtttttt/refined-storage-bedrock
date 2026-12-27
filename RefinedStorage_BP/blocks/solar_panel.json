@@ -1,0 +1,435 @@
+{
+ "format_version": "1.21.50",
+ "minecraft:block": {
+  "description": {
+   "identifier": "rs:solar_panel",
+   "menu_category": {
+    "category": "construction"
+   },
+   "states": {
+    "rs:dyed": [
+     false,
+     true
+    ],
+    "rs:color": [
+     "white",
+     "orange",
+     "magenta",
+     "light_blue",
+     "yellow",
+     "lime",
+     "pink",
+     "gray",
+     "light_gray",
+     "cyan",
+     "purple",
+     "blue",
+     "brown",
+     "green",
+     "red",
+     "black"
+    ]
+   }
+  },
+  "components": {
+   "minecraft:display_name": "tile.rs:solar_panel.name",
+   "minecraft:geometry": "minecraft:geometry.full_block",
+   "minecraft:material_instances": {
+    "*": {
+     "texture": "rs_machine_casing",
+     "render_method": "opaque"
+    },
+    "north": {
+     "texture": "rs_solar_front",
+     "render_method": "opaque"
+    },
+    "up": {
+     "texture": "rs_solar_front",
+     "render_method": "opaque"
+    },
+    "south": {
+     "texture": "rs_solar_front",
+     "render_method": "opaque"
+    }
+   },
+   "minecraft:destructible_by_mining": {
+    "seconds_to_destroy": 1.2
+   },
+   "minecraft:destructible_by_explosion": {
+    "explosion_resistance": 3600.0
+   },
+   "minecraft:loot": "loot_tables/blocks/solar_panel.json",
+   "minecraft:light_emission": 3
+  },
+  "permutations": [
+   {
+    "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'white')",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "rs_machine_casing_white",
+       "render_method": "opaque"
+      },
+      "north": {
+       "texture": "rs_solar_front_white",
+       "render_method": "opaque"
+      },
+      "up": {
+       "texture": "rs_solar_front_white",
+       "render_method": "opaque"
+      },
+      "south": {
+       "texture": "rs_solar_front_white",
+       "render_method": "opaque"
+      }
+     }
+    }
+   },
+   {
+    "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'light_gray')",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "rs_machine_casing_light_gray",
+       "render_method": "opaque"
+      },
+      "north": {
+       "texture": "rs_solar_front_light_gray",
+       "render_method": "opaque"
+      },
+      "up": {
+       "texture": "rs_solar_front_light_gray",
+       "render_method": "opaque"
+      },
+      "south": {
+       "texture": "rs_solar_front_light_gray",
+       "render_method": "opaque"
+      }
+     }
+    }
+   },
+   {
+    "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'gray')",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "rs_machine_casing_gray",
+       "render_method": "opaque"
+      },
+      "north": {
+       "texture": "rs_solar_front_gray",
+       "render_method": "opaque"
+      },
+      "up": {
+       "texture": "rs_solar_front_gray",
+       "render_method": "opaque"
+      },
+      "south": {
+       "texture": "rs_solar_front_gray",
+       "render_method": "opaque"
+      }
+     }
+    }
+   },
+   {
+    "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'black')",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "rs_machine_casing_black",
+       "render_method": "opaque"
+      },
+      "north": {
+       "texture": "rs_solar_front_black",
+       "render_method": "opaque"
+      },
+      "up": {
+       "texture": "rs_solar_front_black",
+       "render_method": "opaque"
+      },
+      "south": {
+       "texture": "rs_solar_front_black",
+       "render_method": "opaque"
+      }
+     }
+    }
+   },
+   {
+    "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'brown')",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "rs_machine_casing_brown",
+       "render_method": "opaque"
+      },
+      "north": {
+       "texture": "rs_solar_front_brown",
+       "render_method": "opaque"
+      },
+      "up": {
+       "texture": "rs_solar_front_brown",
+       "render_method": "opaque"
+      },
+      "south": {
+       "texture": "rs_solar_front_brown",
+       "render_method": "opaque"
+      }
+     }
+    }
+   },
+   {
+    "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'red')",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "rs_machine_casing_red",
+       "render_method": "opaque"
+      },
+      "north": {
+       "texture": "rs_solar_front_red",
+       "render_method": "opaque"
+      },
+      "up": {
+       "texture": "rs_solar_front_red",
+       "render_method": "opaque"
+      },
+      "south": {
+       "texture": "rs_solar_front_red",
+       "render_method": "opaque"
+      }
+     }
+    }
+   },
+   {
+    "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'orange')",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "rs_machine_casing_orange",
+       "render_method": "opaque"
+      },
+      "north": {
+       "texture": "rs_solar_front_orange",
+       "render_method": "opaque"
+      },
+      "up": {
+       "texture": "rs_solar_front_orange",
+       "render_method": "opaque"
+      },
+      "south": {
+       "texture": "rs_solar_front_orange",
+       "render_method": "opaque"
+      }
+     }
+    }
+   },
+   {
+    "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'yellow')",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "rs_machine_casing_yellow",
+       "render_method": "opaque"
+      },
+      "north": {
+       "texture": "rs_solar_front_yellow",
+       "render_method": "opaque"
+      },
+      "up": {
+       "texture": "rs_solar_front_yellow",
+       "render_method": "opaque"
+      },
+      "south": {
+       "texture": "rs_solar_front_yellow",
+       "render_method": "opaque"
+      }
+     }
+    }
+   },
+   {
+    "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'lime')",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "rs_machine_casing_lime",
+       "render_method": "opaque"
+      },
+      "north": {
+       "texture": "rs_solar_front_lime",
+       "render_method": "opaque"
+      },
+      "up": {
+       "texture": "rs_solar_front_lime",
+       "render_method": "opaque"
+      },
+      "south": {
+       "texture": "rs_solar_front_lime",
+       "render_method": "opaque"
+      }
+     }
+    }
+   },
+   {
+    "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'green')",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "rs_machine_casing_green",
+       "render_method": "opaque"
+      },
+      "north": {
+       "texture": "rs_solar_front_green",
+       "render_method": "opaque"
+      },
+      "up": {
+       "texture": "rs_solar_front_green",
+       "render_method": "opaque"
+      },
+      "south": {
+       "texture": "rs_solar_front_green",
+       "render_method": "opaque"
+      }
+     }
+    }
+   },
+   {
+    "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'cyan')",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "rs_machine_casing_cyan",
+       "render_method": "opaque"
+      },
+      "north": {
+       "texture": "rs_solar_front_cyan",
+       "render_method": "opaque"
+      },
+      "up": {
+       "texture": "rs_solar_front_cyan",
+       "render_method": "opaque"
+      },
+      "south": {
+       "texture": "rs_solar_front_cyan",
+       "render_method": "opaque"
+      }
+     }
+    }
+   },
+   {
+    "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'light_blue')",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "rs_machine_casing_light_blue",
+       "render_method": "opaque"
+      },
+      "north": {
+       "texture": "rs_solar_front_light_blue",
+       "render_method": "opaque"
+      },
+      "up": {
+       "texture": "rs_solar_front_light_blue",
+       "render_method": "opaque"
+      },
+      "south": {
+       "texture": "rs_solar_front_light_blue",
+       "render_method": "opaque"
+      }
+     }
+    }
+   },
+   {
+    "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'blue')",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "rs_machine_casing_blue",
+       "render_method": "opaque"
+      },
+      "north": {
+       "texture": "rs_solar_front_blue",
+       "render_method": "opaque"
+      },
+      "up": {
+       "texture": "rs_solar_front_blue",
+       "render_method": "opaque"
+      },
+      "south": {
+       "texture": "rs_solar_front_blue",
+       "render_method": "opaque"
+      }
+     }
+    }
+   },
+   {
+    "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'purple')",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "rs_machine_casing_purple",
+       "render_method": "opaque"
+      },
+      "north": {
+       "texture": "rs_solar_front_purple",
+       "render_method": "opaque"
+      },
+      "up": {
+       "texture": "rs_solar_front_purple",
+       "render_method": "opaque"
+      },
+      "south": {
+       "texture": "rs_solar_front_purple",
+       "render_method": "opaque"
+      }
+     }
+    }
+   },
+   {
+    "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'magenta')",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "rs_machine_casing_magenta",
+       "render_method": "opaque"
+      },
+      "north": {
+       "texture": "rs_solar_front_magenta",
+       "render_method": "opaque"
+      },
+      "up": {
+       "texture": "rs_solar_front_magenta",
+       "render_method": "opaque"
+      },
+      "south": {
+       "texture": "rs_solar_front_magenta",
+       "render_method": "opaque"
+      }
+     }
+    }
+   },
+   {
+    "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'pink')",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "rs_machine_casing_pink",
+       "render_method": "opaque"
+      },
+      "north": {
+       "texture": "rs_solar_front_pink",
+       "render_method": "opaque"
+      },
+      "up": {
+       "texture": "rs_solar_front_pink",
+       "render_method": "opaque"
+      },
+      "south": {
+       "texture": "rs_solar_front_pink",
+       "render_method": "opaque"
+      }
+     }
+    }
+   }
+  ]
+ }
+}

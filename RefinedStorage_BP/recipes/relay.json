@@ -1,0 +1,36 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "rs:relay"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "QQQ",
+      "R R",
+      "CCC"
+    ],
+    "key": {
+      "Q": {
+        "item": "rs:quartz_enriched_iron"
+      },
+      "R": {
+        "item": "minecraft:repeater"
+      },
+      "C": {
+        "item": "rs:cable"
+      }
+    },
+    "unlock": [
+      {
+        "item": "rs:cable"
+      }
+    ],
+    "result": {
+      "item": "rs:relay",
+      "count": 1
+    }
+  }
+}

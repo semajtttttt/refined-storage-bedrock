@@ -1,0 +1,3694 @@
+/**
+ * Live Container Engine v3 for Refined Storage Bedrock.
+ *
+ * Backs Grid / Crafting Grid / Fluid Grid / Disk Drive blocks with invisible
+ * native container entities, rendered through the custom chest screens in
+ * RefinedStorage_RP/ui/rs_screens.json (title-routed by entity nameTag).
+ *
+ * Interaction model (mirrors the proven ASN/AE2 approach):
+ *   - Storage view slots hold FAKE display stacks: a real ItemStack marked
+ *     with a hidden lore marker plus a "N in network" lore line. They are
+ *     never real withdrawals — taking one just signals "withdraw stackSize".
+ *   - A divergence between a display slot's expected and physical content is
+ *     the player's click: missing/changed => take; real item present =>
+ *     deposit (absorbed into the network immediately, slot cleared).
+ *   - The view is only rebuilt when contents actually change (or on a slow
+ *     periodic reconciliation), so nothing churns while the screen is open.
+ *   - The crafting matrix holds REAL items that physically live inside the
+ *     grid. The output slot is a display stack: taking it performs the craft.
+ *   - Stray UI/display items are stripped from players' cursor + inventory.
+ */
+
+import { parsePosKey, posKey, prettyId, UPGRADE_ITEMS, DEVICE_UPGRADE_SLOTS , substitutePool } from "../config.js";
+import { getDiskSpec, isAnyDiskType } from "../storage/diskManager.js";
+import { defaultDeviceConfig } from "../devices/deviceRegistry.js";
+import {
+  buildItemStacks,
+  deserializeItem,
+  getItemSignature,
+  serializeItem,
+} from "../storage/itemSerializer.js";
+import { discoverNetwork } from "../network/networkGraph.js";
+import { matchCraftingGrid, listCraftableRecipes, findRecipeByOutput } from "../crafting/craftingMatcher.js";
+import { machineForProcessing, smeltInputFor } from "../devices/workstationRecipes.js";
+
+export const RS_GRID_ENTITY = "rs:grid_ui";
+export const RS_DRIVE_ENTITY = "rs:disk_drive_ui";
+export const RS_PATTERN_ENTITY = "rs:pattern_ui";
+export const RS_CRAFTER_ENTITY = "rs:crafter_ui";
+export const RS_IO_ENTITY = "rs:io_ui";
+export const RS_FURNACE_ENTITY = "rs:furnace_ui";
+export const RS_SMITHING_ENTITY = "rs:smithing_ui";
+export const RS_ANVIL_ENTITY = "rs:anvil_ui";
+export const RS_ENCHANTING_ENTITY = "rs:enchanting_ui";
+
+export function entityTypeForBlock(blockTypeId) {
+  if (blockTypeId === "rs:crafting_grid") return "rs:crafting_grid_ui";
+  if (blockTypeId === "rs:fluid_grid") return "rs:fluid_grid_ui";
+  if (blockTypeId === "rs:disk_drive") return RS_DRIVE_ENTITY;
+  if (blockTypeId === "rs:pattern_terminal") return RS_PATTERN_ENTITY;
+  if (blockTypeId === "rs:crafter") return RS_CRAFTER_ENTITY;
+  if (blockTypeId === "rs:furnace") return RS_FURNACE_ENTITY;
+  if (blockTypeId === "rs:smithing_table") return RS_SMITHING_ENTITY;
+  if (blockTypeId === "rs:anvil") return RS_ANVIL_ENTITY;
+  if (blockTypeId === "rs:enchanting_table") return RS_ENCHANTING_ENTITY;
+  if (
+    blockTypeId === "rs:importer" ||
+    blockTypeId === "rs:exporter" ||
+    blockTypeId === "rs:external_storage" ||
+    blockTypeId === "rs:fluid_importer" ||
+    blockTypeId === "rs:fluid_exporter"
+  ) {
+    return RS_IO_ENTITY;
+  }
+  return RS_GRID_ENTITY;
+}
+
+const GRID_ENTITY_TYPES = [
+  "rs:grid_ui",
+  "rs:crafting_grid_ui",
+  "rs:fluid_grid_ui",
+  RS_PATTERN_ENTITY,
+  RS_CRAFTER_ENTITY,
+  RS_IO_ENTITY,
+  RS_FURNACE_ENTITY,
+  RS_SMITHING_ENTITY,
+  RS_ANVIL_ENTITY,
+  RS_ENCHANTING_ENTITY,
+];
+
+export const UI_ITEMS = {
+  SCROLL_UP: "rs:ui_scroll_up",
+  SCROLL_DOWN: "rs:ui_scroll_down",
+  SORT_MODE: "rs:ui_sort_mode",
+  SORT_DIR: "rs:ui_sort_dir",
+  DEPOSIT_ALL: "rs:ui_deposit_all",
+  CLEAR_CRAFT: "rs:ui_clear_craft",
+  CRAFT_ARROW: "rs:ui_craft_arrow",
+  FILLER: "rs:ui_filler",
+  DRIVE_INFO: "rs:ui_drive_info",
+  TAKE_AMOUNT: "rs:ui_list_type",
+  SEARCH: "rs:ui_search",
+  RECIPE_BOOK: "rs:ui_tab_switch",
+  REDSTONE: "rs:ui_redstone",
+  MODE: "rs:ui_sort_mode",
+  POWER: "rs:ui_power",
+  FLAME: "rs:ui_flame",
+  LOCK: "rs:ui_lock",
+  ENCODE: "rs:ui_encode",
+};
+
+const ALL_UI_ITEM_IDS = new Set(Object.values(UI_ITEMS));
+
+// Hidden marker placed as the first lore line of every display stack. The
+// format codes render no visible text, but we can read it back via getLore().
+const DISPLAY_MARKER = "§r§s§r";
+const ENGINE_LORE_PREFIX = "§8RS: ";
+const CUSTOM_RECIPES_KEY = "rs:custom_recipes";
+const STATE_PREFIX = "rs:uistate:";
+const SCAN_INTERVAL = 3;
+const NETWORK_CACHE_TTL = 20;
+const REVISION_INTERVAL = 4; // scans between network-content polls (~0.6s)
+const STACK_SIZES = [1, 8, 64];
+
+// ---------------------------------------------------------------------------
+// Layouts — slot indices inside the 64-slot entity inventory, matching
+// RefinedStorage_RP/ui/rs_screens.json.
+// ---------------------------------------------------------------------------
+
+function storageRange(start, end) {
+  const out = [];
+  for (let i = start; i <= end; i++) out.push(i);
+  return out;
+}
+
+// Controls live at the TOP of the 64-slot container so the storage view can
+// grow to a full 9x6 page (slots 0-53) without reindexing the matrix/output
+// region that crafting & pattern screens share at 27-40.
+const CTRL = {
+  prev: 81,
+  next: 82,
+  sortMode: 83,
+  sortDir: 84,
+  depositAll: 85,
+  takeAmount: 86,
+  search: 87,
+  recipeBook: 88,
+  craftRequests: 89,
+};
+
+const GRID_LAYOUT = {
+  crafting: false,
+  fluid: false,
+  storage: storageRange(0, 80), // 9x9 page
+  matrix: [],
+  output: -1,
+  clear: -1,
+  arrow: -1,
+  controls: CTRL,
+  pageSize: 81,
+};
+
+const FLUID_LAYOUT = { ...GRID_LAYOUT, fluid: true };
+
+// Crafting/pattern screens keep their own control block ABOVE the 62-slot
+// grid control range: storage (0-53) + matrix (54-62) + output row (63-67)
+// + controls (68-76) in an 80-slot entity.
+const CTRL_CRAFT = {
+  prev: 92,
+  next: 93,
+  sortMode: 94,
+  sortDir: 95,
+  depositAll: 96,
+  takeAmount: 97,
+  search: 98,
+  recipeBook: 99,
+  craftRequests: 100,
+};
+
+const CRAFTING_LAYOUT = {
+  crafting: true,
+  fluid: false,
+  storage: storageRange(0, 80), // 9x9 page
+  matrix: storageRange(81, 89),
+  output: 90,
+  clear: 91,
+  arrow: -1,
+  controls: CTRL_CRAFT,
+  pageSize: 81,
+};
+
+// Pattern Grid: the crafting layout plus an Encode button (slot 66, next to
+// the output slot) that writes the matrix's recipe onto a blank rs:pattern.
+const PATTERN_LAYOUT = {
+  ...CRAFTING_LAYOUT,
+  patternSlot: 101, // blank rs:pattern items live here; encode writes back into it
+  controls: { ...CTRL_CRAFT, encode: 102, encodeProc: 103 },
+};
+
+// Device screens: real slots, no storage view. Patterns/upgrades/filters are
+// physical items living in the entity inventory, mirrored into the device
+// config every scan so the tick logic keeps working unchanged.
+const CRAFTER_DEV_LAYOUT = {
+  device: "crafter",
+  crafting: false,
+  fluid: false,
+  storage: [],
+  matrix: [],
+  patterns: storageRange(0, 8),
+  upgrades: storageRange(9, 12),
+  filters: [],
+  output: -1,
+  clear: -1,
+  arrow: -1,
+  controls: { enabled: 13, lockMode: 14, redstone: 15, info: 16 },
+  pageSize: 0,
+};
+
+const IO_DEV_LAYOUT = {
+  device: "io",
+  crafting: false,
+  fluid: false,
+  storage: [],
+  matrix: [],
+  patterns: [],
+  upgrades: storageRange(9, 12),
+  filters: storageRange(0, 8),
+  output: -1,
+  clear: -1,
+  arrow: -1,
+  controls: { filterMode: 13, mode: 14, enabled: 15, redstone: 16, info: 17 },
+  pageSize: 0,
+};
+
+const FLUID_IO_DEV_LAYOUT = {
+  device: "fluid_io",
+  crafting: false,
+  fluid: false,
+  storage: [],
+  matrix: [],
+  patterns: [],
+  upgrades: storageRange(1, 4),
+  filters: [0],
+  output: -1,
+  clear: -1,
+  arrow: -1,
+  controls: { enabled: 5, redstone: 6, info: 7 },
+  pageSize: 0,
+};
+
+// Network workstations: real work slots fed by the automation engine from the
+// network; upgrade column on the right; progress rendered as control icons.
+const FURNACE_DEV_LAYOUT = {
+  device: "furnace",
+  crafting: false,
+  fluid: false,
+  storage: [],
+  matrix: [],
+  work: [0, 1, 2], // input, fuel, output
+  patterns: [],
+  upgrades: storageRange(8, 11),
+  filters: storageRange(13, 16),
+  output: -1,
+  clear: -1,
+  arrow: -1,
+  controls: { flame: 3, progress: 4, enabled: 5, redstone: 6, info: 7, filterMode: 12 },
+  pageSize: 0,
+  depositStrays: true,
+};
+
+const SMITHING_DEV_LAYOUT = {
+  device: "smithing",
+  crafting: false,
+  fluid: false,
+  storage: [],
+  matrix: [],
+  work: [0, 1, 2, 3], // template, base, addition, result
+  patterns: [],
+  upgrades: storageRange(8, 11),
+  filters: [],
+  output: -1,
+  clear: -1,
+  arrow: -1,
+  controls: { progress: 4, enabled: 5, redstone: 6, info: 7 },
+  pageSize: 0,
+  depositStrays: true,
+};
+
+const ANVIL_DEV_LAYOUT = {
+  device: "anvil",
+  crafting: false,
+  fluid: false,
+  storage: [],
+  matrix: [],
+  work: [0, 1, 2], // item, material, result
+  patterns: [],
+  upgrades: storageRange(7, 10),
+  filters: [],
+  output: -1,
+  clear: -1,
+  arrow: -1,
+  controls: { progress: 3, enabled: 4, redstone: 5, info: 6 },
+  pageSize: 0,
+  depositStrays: true,
+};
+
+const ENCHANTING_DEV_LAYOUT = {
+  device: "enchanting",
+  crafting: false,
+  fluid: false,
+  storage: [],
+  matrix: [],
+  work: [0, 1, 2], // item, lapis, result
+  patterns: [],
+  upgrades: storageRange(7, 10),
+  filters: [],
+  output: -1,
+  clear: -1,
+  arrow: -1,
+  controls: { progress: 3, enabled: 4, redstone: 5, info: 6 },
+  pageSize: 0,
+  depositStrays: true,
+};
+
+const WORKSTATION_LAYOUTS = {
+  furnace: FURNACE_DEV_LAYOUT,
+  smithing: SMITHING_DEV_LAYOUT,
+  anvil: ANVIL_DEV_LAYOUT,
+  enchanting: ENCHANTING_DEV_LAYOUT,
+};
+
+function layoutForBlock(blockTypeId) {
+  if (blockTypeId === "rs:crafting_grid") return CRAFTING_LAYOUT;
+  if (blockTypeId === "rs:fluid_grid") return FLUID_LAYOUT;
+  if (blockTypeId === "rs:pattern_terminal") return PATTERN_LAYOUT;
+  if (blockTypeId === "rs:crafter") return CRAFTER_DEV_LAYOUT;
+  if (blockTypeId === "rs:furnace") return FURNACE_DEV_LAYOUT;
+  if (blockTypeId === "rs:smithing_table") return SMITHING_DEV_LAYOUT;
+  if (blockTypeId === "rs:anvil") return ANVIL_DEV_LAYOUT;
+  if (blockTypeId === "rs:enchanting_table") return ENCHANTING_DEV_LAYOUT;
+  if (blockTypeId === "rs:fluid_importer" || blockTypeId === "rs:fluid_exporter") {
+    return FLUID_IO_DEV_LAYOUT;
+  }
+  if (
+    blockTypeId === "rs:importer" ||
+    blockTypeId === "rs:exporter" ||
+    blockTypeId === "rs:external_storage"
+  ) {
+    return IO_DEV_LAYOUT;
+  }
+  return GRID_LAYOUT;
+}
+
+function titleForBlock(blockTypeId) {
+  // The entity nameTag IS the container title; chest_screen.json routes on it.
+  // Pretty display names — also what the player sees as the floating entity name.
+  switch (blockTypeId) {
+    case "rs:grid":
+      return "Grid";
+    case "rs:crafting_grid":
+      return "Crafting Grid";
+    case "rs:fluid_grid":
+      return "Fluid Grid";
+    case "rs:disk_drive":
+      return "Disk Drive";
+    case "rs:pattern_terminal":
+      return "Pattern Grid";
+    case "rs:crafter":
+      return "Crafter";
+    case "rs:importer":
+      return "Importer";
+    case "rs:exporter":
+      return "Exporter";
+    case "rs:external_storage":
+      return "External Storage";
+    case "rs:fluid_importer":
+      return "Fluid Importer";
+    case "rs:fluid_exporter":
+      return "Fluid Exporter";
+    case "rs:furnace":
+      return "RS Furnace";
+    case "rs:smithing_table":
+      return "RS Smithing Table";
+    case "rs:anvil":
+      return "RS Anvil";
+    case "rs:enchanting_table":
+      return "RS Enchanting Table";
+    default:
+      return null;
+  }
+}
+
+function isUiItem(typeId) {
+  return typeof typeId === "string" && (ALL_UI_ITEM_IDS.has(typeId) || typeId.startsWith("rs:ui_"));
+}
+
+function compactCount(n) {
+  if (n >= 1000000) return `${(n / 1000000).toFixed(1)}M`;
+  if (n >= 10000) return `${Math.round(n / 1000)}k`;
+  if (n >= 1000) return `${(n / 1000).toFixed(1)}k`;
+  return `${n}`;
+}
+
+export class LiveContainerEngine {
+  constructor(deps) {
+    this.store = deps.store;
+    this.networkManager = deps.networkManager;
+    this.diskManager = deps.diskManager;
+    this.fluidRegistry = deps.fluidRegistry;
+    this.deviceRegistry = deps.deviceRegistry || null;
+    this.iconResolver = deps.iconResolver || null;
+    this.ItemStack = deps.ItemStack;
+    this.EnchantmentTypes = deps.EnchantmentTypes || null;
+    this.runtime = new Map();
+    this._system = null;
+  }
+
+  // ---------- helpers ----------
+
+  _log(msg, warn = false) {
+    // console.warn raises the in-game content-log toast; routine diagnostics
+    // stay at info level so they only appear in the on-disk log.
+    (warn ? console.warn : console.log)(`[RS-LiveUI] ${msg}`);
+  }
+
+  _logAt(rt, msg, warn = false) {
+    (warn ? console.warn : console.log)(`[RS-LiveUI] ${rt.posTag || "?"} ${msg}`);
+  }
+
+  _stateKey(key) {
+    return `${STATE_PREFIX}${key}`;
+  }
+
+  getState(key) {
+    const def = { scroll: 0, sortMode: "count", sortDir: "desc", stackSize: 64, query: "", view: "storage" };
+    const raw = this.store.get(this._stateKey(key));
+    if (raw && typeof raw === "object") return { ...def, ...raw };
+    return { ...def };
+  }
+
+  saveState(key, state) {
+    this.store.set(this._stateKey(key), state);
+  }
+
+  deleteState(key) {
+    this.store.delete(this._stateKey(key));
+  }
+
+  _runtimeFor(entityId) {
+    let rt = this.runtime.get(entityId);
+    if (!rt) {
+      rt = {
+        view: new Map(), // slot -> { sig }
+        entries: [], // last rendered display list
+        output: null,
+        network: null,
+        networkTick: -999,
+        revTick: -999,
+        revHash: "",
+        tick: 0,
+        controlsReady: false,
+        forceRefresh: true,
+        busy: false,
+        posTag: "?",
+      };
+      this.runtime.set(entityId, rt);
+    }
+    return rt;
+  }
+
+  _controlStack(typeId, name, amount = 1) {
+    const stack = new this.ItemStack(typeId, 1);
+    stack.nameTag = name;
+    if (amount > 1) {
+      try {
+        stack.amount = amount;
+      } catch (e) {}
+    }
+    return stack;
+  }
+
+  // Strip the hidden display marker + engine lore lines before serialization.
+  _stripDisplayLore(item) {
+    if (!item || typeof item.getLore !== "function") return item;
+    const lore = item.getLore() || [];
+    if (!lore.length) return item;
+    const kept = lore.filter(
+      (l) =>
+        typeof l === "string" &&
+        !l.startsWith(DISPLAY_MARKER) &&
+        !l.startsWith(ENGINE_LORE_PREFIX)
+    );
+    if (kept.length === lore.length) return item;
+    const clone = item.clone();
+    clone.setLore(kept);
+    return clone;
+  }
+
+  _isDisplayItem(item) {
+    if (!item || typeof item.getLore !== "function") return false;
+    const lore = item.getLore() || [];
+    return lore.length > 0 && typeof lore[0] === "string" && lore[0].startsWith(DISPLAY_MARKER);
+  }
+
+  _serializeClean(item) {
+    return serializeItem(this._stripDisplayLore(item));
+  }
+
+  _sigOf(item) {
+    if (!item) return null;
+    try {
+      return getItemSignature(this._serializeClean(item));
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /** The sig a display item's marker line embeds — equals the sig recorded at
+      render time (computed before the marker+hint lore exists, so _sigOf on
+      the physical stack won't match it). */
+  _markerSig(item) {
+    if (!item) return null;
+    try {
+      const lore = item.getLore() || [];
+      return typeof lore[0] === "string" && lore[0].startsWith(DISPLAY_MARKER)
+        ? lore[0].slice(DISPLAY_MARKER.length)
+        : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  findEntityAt(dimension, center, entityType) {
+    try {
+      // 0.55 keeps the lookup inside this block — adjacent device entities
+      // (1 block apart) must not satisfy the check.
+      const found = dimension.getEntities({
+        type: entityType,
+        location: center,
+        maxDistance: 0.55,
+      });
+      return found && found.length > 0 ? found[0] : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  ensureEntity(dimension, blockPos, entityType, blockTypeId) {
+    const center = { x: blockPos.x + 0.5, y: blockPos.y + 0.5, z: blockPos.z + 0.5 };
+    const existing = this.findEntityAt(dimension, center, entityType);
+    if (existing) return existing;
+    try {
+      // Spawn at the block's bottom-center (like ASN) so the collision box
+      // sits inside the block rather than floating half a block above it.
+      const entity = dimension.spawnEntity(entityType, {
+        x: center.x,
+        y: blockPos.y,
+        z: center.z,
+      });
+      entity.nameTag = titleForBlock(blockTypeId);
+      this._log(`spawned ${entityType} at ${blockPos.x},${blockPos.y},${blockPos.z}`);
+      // A fresh drive entity has an empty container but the drive's slots are
+      // persisted in world storage — rebuild the disk items so a recreated
+      // entity doesn't lose its disks.
+      if (entityType === RS_DRIVE_ENTITY && this.networkManager && this.ItemStack) {
+        try {
+          const key = posKey(dimension.id, blockPos);
+          const saved = this.networkManager.getDriveSlots(key);
+          const inv = entity.getComponent("minecraft:inventory")?.container;
+          if (inv && Array.isArray(saved) && saved.some(Boolean)) {
+            let restored = 0;
+            for (let i = 0; i < 8 && i < saved.length; i++) {
+              const rec = saved[i];
+              if (!rec || !rec.typeId) continue;
+              try {
+                const it = new this.ItemStack(rec.typeId, 1);
+                if (rec.diskId) it.setDynamicProperty("rs:disk_id", rec.diskId);
+                inv.setItem(i, it);
+                restored += 1;
+              } catch (e) {}
+            }
+            if (restored) this._log(`drive ${key}: restored ${restored} disk(s) into fresh entity`);
+          }
+        } catch (e) {}
+      }
+      return entity;
+    } catch (e) {
+      this._log(`spawn failed for ${entityType}: ${e?.message || e}`, true);
+      return null;
+    }
+  }
+
+  _getNetwork(dim, pos, rt, currentTick) {
+    if (rt.network && currentTick - rt.networkTick < NETWORK_CACHE_TTL) return rt.network;
+    try {
+      rt.network = discoverNetwork(dim, pos);
+    } catch (e) {
+      rt.network = null;
+    }
+    rt.networkTick = currentTick;
+    return rt.network;
+  }
+
+  _nearestPlayer(dim, blockPos, maxDistance = 8) {
+    try {
+      const players = dim.getPlayers({
+        location: { x: blockPos.x + 0.5, y: blockPos.y + 0.5, z: blockPos.z + 0.5 },
+        maxDistance,
+        closest: 1,
+      });
+      return players && players.length ? players[0] : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /** All players near a block — multiplayer-safe cursor checks. */
+  _nearbyPlayers(dim, loc, maxDistance = 8) {
+    try {
+      return (
+        dim.getPlayers({
+          location: { x: loc.x + 0.5, y: loc.y + 0.5, z: loc.z + 0.5 },
+          maxDistance,
+        }) || []
+      );
+    } catch (e) {
+      return [];
+    }
+  }
+
+  // ---------- main tick ----------
+
+  start(system, world) {
+    this._system = system;
+    this._world = world;
+    system.runInterval(() => {
+      this.tick(world);
+    }, SCAN_INTERVAL);
+
+    // Immediately strip UI items that leak into player inventories. Display
+    // items landing here are legitimate takes — strip the hidden marker lore
+    // so the stack the player grabbed becomes a normal item.
+    try {
+      world.afterEvents.playerInventoryItemChange.subscribe((e) => {
+        const item = e.itemStack;
+        if (!item) return;
+        const pc = e.player.getComponent("minecraft:inventory")?.container;
+        if (!pc) return;
+        if (isUiItem(item.typeId)) {
+          try {
+            pc.setItem(e.slot, undefined);
+          } catch (err) {}
+        } else if (this._isDisplayItem(item)) {
+          try {
+            pc.setItem(e.slot, this._stripDisplayLore(item));
+          } catch (err) {}
+        }
+      });
+    } catch (e) {}
+  }
+
+  tick(world) {
+    for (const dimId of ["overworld", "nether", "the_end"]) {
+      let dim;
+      try {
+        dim = world.getDimension(dimId);
+      } catch (e) {
+        continue;
+      }
+      for (const entityType of [...GRID_ENTITY_TYPES, RS_DRIVE_ENTITY]) {
+        let entities;
+        try {
+          entities = dim.getEntities({ type: entityType });
+        } catch (e) {
+          continue;
+        }
+        for (const entity of entities) {
+          try {
+            this.scanEntity(entity, dim);
+          } catch (e) {
+            this._log(`scan error ${entityType}: ${e?.message || e}`, true);
+          }
+        }
+      }
+    }
+  }
+
+  scanEntity(entity, dim) {
+    // While a modal form is in flight the entity is temporarily teleported
+    // away; skip all processing so the moved entity is not mistaken for
+    // "block gone" and removed.
+    const existingRt = this.runtime.get(entity.id);
+    if (existingRt && existingRt.busy) return;
+
+    // Wireless terminals: player-follow entities anchored to a bound
+    // controller rather than to a block under their feet.
+    try {
+      if (entity.getDynamicProperty("rs:wireless")) {
+        this.scanWirelessEntity(entity, dim);
+        return;
+      }
+    } catch (e) {}
+
+    const loc = entity.location;
+    const blockPos = { x: Math.floor(loc.x), y: Math.floor(loc.y), z: Math.floor(loc.z) };
+    const key = posKey(dim.id, blockPos);
+    let block;
+    try {
+      block = dim.getBlock(blockPos);
+    } catch (e) {
+      return;
+    }
+    if (!block || !block.typeId || !block.typeId.startsWith("rs:")) {
+      try {
+        entity.remove();
+      } catch (e) {}
+      this.runtime.delete(entity.id);
+      return;
+    }
+
+    const inv = entity.getComponent("minecraft:inventory");
+    const container = inv && inv.container;
+    if (!container) return;
+
+    // Ensure the nameTag (=> container title => custom screen) is set.
+    const wantedTitle = titleForBlock(block.typeId);
+    try {
+      if (entity.nameTag !== wantedTitle) entity.nameTag = wantedTitle;
+    } catch (e) {}
+
+    const rt = existingRt || this._runtimeFor(entity.id);
+    rt.tick += 1;
+    rt.posTag = `${blockPos.x},${blockPos.y},${blockPos.z}`;
+
+    // Dedup: if multiple same-type entities overlap here, keep only one.
+    try {
+      const center = { x: blockPos.x + 0.5, y: blockPos.y + 0.5, z: blockPos.z + 0.5 };
+      // Same-block dupes only: adjacent devices (io buses 1 block apart) must
+      // not see each other's entity as a duplicate.
+      const dupes = dim.getEntities({ type: entity.typeId, location: center, maxDistance: 0.55 }) || [];
+      if (dupes.length > 1) {
+        dupes.sort((a, b) => (a.id < b.id ? -1 : 1));
+        const keeper = dupes[0];
+        if (entity.id !== keeper.id) {
+          this._log(`dedup: removing duplicate ${entity.typeId} at ${rt.posTag}`, true);
+          this._drainRealItemsToKeeperOrWorld(entity, container, keeper, dim, center);
+          try {
+            entity.remove();
+          } catch (e) {}
+          this.runtime.delete(entity.id);
+          return;
+        }
+      }
+    } catch (e) {}
+
+    if (block.typeId === "rs:disk_drive") {
+      this.scanDiskDrive(entity, container, blockPos, key, dim);
+      return;
+    }
+
+    const layout = layoutForBlock(block.typeId);
+    if (layout.device) {
+      this._scanDeviceEntity(entity, container, layout, blockPos, key, dim, rt, block.typeId);
+      return;
+    }
+
+    if (
+      block.typeId !== "rs:grid" &&
+      block.typeId !== "rs:crafting_grid" &&
+      block.typeId !== "rs:fluid_grid" &&
+      block.typeId !== "rs:pattern_terminal"
+    ) {
+      return;
+    }
+    const state = this.getState(key);
+    const network = this._getNetwork(dim, blockPos, rt, rt.tick * SCAN_INTERVAL);
+    const active = network && network.active;
+    const dropPos = { x: blockPos.x + 0.5, y: blockPos.y + 1, z: blockPos.z + 0.5 };
+
+    let handled = false;
+
+    // 1. Repair control slots; a missing/foreign control = a click.
+    const clicks = this._repairControls(container, layout, rt, dim, dropPos, active, network, entity);
+    for (const click of clicks) {
+      handled = true;
+      if (click === "prev") {
+        state.scroll = Math.max(0, state.scroll - layout.pageSize);
+      } else if (click === "next") {
+        state.scroll += layout.pageSize;
+      } else if (click === "sortMode") {
+        state.sortMode = state.sortMode === "count" ? "name" : state.sortMode === "name" ? "id" : "count";
+      } else if (click === "sortDir") {
+        state.sortDir = state.sortDir === "desc" ? "asc" : "desc";
+      } else if (click === "depositAll") {
+        this._depositAll(dim, blockPos, network);
+      } else if (click === "takeAmount") {
+        const i = STACK_SIZES.indexOf(state.stackSize);
+        state.stackSize = STACK_SIZES[(i + 1) % STACK_SIZES.length];
+      } else if (click === "search") {
+        this._openSearch(entity, dim, blockPos, key, state, network);
+        return;
+      } else if (click === "clearMatrix" && layout.crafting) {
+        this._clearMatrix(container, layout, network, dim, blockPos);
+      } else if (click === "encode" && layout.crafting) {
+        this._encodeFromMatrix(container, layout, network, dim, entity, blockPos);
+      } else if (click === "encodeProc" && layout.crafting) {
+        this._encodeProcessing(container, layout, network, dim, blockPos);
+      } else if (click === "recipeBook" && layout.crafting) {
+        if (state.view === "confirm") state.confirm = null;
+        state.view = state.view === "recipes" ? "storage" : "recipes";
+        state.scroll = 0;
+        handled = true;
+        rt.forceRefresh = true;
+      } else if (click === "craftRequests") {
+        const next = state.view === "requests" ? "storage" : "requests";
+        if (next === "requests" && this.permissionCheck) {
+          const player = this._nearestPlayer(dim, blockPos, 8);
+          if (player && !this.permissionCheck(player, "autocrafting", network)) {
+            try {
+              player.sendMessage("§c[RS] You don't have permission to autocraft on this network.");
+            } catch (e) {}
+            continue;
+          }
+        }
+        if (next !== "confirm") state.confirm = null;
+        state.view = next;
+        state.scroll = 0;
+        handled = true;
+        rt.forceRefresh = true;
+      }
+    }
+    if (clicks.length) this.saveState(key, state);
+
+    // 2. Storage/fluid view: detect player interaction by divergence.
+    if (state.view === "recipes" || state.view === "requests" || state.view === "confirm") {
+      handled = this._scanSelectView(entity, container, layout, network, dim, state, rt, dropPos) || handled;
+    } else if (layout.fluid) {
+      handled = this._scanFluidView(entity, container, layout, network, dim, state, rt, dropPos) || handled;
+    } else {
+      handled = this._scanItemView(entity, container, layout, network, dim, state, rt, dropPos) || handled;
+    }
+
+    // 2b. Stray sweep: real items in unrendered indices (not display, matrix,
+    //     output, clear or control slots) are absorbed too — shift-click can
+    //     land items in slots the custom screen doesn't show.
+    if (!rt.handledSlots || rt.handledSlotsBlock !== block.typeId) {
+      const s = new Set(layout.storage);
+      for (const v of Object.values(layout.controls)) s.add(v);
+      for (const v of layout.matrix) s.add(v);
+      for (const v of [layout.output, layout.clear, layout.arrow]) if (v >= 0) s.add(v);
+      rt.handledSlots = s;
+      rt.handledSlotsBlock = block.typeId;
+    }
+    for (let slot = 0; slot < container.size; slot++) {
+      if (rt.handledSlots.has(slot)) continue;
+      const phys = container.getItem(slot);
+      if (!phys) continue;
+      if (isUiItem(phys.typeId)) {
+        try {
+          container.setItem(slot, undefined);
+        } catch (e) {}
+        continue;
+      }
+      if (this._isDisplayItem(phys)) {
+        if (this._returnDisplay(container, slot, phys, network, dim, entity, active, rt)) handled = true;
+        continue;
+      }
+      if (this._depositStack(container, slot, phys, network, dim, entity, active)) handled = true;
+    }
+
+    // 3. Crafting matrix + output (real slots).
+    if (layout.crafting) {
+      if (this._scanCrafting(container, layout, network, dim, rt, dropPos)) handled = true;
+    }
+
+    // 3b. Pattern slot: only rs:pattern items may sit there.
+    if (layout.patternSlot != null) {
+      const patItem = container.getItem(layout.patternSlot);
+      if (patItem && patItem.typeId !== "rs:pattern" && !isUiItem(patItem.typeId) && !this._isDisplayItem(patItem)) {
+        this._depositStack(container, layout.patternSlot, patItem, network, dim, entity, active);
+      } else if (patItem && isUiItem(patItem.typeId)) {
+        try {
+          container.setItem(layout.patternSlot, undefined);
+        } catch (e) {}
+      } else if (patItem) {
+        this._returnDisplay(container, layout.patternSlot, patItem, network, dim, entity, active, rt);
+      }
+    }
+
+    // 4. Rebuild the display if an interaction happened, on a content poll
+    //    whose result changed, or on the first scan after spawn.
+    const doPoll = rt.tick % REVISION_INTERVAL === 0;
+    if (rt.forceRefresh || handled || doPoll) {
+      if (state.view === "recipes" || state.view === "requests" || state.view === "confirm") {
+        this._refreshSelectView(entity, container, layout, network, dim, state, rt, active);
+      } else if (layout.fluid) {
+        rt.forceRefresh = false;
+        if (active) this._refreshFluidDisplay(entity, container, layout, network, dim, state, rt);
+      } else {
+        this._refreshDisplay(entity, container, layout, network, dim, state, rt, active);
+      }
+    }
+
+    // 5. Periodically strip stray UI/display items from nearby players.
+    if (rt.tick % 4 === 0) this._confiscateUiItems(dim, blockPos);
+  }
+
+  _drainRealItemsToKeeperOrWorld(entity, container, keeper, dim, center) {
+    try {
+      const kc = keeper.getComponent("minecraft:inventory")?.container;
+      // Drive keepers: slot 8 is the info control — a disk landing there is
+      // stomped by the control refresh. Only merge into the 8 disk bays.
+      const keeperLimit = keeper.typeId === RS_DRIVE_ENTITY ? 8 : kc ? kc.size : 0;
+      for (let i = 0; i < container.size; i++) {
+        const it = container.getItem(i);
+        if (!it || isUiItem(it.typeId) || this._isDisplayItem(it)) continue;
+        let placed = false;
+        if (kc) {
+          for (let j = 0; j < keeperLimit; j++) {
+            if (!kc.getItem(j)) {
+              kc.setItem(j, it);
+              placed = true;
+              break;
+            }
+          }
+        }
+        if (!placed) dim.spawnItem(this._stripDisplayLore(it), center);
+      }
+    } catch (e) {}
+  }
+
+  // ---------- controls ----------
+
+  _repairControls(container, layout, rt, dim, dropPos, active, network, entity) {
+    const clicks = [];
+    const c = layout.controls;
+
+    // Sweep stale UI icons left in slots that used to be controls (e.g. after a
+    // layout reindex) — otherwise they render as ghost items in the grid/matrix.
+    // Display-marked items are select-view icons the engine rendered on
+    // purpose; only unmarked stale UI items get purged.
+    const uiSlots = new Set(Object.values(c).filter((s) => typeof s === "number" && s >= 0));
+    if (layout.clear >= 0) uiSlots.add(layout.clear);
+    for (let slot = 0; slot < container.size; slot++) {
+      if (uiSlots.has(slot)) continue;
+      const item = container.getItem(slot);
+      if (item && isUiItem(item.typeId) && !this._isDisplayItem(item)) {
+        try {
+          container.setItem(slot, undefined);
+        } catch (e) {}
+      }
+    }
+
+    const setIfMissing = (slot, typeId, name, clickName, amount = 1) => {
+      if (slot == null || slot < 0) return;
+      const item = container.getItem(slot);
+      const wantAmount = amount;
+      if (!item) {
+        if (clickName && rt.controlsReady) clicks.push(clickName);
+        try {
+          container.setItem(slot, this._controlStack(typeId, name, wantAmount));
+        } catch (e) {}
+      } else if (item.typeId !== typeId || (wantAmount > 1 && item.amount !== wantAmount)) {
+        // Foreign item (or stale amount) in a control slot.
+        if (!isUiItem(item.typeId) && !this._isDisplayItem(item)) {
+          try {
+            dim.spawnItem(this._stripDisplayLore(item), dropPos);
+          } catch (e) {}
+        } else if (this._isDisplayItem(item) && network && entity) {
+          // A put-back of a taken stack lands as a display item even in a
+          // control slot — re-credit it before the control is rewritten.
+          this._returnDisplay(container, slot, item, network, dim, entity, active, rt);
+        }
+        try {
+          container.setItem(slot, this._controlStack(typeId, name, wantAmount));
+        } catch (e) {}
+      }
+    };
+
+    setIfMissing(c.prev, UI_ITEMS.SCROLL_UP, "§b▲ Prev Page", "prev");
+    setIfMissing(c.next, UI_ITEMS.SCROLL_DOWN, "§b▼ Next Page", "next");
+    setIfMissing(c.sortMode, UI_ITEMS.SORT_MODE, "§eSort Mode", "sortMode");
+    setIfMissing(c.sortDir, UI_ITEMS.SORT_DIR, "§eSort Direction", "sortDir");
+    setIfMissing(c.depositAll, UI_ITEMS.DEPOSIT_ALL, "§aDeposit Inventory", "depositAll");
+    setIfMissing(c.takeAmount, UI_ITEMS.FILLER, " ", null);
+    setIfMissing(c.search, UI_ITEMS.SEARCH, "§bSearch", "search");
+
+    if (layout.crafting) {
+      setIfMissing(c.recipeBook, UI_ITEMS.RECIPE_BOOK, "§dRecipe Book", "recipeBook");
+      setIfMissing(c.craftRequests, UI_ITEMS.CRAFT_ARROW, "§6Request Craft", "craftRequests");
+      setIfMissing(layout.clear, UI_ITEMS.CLEAR_CRAFT, "§cClear Crafting Grid", "clearMatrix");
+      if (c.encode != null) {
+        setIfMissing(c.encode, UI_ITEMS.ENCODE, "§dEncode Pattern", "encode");
+      }
+      if (c.encodeProc != null) {
+        setIfMissing(c.encodeProc, UI_ITEMS.ENCODE, "§5Encode Processing", "encodeProc");
+      }
+    } else if (layout.fluid) {
+      setIfMissing(c.recipeBook, UI_ITEMS.FILLER, " ", null);
+      setIfMissing(c.craftRequests, UI_ITEMS.FILLER, " ", null);
+    } else {
+      setIfMissing(c.recipeBook, UI_ITEMS.FILLER, " ", null);
+      setIfMissing(c.craftRequests, UI_ITEMS.CRAFT_ARROW, "§6Request Craft", "craftRequests");
+    }
+
+    rt.controlsReady = true;
+    return clicks;
+  }
+
+  /** Update the prev/next control nametags with the live page indicator. */
+  _setPageLabels(container, layout, curPage, pageCount) {
+    const c = layout.controls;
+    const relabel = (slot, name) => {
+      if (slot == null || slot < 0) return;
+      const item = container.getItem(slot);
+      if (!item || !isUiItem(item.typeId)) return;
+      if (item.nameTag !== name) {
+        try {
+          item.nameTag = name;
+          container.setItem(slot, item);
+        } catch (e) {}
+      }
+    };
+    relabel(c.prev, `§b◀ Page ${curPage}/${pageCount}`);
+    relabel(c.next, `§bPage ${curPage}/${pageCount} ▶`);
+  }
+
+  _cursorOf(player) {
+    try {
+      if (player.cursorInventory) return player.cursorInventory;
+    } catch (e) {}
+    try {
+      return (
+        player.getComponent("cursor_inventory") ||
+        player.getComponent("minecraft:cursor_inventory") ||
+        null
+      );
+    } catch (e) {
+      return null;
+    }
+  }
+
+  _confiscateUiItems(dim, blockPos) {
+    let players = [];
+    try {
+      players = dim.getPlayers({
+        location: { x: blockPos.x + 0.5, y: blockPos.y + 0.5, z: blockPos.z + 0.5 },
+        maxDistance: 8,
+      });
+    } catch (e) {
+      return;
+    }
+    for (const player of players) {
+      try {
+        const cursor = this._cursorOf(player);
+        // Only UI control icons are confiscated — a display item on the cursor
+        // is a legitimate take the player is holding.
+        if (cursor && cursor.item && isUiItem(cursor.item.typeId)) {
+          cursor.clear();
+        }
+      } catch (e) {}
+      try {
+        const pc = player.getComponent("minecraft:inventory")?.container;
+        if (!pc) continue;
+        for (let i = 0; i < pc.size; i++) {
+          const item = pc.getItem(i);
+          if (!item) continue;
+          if (isUiItem(item.typeId)) {
+            pc.setItem(i, undefined);
+          } else if (this._isDisplayItem(item)) {
+            // Stray display item in the inventory: unmark it (real items just
+            // lose their hidden lore) — the inventory-change event usually
+            // beats this pass, this is the backstop.
+            try {
+              pc.setItem(i, this._stripDisplayLore(item));
+            } catch (e) {}
+          }
+        }
+      } catch (e) {}
+    }
+  }
+
+  // ---------- item view ----------
+
+  _sortedFilteredEntries(network, dim, state) {
+    let entries = this.networkManager.listItems(network, dim) || [];
+    if (state.query) {
+      const q = state.query.toLowerCase();
+      entries = entries.filter((e) => {
+        const name = (e.item.nameTag || e.item.typeId || "").toLowerCase();
+        return name.includes(q);
+      });
+    }
+    const dir = state.sortDir === "asc" ? 1 : -1;
+    const sorted = [...entries];
+    if (state.sortMode === "count") {
+      sorted.sort((a, b) => (a.count - b.count) * dir);
+    } else if (state.sortMode === "name") {
+      sorted.sort((a, b) => (a.item.typeId || "").localeCompare(b.item.typeId || "") * dir);
+    } else {
+      sorted.sort((a, b) => (a.signature || "").localeCompare(b.signature || "") * dir);
+    }
+    return sorted;
+  }
+
+  /**
+   * Scan display slots for divergence. Returns true if a player interaction
+   * (take or deposit) was handled.
+   */
+  // A grabbed display stack is debited the moment the client empties the slot,
+  // but the item on the cursor still carries the display lore marker. If the
+  // player puts it back anywhere in the UI it must be RE-CREDITED — otherwise
+  // the take stands and the returned stack is purged as a phantom. We record
+  // each take (sig) so a reappearing display item can be told apart from a
+  // stale display ghost (which is still purged).
+  // Take bookkeeping. `entry` is the rt.view record the take saw — once the
+  // engine re-renders that slot the entry object is replaced, and a same-sig
+  // display stack there is the RENDER, not a return.
+  _recordTake(rt, sig, slot, entry) {
+    if (!sig) return;
+    if (!rt.takes) rt.takes = [];
+    rt.takes.push({ sig, slot, entry });
+    if (rt.takes.length > 32) rt.takes.shift();
+  }
+
+  _takePending(rt, sig) {
+    return Boolean(sig && rt.takes && rt.takes.some((t) => t.sig === sig));
+  }
+
+  _consumeTake(rt, sig) {
+    if (!sig || !rt.takes) return false;
+    const i = rt.takes.findIndex((t) => t.sig === sig);
+    if (i < 0) return false;
+    rt.takes.splice(i, 1);
+    return true;
+  }
+
+  /** After a take, strip the display marker off the grabbed cursor stack so it
+      becomes an ordinary item — put-backs then land as real deposits. Checks
+      EVERY nearby player: with several players at the grid the grabber may not
+      be the nearest. */
+  _cleanCursorTake(dim, entity) {
+    try {
+      for (const player of this._nearbyPlayers(dim, entity.location, 10)) {
+        const cursor = this._cursorOf(player);
+        const it = cursor && cursor.item;
+        if (!it || !this._isDisplayItem(it)) continue;
+        const clean = deserializeItem(this._serializeClean(it), it.amount, this.ItemStack, this.EnchantmentTypes);
+        if (clean) cursor.item = clean;
+      }
+    } catch (e) {}
+  }
+
+  /** Select-view icons are virtual — a grabbed icon must never stay on the
+      cursor as a usable item. Clears display-marked cursor stacks matching the
+      entry that was just selected; a legit held take has a different sig (or
+      no marker) and is untouched. */
+  _clearCursorIcons(dim, entity, sig) {
+    try {
+      for (const player of this._nearbyPlayers(dim, entity.location, 10)) {
+        const cursor = this._cursorOf(player);
+        const it = cursor && cursor.item;
+        if (!it || !this._isDisplayItem(it)) continue;
+        if (sig) {
+          // The marker line itself embeds the entry sig — _sigOf() includes
+          // trailing hint lore, so compare the marker instead.
+          let lore = [];
+          try {
+            lore = it.getLore() || [];
+          } catch (e) {}
+          if (lore[0] !== `${DISPLAY_MARKER}${sig}`) continue;
+        }
+        try {
+          if (typeof cursor.clear === "function") cursor.clear();
+          else cursor.item = undefined;
+        } catch (e) {}
+      }
+    } catch (e) {}
+  }
+
+  /** Sigs of display items on any nearby player's cursor. While a taken stack
+      is still being held, a matching display item in its slot is the ENGINE's
+      re-render — not a put-back. */
+  _heldDisplaySigs(dim, entity) {
+    const sigs = new Set();
+    try {
+      for (const player of this._nearbyPlayers(dim, entity.location, 10)) {
+        const it = this._cursorOf(player)?.item;
+        if (it && this._isDisplayItem(it)) {
+          const s = this._sigOf(it);
+          if (s) sigs.add(s);
+        }
+      }
+    } catch (e) {}
+    return sigs;
+  }
+
+  /** A display-marked item in a slot the engine didn't write: if it matches a
+      recorded take it's a put-back — deposit it as a real item. Otherwise it's
+      a stale ghost; purge it. */
+  _returnDisplay(container, slot, phys, network, dim, entity, active, rt) {
+    if (this._consumeTake(rt, this._sigOf(phys))) {
+      return this._depositStack(container, slot, phys, network, dim, entity, active);
+    }
+    try {
+      container.setItem(slot, undefined);
+    } catch (e) {}
+    return false;
+  }
+
+  _scanItemView(entity, container, layout, network, dim, state, rt, dropPos) {
+    const active = network && network.active;
+    let handled = false;
+
+    for (const slot of layout.storage) {
+      const phys = container.getItem(slot);
+      const expected = rt.view.get(slot) || null;
+
+      if (!expected) {
+        // Slot should be empty: anything real here is a player deposit.
+        if (phys && !isUiItem(phys.typeId) && !this._isDisplayItem(phys)) {
+          if (this._depositStack(container, slot, phys, network, dim, entity, active)) handled = true;
+        } else if (phys && isUiItem(phys.typeId)) {
+          try {
+            container.setItem(slot, undefined);
+          } catch (e) {}
+        } else if (phys) {
+          // Display item placed by the player — a take return, or a ghost.
+          if (this._returnDisplay(container, slot, phys, network, dim, entity, active, rt)) handled = true;
+        }
+        continue;
+      }
+
+      // Slot expects a display stack.
+      if (!phys) {
+        // The client put the whole display stack on the cursor — that grab IS
+        // the take. Debit the network for exactly what was grabbed, strip the
+        // display marker off the cursor stack (so putting it back lands as a
+        // real item), and record the take as a fallback credit path.
+        this._debitTake(expected, expected.amount, network, dim, entity, blockPosOf(entity));
+        this._recordTake(rt, expected.sig, slot, expected);
+        this._cleanCursorTake(dim, entity);
+        handled = true;
+        continue;
+      }
+
+      const physIsDisplay = this._isDisplayItem(phys);
+      if (physIsDisplay) {
+        const physSig = this._sigOf(phys);
+        if (physSig === expected.sig) {
+          if (phys.amount === expected.amount) {
+            // Ambiguous: untouched engine render vs. whole-stack put-back.
+            // Credit only when this slot's display entry is still the object
+            // the take saw (never re-rendered) AND nobody nearby is still
+            // holding that sig — otherwise we'd deposit our own re-render.
+            const ti = (rt.takes || []).findIndex((t) => t.sig === physSig && t.entry === expected);
+            if (ti >= 0 && !this._heldDisplaySigs(dim, entity).has(physSig)) {
+              rt.takes.splice(ti, 1);
+              if (this._depositStack(container, slot, phys, network, dim, entity, active)) handled = true;
+            }
+            continue;
+          }
+          if (this._takePending(rt, physSig) && !this._heldDisplaySigs(dim, entity).has(physSig)) {
+            // The slot was emptied by a take, so a changed display stack can
+            // only be a player put-back (whole or part of what was taken).
+            this._consumeTake(rt, physSig);
+            if (this._depositStack(container, slot, phys, network, dim, entity, active)) handled = true;
+            continue;
+          }
+          if (phys.amount < expected.amount) {
+            // Partial grab (right-click took half): debit the difference.
+            this._debitTake(expected, expected.amount - phys.amount, network, dim, entity, blockPosOf(entity));
+            this._cleanCursorTake(dim, entity);
+            handled = true;
+            continue;
+          }
+          // phys.amount > expected.amount — real items merged onto the display
+          // stack: deposit only the excess; the base is still display-only.
+          if (this._depositStack(container, slot, phys, network, dim, entity, active, phys.amount - expected.amount)) handled = true;
+          continue;
+        }
+        // Foreign display item in an expected slot: the engine never writes
+        // one, so if a take of this sig is pending it's a player put-back.
+        if (this._takePending(rt, physSig)) {
+          this._consumeTake(rt, physSig);
+          if (this._depositStack(container, slot, phys, network, dim, entity, active)) handled = true;
+        }
+        // Otherwise stale content, will be fixed on refresh.
+        continue;
+      }
+
+      if (isUiItem(phys.typeId)) {
+        try {
+          container.setItem(slot, undefined);
+        } catch (e) {}
+        continue;
+      }
+
+      // A real item sitting on a display slot: deposit it.
+      if (this._depositStack(container, slot, phys, network, dim, entity, active)) handled = true;
+    }
+
+    return handled;
+  }
+
+  _depositStack(container, slot, phys, network, dim, entity, active, depositAmount = phys.amount) {
+    // Clear the slot in the same scan so nothing else re-reads the stack.
+    try {
+      container.setItem(slot, undefined);
+    } catch (e) {}
+    if (this.permissionCheck && active) {
+      const player = this._nearestPlayer(dim, entity.location, 8);
+      if (player && !this.permissionCheck(player, "insert", network)) {
+        try {
+          dim.spawnItem(this._stripDisplayLore(phys), {
+            x: entity.location.x,
+            y: entity.location.y + 1,
+            z: entity.location.z,
+          });
+        } catch (e) {}
+        return false;
+      }
+    }
+    if (!active) {
+      // No active network: bounce the item back to the player/nearby.
+      try {
+        dim.spawnItem(this._stripDisplayLore(phys), {
+          x: entity.location.x,
+          y: entity.location.y + 1,
+          z: entity.location.z,
+        });
+      } catch (e) {}
+      return false;
+    }
+    const serialized = this._serializeClean(phys);
+    let res;
+    try {
+      res = this.networkManager.insertSerializedItem(
+        network, dim, serialized, depositAmount, this.ItemStack, this.EnchantmentTypes
+      );
+    } catch (e) {
+      // Never silently destroy a deposit — give it back instead.
+      this._log(`deposit threw: ${e?.message || e}`, true);
+      try {
+        dim.spawnItem(this._stripDisplayLore(phys), {
+          x: entity.location.x,
+          y: entity.location.y + 1,
+          z: entity.location.z,
+        });
+      } catch (e2) {}
+      return false;
+    }
+    this._log(`deposit ${phys.typeId}x${phys.amount} -> inserted ${res.inserted} remaining ${res.remaining}`);
+    if (res.remaining > 0) {
+      try {
+        const leftover = deserializeItem(serialized, res.remaining, this.ItemStack, this.EnchantmentTypes);
+        dim.spawnItem(leftover, { x: entity.location.x, y: entity.location.y + 1, z: entity.location.z });
+      } catch (e) {}
+      const player = this._nearestPlayer(dim, entity.location, 8);
+      if (player) {
+        try {
+          player.sendMessage(
+            `§e[RS] Storage full — ${res.remaining}x ${phys.typeId.replace("minecraft:", "")} returned. Add more disks or storage blocks.`
+          );
+        } catch (e) {}
+      }
+    }
+    return true;
+  }
+
+  _debitTake(expected, grabbed, network, dim, entity, blockPos) {
+    const active = network && network.active;
+    const player = this._nearestPlayer(dim, blockPos, 8);
+    // No player in range → the missing/reduced stack is a render desync, not a
+    // take. Debiting here would destroy items nobody grabbed.
+    if (!active || !player || grabbed <= 0) return;
+    if (this.permissionCheck && !this.permissionCheck(player, "extract", network)) return;
+    const ext = this.networkManager.extractBySignature(network, dim, expected.sig, grabbed);
+    this._log(`take ${expected.sig} grabbed ${grabbed} (extracted ${ext.extracted || 0})`);
+  }
+
+  // ---------- in-container recipe book / craft requests ----------
+
+  /** Whether an output id can actually be materialized as an ItemStack —
+      recipes for items from unloaded packs (or ids that don't exist in this
+      version) are uncraftable, so the book must not offer them. Probed once
+      per typeId and cached. */
+  _itemTypeKnown(typeId) {
+    if (!this._typeOk) this._typeOk = new Map();
+    let ok = this._typeOk.get(typeId);
+    if (ok === undefined) {
+      try {
+        new this.ItemStack(typeId, 1);
+        ok = true;
+      } catch (e) {
+        ok = false;
+      }
+      this._typeOk.set(typeId, ok);
+    }
+    return ok;
+  }
+
+  /**
+   * Entries for the select views: recipes = craftable recipes from network
+   * contents; requests = encoded patterns.
+   */
+  _selectViewEntries(state, container, layout, network, dim) {
+    let customRecipes = [];
+    try {
+      customRecipes = this.store.get(CUSTOM_RECIPES_KEY) || [];
+    } catch (e) {}
+    if (state.view === "recipes") {
+      const avail = this._networkItemCounts(network, dim);
+      // Items already in the matrix count as available — filling returns them.
+      for (const slot of layout.matrix) {
+        const it = container.getItem(slot);
+        if (it && !isUiItem(it.typeId) && !this._isDisplayItem(it)) {
+          avail.set(it.typeId, (avail.get(it.typeId) || 0) + it.amount);
+        }
+      }
+      return listCraftableRecipes(avail, customRecipes)
+        .filter((r) => this._itemTypeKnown(r.outputTypeId))
+        .map((r) => ({ kind: "recipe", recipe: r }));
+    }
+    if (state.view === "confirm") {
+      const c = state.confirm;
+      if (!c || !c.plan) return [{ kind: "cancel" }];
+      const avail = this._networkItemCounts(network, dim);
+      const ents = [];
+      // Ordered step list — what the job will actually run, leaf to root.
+      (c.plan.steps || []).forEach((st, i) => {
+        ents.push({
+          kind: "step",
+          recipe: { outputTypeId: st.out, outputCount: Math.min(64, st.outCount * st.crafts) },
+          text: `${i + 1}. ${st.kind === "process" ? st.machine : "craft"} → ${st.outCount * st.crafts}x ${prettyId(st.out)}`,
+        });
+      });
+      for (const [t, n] of c.plan.materials) {
+        ents.push({
+          kind: "material",
+          recipe: { outputTypeId: t, outputCount: Math.min(64, n) },
+          count: n,
+          have: avail.get(t) || 0,
+          missing: c.plan.missing.get(t) || 0,
+        });
+      }
+      ents.push({ kind: "output", recipe: { outputTypeId: c.out, outputCount: Math.min(64, c.outCount) }, count: c.outCount });
+      ents.push({ kind: "adj", delta: -1 }, { kind: "adj", delta: 1 }, { kind: "adj", delta: 8 });
+      ents.push({ kind: "keep" });
+      ents.push({ kind: "start" });
+      ents.push({ kind: "cancel" });
+      return ents;
+    }
+    // requests: craftable patterns first, then the rest by name.
+    const avail = this._networkItemCounts(network, dim);
+    const craftable = (r) =>
+      (r.inputs || []).every((ing) =>
+        substitutePool(ing.typeId).reduce((n, alt) => n + (avail.get(alt) || 0), 0) >= (ing.count || 1));
+    return customRecipes
+      .slice()
+      .sort(
+        (a, b) =>
+          Number(craftable(b)) - Number(craftable(a)) ||
+          String(a.outputTypeId).localeCompare(String(b.outputTypeId))
+      )
+      .map((r) => ({ kind: "pattern", recipe: r, craftable: craftable(r) }));
+  }
+
+  /** Render the select view's entries into the storage grid slots. */
+  _refreshSelectView(entity, container, layout, network, dim, state, rt, active) {
+    rt.forceRefresh = false;
+    if (!active) {
+      rt.entries = [];
+      return;
+    }
+    const entries = this._selectViewEntries(state, container, layout, network, dim);
+    rt.selectEntries = entries;
+
+    const pageCount = Math.max(1, Math.ceil(entries.length / Math.max(1, layout.pageSize)));
+    const lastPage = (pageCount - 1) * layout.pageSize;
+    if (state.scroll > lastPage) state.scroll = lastPage;
+    const curPage = Math.floor(state.scroll / Math.max(1, layout.pageSize)) + 1;
+    this._setPageLabels(container, layout, curPage, pageCount);
+    const windowEntries = entries.slice(state.scroll, state.scroll + layout.storage.length);
+
+    for (let i = 0; i < layout.storage.length; i++) {
+      const slot = layout.storage[i];
+      const entry = windowEntries[i] || null;
+      const expected = rt.view.get(slot) || null;
+      const phys = container.getItem(slot);
+
+      if (!entry) {
+        if (phys && (isUiItem(phys.typeId) || this._isDisplayItem(phys))) {
+          try {
+            container.setItem(slot, undefined);
+          } catch (e) {}
+        }
+        rt.view.delete(slot);
+        continue;
+      }
+
+      const c = state.confirm;
+      const r = entry.recipe || {};
+      const iconType =
+        entry.kind === "start" ? "rs:ui_craft_arrow"
+        : entry.kind === "cancel" ? "rs:ui_clear_craft"
+        : entry.kind === "adj" ? (entry.delta < 0 ? "rs:ui_scroll_down" : entry.delta > 1 ? "rs:ui_list_type" : "rs:ui_scroll_up")
+        : entry.kind === "keep" ? "rs:ui_lock"
+        : r.outputTypeId;
+      let stack = null;
+      try {
+        stack = new this.ItemStack(iconType, Math.min(r.outputCount || 1, 64));
+      } catch (e) {
+        // Output can't be materialized as an ItemStack (no item form etc.) —
+        // fall back to a generic icon so the entry stays clickable. The real
+        // output still lands in the matrix when the recipe is filled/crafted.
+        try {
+          stack = new this.ItemStack("rs:ui_craft_arrow", 1);
+          stack.nameTag = `§f${r.outputCount || 1}x ${prettyId(r.outputTypeId)}`;
+        } catch (e2) {
+          try {
+            container.setItem(slot, undefined);
+          } catch (e3) {}
+          rt.view.delete(slot);
+          continue;
+        }
+      }
+      if (entry.kind === "start") stack.nameTag = `§aStart Craft x${c ? c.batches || 1 : 1}`;
+      else if (entry.kind === "cancel") stack.nameTag = "§cCancel";
+      else if (entry.kind === "step") stack.nameTag = `§e${entry.text}`;
+      else if (entry.kind === "adj") stack.nameTag = `§b${entry.delta > 0 ? "+" : ""}${entry.delta} batch — §fnow x${c ? c.batches || 1 : 1}`;
+      else if (entry.kind === "keep") {
+        const ks = c && c.recipe && c.recipe.keepStock ? c.recipe.keepStock : 0;
+        stack.nameTag = ks ? `§bKeep in stock: §f${ks} batch(es)` : "§7Keep in stock: off";
+      }
+      else if (entry.kind === "material") stack.nameTag = `§e${prettyId(iconType)}`;
+      else if (entry.kind === "output") stack.nameTag = `§6${prettyId(iconType)}`;
+      const targetSig = this._sigOf(stack);
+      const already =
+        expected &&
+        expected.sig === targetSig &&
+        expected.selIndex === state.scroll + i &&
+        phys &&
+        this._isDisplayItem(phys) &&
+        this._markerSig(phys) === targetSig &&
+        phys.amount === expected.amount;
+      if (already) continue;
+
+      const targetAmount = stack.amount;
+      const hint =
+        entry.kind === "recipe"
+          ? "§7click: fill matrix"
+          : entry.kind === "material"
+            ? `§7uses ${entry.count} | have ${entry.have}` + (entry.missing ? ` §c| missing ${entry.missing}` : "")
+            : entry.kind === "output"
+              ? `§6crafts into ${entry.count}x`
+              : entry.kind === "start"
+                ? (state.confirm && state.confirm.plan && state.confirm.plan.missing.size ? "§7missing items — will stall" : "§7click to start")
+                : entry.kind === "step"
+                  ? "§8job step"
+                  : entry.kind === "adj"
+                    ? "§7click to change batch count"
+                    : entry.kind === "keep"
+                      ? "§7toggle auto-restock for this pattern"
+                      : entry.kind === "cancel"
+                  ? "§7click to go back"
+                  : entry.craftable
+                    ? "§7click: craft 1 | right: craft 8"
+                    : "§8missing items";
+      try {
+        const baseLore = typeof stack.getLore === "function" ? stack.getLore() || [] : [];
+        stack.setLore([
+          `${DISPLAY_MARKER}${targetSig}`,
+          `${ENGINE_LORE_PREFIX}${r.outputCount || 1}x ${prettyId(r.outputTypeId)}`,
+          hint,
+          ...baseLore,
+        ]);
+        container.setItem(slot, stack);
+        rt.view.set(slot, { sig: targetSig, amount: targetAmount, selIndex: state.scroll + i });
+      } catch (e) {
+        // Clear the slot physically too — a stale icon left behind would be
+        // purged as a stray on the next scan ("there for a moment, then gone").
+        try {
+          container.setItem(slot, undefined);
+        } catch (e2) {}
+        rt.view.delete(slot);
+      }
+    }
+  }
+
+  /** A take on a select-view slot = choosing that entry, not withdrawing. */
+  _scanSelectView(entity, container, layout, network, dim, state, rt, dropPos) {
+    const active = network && network.active;
+    let handled = false;
+
+    for (const slot of layout.storage) {
+      const phys = container.getItem(slot);
+      const expected = rt.view.get(slot) || null;
+
+      if (!expected) {
+        if (phys && !isUiItem(phys.typeId) && !this._isDisplayItem(phys)) {
+          if (this._depositStack(container, slot, phys, network, dim, entity, active)) handled = true;
+        } else if (phys && this._isDisplayItem(phys)) {
+          if (this._returnDisplay(container, slot, phys, network, dim, entity, active, rt)) handled = true;
+        } else if (phys && isUiItem(phys.typeId)) {
+          try {
+            container.setItem(slot, undefined);
+          } catch (e) {}
+        }
+        continue;
+      }
+
+      if (!phys) {
+        this._selectEntry(expected, false, entity, container, layout, network, dim, state, rt, dropPos);
+        this._clearCursorIcons(dim, entity, expected.sig);
+        handled = true;
+        continue;
+      }
+
+      const physIsDisplay = this._isDisplayItem(phys);
+      if (physIsDisplay) {
+        const physSig = this._markerSig(phys);
+        if (physSig === expected.sig && phys.amount === expected.amount) continue;
+        if (physSig === expected.sig && phys.amount < expected.amount) {
+          // Partial grab = right-click: bulk select.
+          this._selectEntry(expected, true, entity, container, layout, network, dim, state, rt, dropPos);
+          this._clearCursorIcons(dim, entity, expected.sig);
+          handled = true;
+          continue;
+        }
+        if (physSig === expected.sig && phys.amount > expected.amount) {
+          if (this._depositStack(container, slot, phys, network, dim, entity, active, phys.amount - expected.amount)) handled = true;
+          continue;
+        }
+        if (this._returnDisplay(container, slot, phys, network, dim, entity, active, rt)) handled = true;
+        continue;
+      }
+
+      if (isUiItem(phys.typeId)) {
+        try {
+          container.setItem(slot, undefined);
+        } catch (e) {}
+        continue;
+      }
+      if (this._depositStack(container, slot, phys, network, dim, entity, active)) handled = true;
+    }
+
+    return handled;
+  }
+
+  _selectEntry(expected, bulk, entity, container, layout, network, dim, state, rt, dropPos) {
+    const entries = rt.selectEntries || [];
+    const entry = entries[expected.selIndex];
+    if (!entry) return;
+    const blockPos = blockPosOf(entity);
+    if (entry.kind === "recipe") {
+      const placed = this._fillMatrixFromRecipe(container, layout, network, dim, blockPos, entry.recipe, rt);
+      if (placed > 0) {
+        // "Bring it back": filling the matrix returns to the storage view.
+        state.view = "storage";
+        state.scroll = 0;
+      } else {
+        const player = this._nearestPlayer(dim, blockPos, 8);
+        if (player) {
+          try {
+            player.sendMessage("§c[RS] Could not pull ingredients from the network.");
+          } catch (e) {}
+        }
+      }
+    } else if (entry.kind === "material" || entry.kind === "output" || entry.kind === "step") {
+      // Preview rows are informational — no action.
+    } else if (entry.kind === "adj") {
+      const c = state.confirm;
+      if (c && c.recipe) {
+        const batches = Math.max(1, Math.min(64, (c.batches || 1) + entry.delta));
+        if (batches !== c.batches) {
+          c.batches = batches;
+          const wanted = (entry.recipeOutCount || c.recipe.outputCount || 1) * batches;
+          c.outCount = wanted;
+          c.plan = this._planCraft(c.out, wanted, network, dim);
+        }
+      }
+    } else if (entry.kind === "keep") {
+      const c = state.confirm;
+      if (c && c.recipe) {
+        // Toggle auto-restock on the stored recipe record itself.
+        try {
+          const recipes = this.store.get(CUSTOM_RECIPES_KEY) || [];
+          const rec = recipes.find((r) => r.outputTypeId === c.out);
+          if (rec) {
+            rec.keepStock = rec.keepStock ? 0 : (c.batches || 1);
+            rec.keepStockPos = rec.keepStock ? { dimId: dim.id, pos: blockPos } : undefined;
+            this.store.set(CUSTOM_RECIPES_KEY, recipes);
+            c.recipe.keepStock = rec.keepStock;
+            const player = this._nearestPlayer(dim, blockPos, 8);
+            if (player) player.sendMessage(rec.keepStock ? `§a[RS] Will keep ${rec.keepStock * (rec.outputCount || 1)}x ${prettyId(c.out)} in stock.` : `§e[RS] Restock off for ${prettyId(c.out)}.`);
+          }
+        } catch (e) {}
+      }
+    } else if (entry.kind === "cancel") {
+      state.confirm = null;
+      state.view = "requests";
+      state.scroll = 0;
+    } else if (entry.kind === "start") {
+      const c = state.confirm;
+      const player = this._nearestPlayer(dim, blockPos, 8);
+      if (c && c.plan && this.automation) {
+        this.automation.enqueueJob({
+          playerName: player ? player.name : "",
+          dimId: dim.id,
+          anchor: blockPos,
+          out: c.out,
+          outCount: c.outCount,
+          steps: c.plan.steps,
+        });
+        if (player) {
+          try {
+            const missCount = [...c.plan.missing.values()].reduce((a, b) => a + b, 0);
+            player.sendMessage(
+              missCount > 0
+                ? `§e[RS] Craft started (${c.plan.steps.length} steps) — §c${missCount} item(s) missing, job may stall.`
+                : `§a[RS] Craft started — ${c.plan.steps.length} step(s) to ${c.outCount}x ${prettyId(c.out)}.`
+            );
+          } catch (e) {}
+        }
+      } else if (player) {
+        try {
+          player.sendMessage("§c[RS] Crafting engine unavailable.");
+        } catch (e) {}
+      }
+      state.confirm = null;
+      state.view = "requests";
+      state.scroll = 0;
+    } else {
+      const player = this._nearestPlayer(dim, blockPos, 8);
+      if (!player) return;
+      if (this.permissionCheck && !this.permissionCheck(player, "autocrafting", network)) {
+        try {
+          player.sendMessage("§c[RS] You don't have permission to autocraft on this network.");
+        } catch (e) {}
+        return;
+      }
+      const batches = bulk ? 8 : 1;
+      const wanted = (entry.recipe.outputCount || 1) * batches;
+      const plan = this._planCraft(entry.recipe.outputTypeId, wanted, network, dim);
+      if (!plan.steps.length) {
+        // Everything needed is already in stock — pull the output directly.
+        const pull = this.networkManager.extractByTypeId(network, dim, entry.recipe.outputTypeId, wanted);
+        if (pull.extracted > 0) {
+          const stacks = [];
+          for (const e of pull.items || []) {
+            stacks.push(...buildItemStacks(e.item, e.count, this.ItemStack, this.EnchantmentTypes));
+          }
+          const given = this._giveToPlayer(player, stacks, dim);
+          if (given > 0) {
+            try { player.sendMessage(`§a[RS] Took ${given}x ${prettyId(entry.recipe.outputTypeId)} from storage.`); } catch (e) {}
+          }
+        }
+      } else {
+        state.confirm = { out: entry.recipe.outputTypeId, outCount: wanted, plan, recipe: entry.recipe, batches };
+        state.view = "confirm";
+        state.scroll = 0;
+      }
+    }
+    rt.forceRefresh = true;
+  }
+
+  /**
+   * Resolve a requested item into ordered job steps (chained autocrafting).
+   * Missing-but-craftable inputs expand into earlier steps — smelting
+   * resolves implicitly through the RS Furnace table, workstation patterns
+   * through machineForProcessing. Returns {steps, materials, missing}.
+   */
+  _planCraft(outTypeId, wanted, network, dim) {
+    let customRecipes = [];
+    try {
+      customRecipes = this.store.get(CUSTOM_RECIPES_KEY) || [];
+    } catch (e) {}
+    const stock = this._networkItemCounts(network, dim);
+    const used = new Map();
+    const steps = [];
+    const materials = new Map();
+    const missing = new Map();
+    const visiting = new Set();
+
+    const avail = (t) => Math.max(0, (stock.get(t) || 0) - (used.get(t) || 0));
+    // Substitution groups: a recipe slot asking for oak planks can be filled by
+    // any planks in stock — the exact type is preferred, alternates after.
+    const poolAvail = (t) => substitutePool(t).reduce((n, alt) => n + avail(alt), 0);
+    const poolConsume = (t, n) => {
+      for (const alt of substitutePool(t)) {
+        if (n <= 0) break;
+        const take = Math.min(avail(alt), n);
+        if (take > 0) { used.set(alt, (used.get(alt) || 0) + take); n -= take; }
+      }
+      return n; // leftover still needed
+    };
+    const bump = (m, t, n) => m.set(t, (m.get(t) || 0) + n);
+
+    const recipeFor = (t) => {
+      // Encoded patterns first — a processing pattern binds a workstation.
+      for (const r of customRecipes) {
+        if (r.outputTypeId !== t) continue;
+        if (r.processing) {
+          const machine = machineForProcessing(r);
+          if (!machine) continue; // faced-container patterns can't run as jobs
+          return { inputs: (r.inputs || []).map((i) => ({ typeId: i.typeId, count: i.count || 1 })), outputCount: r.outputCount || 1, machine, enchants: r.enchants || null };
+        }
+        return { inputs: (r.inputs || []).map((i) => ({ typeId: i.typeId, count: i.count || 1 })), outputCount: r.outputCount || 1 };
+      }
+      const rec = findRecipeByOutput(t, customRecipes);
+      if (rec) {
+        const groups = new Map();
+        for (const i of rec.inputs) groups.set(i, (groups.get(i) || 0) + 1);
+        return { inputs: [...groups].map(([typeId, count]) => ({ typeId, count })), outputCount: rec.outputCount || 1 };
+      }
+      const sm = smeltInputFor(t);
+      if (sm) return { inputs: [{ typeId: sm, count: 1 }], outputCount: 1, machine: "furnace" };
+      return null;
+    };
+
+    const expand = (t, need, record) => {
+      if (record) bump(materials, t, need);
+      const have = poolAvail(t);
+      const use = Math.min(have, need);
+      if (use > 0) poolConsume(t, use);
+      const short = need - use;
+      if (short <= 0) return;
+      const rec = recipeFor(t);
+      if (!rec || visiting.has(t)) {
+        bump(missing, t, short);
+        return;
+      }
+      const crafts = Math.ceil(short / rec.outputCount);
+      visiting.add(t);
+      for (const ing of rec.inputs) expand(ing.typeId, (ing.count || 1) * crafts, true);
+      visiting.delete(t);
+      steps.push({
+        kind: rec.machine ? "process" : "craft",
+        machine: rec.machine || null,
+        out: t,
+        outCount: rec.outputCount,
+        crafts,
+        inputs: rec.inputs,
+        enchants: rec.enchants || null,
+      });
+      // Surplus production becomes virtual stock for later siblings.
+      stock.set(t, (stock.get(t) || 0) + crafts * rec.outputCount);
+    };
+
+    expand(outTypeId, wanted, false);
+    return { steps, materials, missing };
+  }
+
+  /**
+   * Rebuild the display slots from network contents. Only writes slots whose
+   * content actually changed.
+   */
+  _refreshDisplay(entity, container, layout, network, dim, state, rt, active) {
+    rt.forceRefresh = false;
+    if (!active) {
+      rt.entries = [];
+      return;
+    }
+
+    const entries = this._sortedFilteredEntries(network, dim, state);
+    rt.entries = entries;
+
+    // Page-aligned scrolling: clamp to the last PAGE boundary, not the last
+    // slot offset — otherwise the final window overlaps the previous page and
+    // looks like scrolling stopped early.
+    const pageCount = Math.max(1, Math.ceil(entries.length / Math.max(1, layout.pageSize)));
+    const lastPage = (pageCount - 1) * layout.pageSize;
+    if (state.scroll > lastPage) state.scroll = lastPage;
+    const curPage = Math.floor(state.scroll / Math.max(1, layout.pageSize)) + 1;
+    this._setPageLabels(container, layout, curPage, pageCount);
+    const windowEntries = entries.slice(state.scroll, state.scroll + layout.storage.length);
+
+    for (let i = 0; i < layout.storage.length; i++) {
+      const slot = layout.storage[i];
+      const entry = windowEntries[i] || null;
+      const expected = rt.view.get(slot) || null;
+      const phys = container.getItem(slot);
+
+      if (!entry) {
+        if (phys && (isUiItem(phys.typeId) || this._isDisplayItem(phys))) {
+          try {
+            container.setItem(slot, undefined);
+          } catch (e) {}
+        }
+        rt.view.delete(slot);
+        continue;
+      }
+
+      const targetSig = entry.signature;
+      const already =
+        expected &&
+        expected.sig === targetSig &&
+        expected.count === entry.count &&
+        phys &&
+        this._isDisplayItem(phys) &&
+        this._sigOf(phys) === targetSig &&
+        phys.amount === expected.amount;
+      if (already) continue;
+
+      // Oversized stacks get clamped by the container runtime — the scan then
+      // reads phys < expected as a "partial take" and withdraws every tick.
+      // Always render at the item's real stack cap; exact count stays in lore.
+      let probeMax = 64;
+      try {
+        probeMax = deserializeItem(entry.item, 1, this.ItemStack, this.EnchantmentTypes).maxAmount || 64;
+      } catch (e) {}
+      let stack = null;
+      try {
+        stack = deserializeItem(entry.item, Math.min(probeMax, entry.count), this.ItemStack, this.EnchantmentTypes);
+      } catch (e) {
+        this._log(`display build fail ${targetSig}: ${e?.message || e}`, true);
+        rt.view.delete(slot);
+        continue;
+      }
+      const targetAmount = stack.amount;
+      try {
+        const baseLore = typeof stack.getLore === "function" ? stack.getLore() || [] : [];
+        stack.setLore([
+          `${DISPLAY_MARKER}${targetSig}`,
+          `${ENGINE_LORE_PREFIX}${compactCount(entry.count)} in network`,
+          ...baseLore,
+        ]);
+        container.setItem(slot, stack);
+        rt.view.set(slot, { sig: targetSig, amount: targetAmount, count: entry.count });
+      } catch (e) {
+        this._log(`display build fail ${targetSig}: ${e?.message || e}`, true);
+        rt.view.delete(slot);
+      }
+    }
+  }
+
+  // ---------- fluid view ----------
+
+  _scanFluidView(entity, container, layout, network, dim, state, rt, dropPos) {
+    const active = network && network.active;
+    const MB = 1000;
+    let handled = false;
+
+    for (const slot of layout.storage) {
+      const phys = container.getItem(slot);
+      const expected = rt.view.get(slot) || null;
+
+      if (!phys) {
+        if (expected) {
+          // Player took a fluid display bucket: extract 1 bucket for real.
+          if (this.permissionCheck) {
+            const player = this._nearestPlayer(dim, blockPosOf(entity), 8);
+            if (player && !this.permissionCheck(player, "extract", network)) continue;
+          }
+          const ext = this.networkManager.extractFluid(network, expected.fluidId, MB);
+          if (ext.extracted >= MB) {
+            const def = this.fluidRegistry.getFluidById(expected.fluidId);
+            if (def && def.bucketItemId) {
+              try {
+                const stack = new this.ItemStack(def.bucketItemId, 1);
+                const player = this._nearestPlayer(dim, blockPosOf(entity), 8);
+                if (player) dim.spawnItem(stack, player.location);
+                else dim.spawnItem(stack, { x: entity.location.x, y: entity.location.y + 1, z: entity.location.z });
+              } catch (e) {}
+            }
+          }
+          handled = true;
+        }
+        continue;
+      }
+
+      const physIsDisplay = this._isDisplayItem(phys);
+      if (expected && physIsDisplay && phys.typeId === expected.bucketTypeId && phys.amount === 1) {
+        continue; // unchanged
+      }
+
+      if (isUiItem(phys.typeId)) {
+        try {
+          container.setItem(slot, undefined);
+        } catch (e) {}
+        continue;
+      }
+
+      // Real item: filled bucket deposit or junk to bounce.
+      const fluidDef = this.fluidRegistry.resolveBucketItem(phys.typeId);
+      try {
+        container.setItem(slot, undefined);
+      } catch (e) {}
+      if (fluidDef && active) {
+        if (this.permissionCheck) {
+          const player = this._nearestPlayer(dim, blockPosOf(entity), 8);
+          if (player && !this.permissionCheck(player, "insert", network)) {
+            try {
+              dim.spawnItem(phys.clone(), { x: entity.location.x, y: entity.location.y + 1, z: entity.location.z });
+            } catch (e) {}
+            handled = true;
+            continue;
+          }
+        }
+        const res = this.networkManager.insertFluid(network, fluidDef.id, MB);
+        if (res.inserted > 0 && fluidDef.emptyContainerId) {
+          try {
+            const empty = new this.ItemStack(fluidDef.emptyContainerId, 1);
+            const player = this._nearestPlayer(dim, blockPosOf(entity), 8);
+            if (player) dim.spawnItem(empty, player.location);
+            else dim.spawnItem(empty, { x: entity.location.x, y: entity.location.y + 1, z: entity.location.z });
+          } catch (e) {}
+        }
+        if (res.remaining > 0) {
+          try {
+            dim.spawnItem(phys.clone(), { x: entity.location.x, y: entity.location.y + 1, z: entity.location.z });
+          } catch (e) {}
+        }
+      } else {
+        try {
+          dim.spawnItem(this._stripDisplayLore(phys.clone()), { x: entity.location.x, y: entity.location.y + 1, z: entity.location.z });
+        } catch (e) {}
+      }
+      handled = true;
+    }
+
+    return handled;
+  }
+
+  _refreshFluidDisplay(entity, container, layout, network, dim, state, rt) {
+    const MB = 1000;
+    const fluids = this.networkManager.listFluids(network) || [];
+    fluids.sort((a, b) => (b.amountMb - a.amountMb) * (state.sortDir === "asc" ? -1 : 1));
+    const pageCount = Math.max(1, Math.ceil(fluids.length / Math.max(1, layout.pageSize)));
+    const lastPage = (pageCount - 1) * layout.pageSize;
+    if (state.scroll > lastPage) state.scroll = lastPage;
+    const curPage = Math.floor(state.scroll / Math.max(1, layout.pageSize)) + 1;
+    this._setPageLabels(container, layout, curPage, pageCount);
+    const windowFluids = fluids.slice(state.scroll, state.scroll + layout.storage.length);
+
+    for (let i = 0; i < layout.storage.length; i++) {
+      const slot = layout.storage[i];
+      const entry = windowFluids[i] || null;
+      const phys = container.getItem(slot);
+
+      if (!entry) {
+        if (phys && (isUiItem(phys.typeId) || this._isDisplayItem(phys))) {
+          try {
+            container.setItem(slot, undefined);
+          } catch (e) {}
+        }
+        rt.view.delete(slot);
+        continue;
+      }
+
+      const def = this.fluidRegistry.getFluidById(entry.fluidId);
+      if (!def || !def.bucketItemId || entry.amountMb <= 0) {
+        rt.view.delete(slot);
+        continue;
+      }
+
+      const expected = rt.view.get(slot);
+      if (
+        expected &&
+        expected.fluidId === entry.fluidId &&
+        expected.amountMb === entry.amountMb &&
+        phys &&
+        this._isDisplayItem(phys) &&
+        phys.typeId === def.bucketItemId
+      ) {
+        continue;
+      }
+
+      try {
+        const stack = new this.ItemStack(def.bucketItemId, 1);
+        stack.setLore([
+          `${DISPLAY_MARKER}${entry.fluidId}`,
+          `${ENGINE_LORE_PREFIX}${compactCount(entry.amountMb)} mB in network`,
+        ]);
+        container.setItem(slot, stack);
+        rt.view.set(slot, { fluidId: entry.fluidId, bucketTypeId: def.bucketItemId, amountMb: entry.amountMb });
+      } catch (e) {
+        rt.view.delete(slot);
+      }
+    }
+  }
+
+  // ---------- crafting ----------
+
+  _scanCrafting(container, layout, network, dim, rt, dropPos) {
+    // Shift/ctrl-click from the player inventory lands whole stacks in the
+    // first empty slots — which are the matrix slots on these screens.
+    // Cursor placement is the only legitimate way items should arrive here:
+    // a stack appearing while no nearby player held one on the cursor is a
+    // shift-click, so deposit it into the network instead.
+    const player = this._nearestPlayer(dim, dropPos, 10);
+    const cursorBusy = Boolean(player && this._cursorOf(player)?.item);
+    const prevMatrix = rt.prevMatrix || [];
+    const nextMatrix = new Array(layout.matrix.length);
+    const pseudoEntity = { location: dropPos };
+    for (let i = 0; i < layout.matrix.length; i++) {
+      const slot = layout.matrix[i];
+      const it = container.getItem(slot);
+      nextMatrix[i] = Boolean(it);
+      if (it && !prevMatrix[i] && !rt.cursorBusy && !isUiItem(it.typeId) && !this._isDisplayItem(it)) {
+        this._depositStack(container, slot, it, network, dim, pseudoEntity, Boolean(network && network.active));
+      }
+    }
+    rt.prevMatrix = nextMatrix;
+    rt.cursorBusy = cursorBusy;
+
+    const matrixItems = layout.matrix.map((s) => container.getItem(s) || null);
+    const grid9 = matrixItems.map((it) => (it ? it.typeId : null));
+    let customRecipes = [];
+    try {
+      customRecipes = this.store.get(CUSTOM_RECIPES_KEY) || [];
+    } catch (e) {}
+    const match = matchCraftingGrid(grid9, customRecipes);
+    const outSlot = layout.output;
+    const outPhys = container.getItem(outSlot);
+
+    if (!match) {
+      if (outPhys) {
+        if (rt.output && outPhys.typeId === rt.output.typeId) {
+          try {
+            container.setItem(outSlot, undefined);
+          } catch (e) {}
+        } else if (!isUiItem(outPhys.typeId)) {
+          // Pattern Grid: a real item in the output slot while no recipe
+          // matches is a processing-output declaration — leave it for the
+          // Encode Processing button. Other layouts bounce it as usual.
+          if (layout.controls.encodeProc == null) {
+            this._returnToNetworkOrDrop(outPhys, network, dim, container, outSlot, dropPos);
+          }
+        }
+      }
+      rt.output = null;
+      return false;
+    }
+
+    const outType = match.outputTypeId;
+    const outCount = match.outputCount || 1;
+
+    // The output slot displays outCount x maxCrafts (capped so a whole stack
+    // always represents an integer number of crafts, and never exceeds the
+    // item's own stack limit). Taking it — one click or a shift-click sweep —
+    // consumes that many crafts and the matrix is refilled from the network
+    // by the same amount.
+    const renderOut = () => {
+      const mi = layout.matrix.map((s) => container.getItem(s) || null);
+      const m2 = matchCraftingGrid(mi.map((it) => (it ? it.typeId : null)), customRecipes);
+      if (!m2) {
+        try { container.setItem(outSlot, undefined); } catch (e) {}
+        rt.output = null;
+        return;
+      }
+      const { amt, oc } = this._craftableDisplay(mi, m2);
+      try {
+        container.setItem(outSlot, new this.ItemStack(m2.outputTypeId, amt));
+        rt.output = { typeId: m2.outputTypeId, count: amt, outCount: oc };
+      } catch (e) {
+        rt.output = null;
+      }
+    };
+
+    if (!outPhys) {
+      if (rt.output && rt.output.count) {
+        this._consumeMatrix(container, layout, network, dim, Math.ceil(rt.output.count / (rt.output.outCount || 1)));
+      }
+      renderOut();
+      return true;
+    }
+
+    if (outPhys.typeId !== outType || (rt.output && outPhys.amount > rt.output.count)) {
+      if (!isUiItem(outPhys.typeId) && !this._isDisplayItem(outPhys)) {
+        this._returnToNetworkOrDrop(outPhys, network, dim, container, outSlot, dropPos);
+      } else {
+        try {
+          container.setItem(outSlot, undefined);
+        } catch (e) {}
+      }
+      renderOut();
+      return true;
+    }
+
+    const expected = rt.output && rt.output.count ? rt.output.count : 0;
+    if (outPhys.amount < expected) {
+      // Partial take (right-click) or full take — consume that many crafts.
+      this._consumeMatrix(container, layout, network, dim, Math.ceil((expected - outPhys.amount) / outCount));
+      renderOut();
+      return true;
+    }
+    if (outPhys.amount !== this._craftableDisplay(matrixItems, match).amt) {
+      renderOut();
+      return true;
+    }
+    rt.output = { typeId: outType, count: outPhys.amount, outCount };
+    return false;
+  }
+
+  /** Output-slot display amount: outCount x the crafts the matrix can sustain,
+   *  capped to the item's stack limit so it's always an integer craft count. */
+  _craftableDisplay(mi, m2) {
+    const oc = m2.outputCount || 1;
+    const filled = mi.filter(Boolean);
+    let cap = 64;
+    try { cap = Math.min(64, new this.ItemStack(m2.outputTypeId, 1).maxAmount || 64); } catch (e) {}
+    const dispCrafts = Math.min(Math.min(...filled.map((it) => it.amount)), Math.max(1, Math.floor(cap / oc)));
+    return { amt: oc * dispCrafts, oc };
+  }
+
+  _consumeMatrix(container, layout, network, dim, crafts) {
+    for (const slot of layout.matrix) {
+      const item = container.getItem(slot);
+      if (!item) continue;
+      const typeId = item.typeId;
+      try {
+        if (item.amount <= crafts) {
+          container.setItem(slot, undefined);
+        } else {
+          const next = item.clone();
+          next.amount = item.amount - crafts;
+          container.setItem(slot, next);
+        }
+      } catch (e) {}
+      // Auto-refill this slot from the network by the same amount.
+      if (network && network.active && crafts > 0) {
+        const ext = this.networkManager.extractByTypeId(network, dim, typeId, crafts);
+        for (const ent of ext.items || []) {
+          try {
+            const refill = deserializeItem(ent.item, ent.count, this.ItemStack, this.EnchantmentTypes);
+            const cur = container.getItem(slot);
+            const refillSig = getItemSignature(ent.item);
+            const curSig = cur ? this._sigOf(cur) : null;
+            if (!cur) {
+              container.setItem(slot, refill);
+            } else if (cur.typeId === typeId && curSig === refillSig && cur.amount + refill.amount <= (cur.maxAmount || 64)) {
+              const merged = cur.clone();
+              merged.amount = cur.amount + refill.amount;
+              container.setItem(slot, merged);
+            } else {
+              this.networkManager.insertSerializedItem(network, dim, ent.item, ent.count, this.ItemStack, this.EnchantmentTypes);
+            }
+          } catch (e) {}
+        }
+      }
+    }
+  }
+
+  _clearMatrix(container, layout, network, dim, blockPos) {
+    for (const slot of layout.matrix) {
+      const item = container.getItem(slot);
+      if (!item) continue;
+      try {
+        container.setItem(slot, undefined);
+      } catch (e) {}
+      if (isUiItem(item.typeId) || this._isDisplayItem(item)) continue;
+      if (network && network.active) {
+        const res = this.networkManager.insertSerializedItem(
+          network, dim, this._serializeClean(item), item.amount, this.ItemStack, this.EnchantmentTypes
+        );
+        if (res.remaining > 0) {
+          try {
+            const leftover = deserializeItem(this._serializeClean(item), res.remaining, this.ItemStack, this.EnchantmentTypes);
+            dim.spawnItem(leftover, { x: blockPos.x + 0.5, y: blockPos.y + 1, z: blockPos.z + 0.5 });
+          } catch (e) {}
+        }
+      } else {
+        try {
+          dim.spawnItem(this._stripDisplayLore(item.clone()), { x: blockPos.x + 0.5, y: blockPos.y + 1, z: blockPos.z + 0.5 });
+        } catch (e) {}
+      }
+    }
+  }
+
+  _returnToNetworkOrDrop(item, network, dim, container, slot, dropPos) {
+    if (!item) return;
+    try {
+      container.setItem(slot, undefined);
+    } catch (e) {}
+    if (network && network.active) {
+      const res = this.networkManager.insertSerializedItem(
+        network, dim, this._serializeClean(item), item.amount, this.ItemStack, this.EnchantmentTypes
+      );
+      if (res.remaining > 0 && dropPos) {
+        try {
+          const leftover = deserializeItem(this._serializeClean(item), res.remaining, this.ItemStack, this.EnchantmentTypes);
+          dim.spawnItem(leftover, dropPos);
+        } catch (e) {}
+      }
+    } else if (dropPos) {
+      try {
+        dim.spawnItem(this._stripDisplayLore(item.clone()), dropPos);
+      } catch (e) {}
+    }
+  }
+
+  // ---------- search ----------
+
+  _openSearch(entity, dim, blockPos, key, state, network) {
+    const rt = this._runtimeFor(entity.id);
+    const player = this._nearestPlayer(dim, blockPos, 8);
+    if (!player) return;
+    rt.busy = true;
+    (async () => {
+      try {
+        // Lazy import keeps this module loadable under the Node test harness
+        // (engine modules never import @minecraft/* directly).
+        const { ModalFormData } = await import("@minecraft/server-ui");
+        await this._forceCloseScreen(entity);
+        const form = new ModalFormData()
+          .title("Search Network")
+          .textField("Item name or id (empty = show all)", state.query || "", { defaultValue: state.query || "" });
+        const res = await form.show(player);
+        if (!res.canceled) {
+          state.query = (res.formValues && res.formValues[0]) || "";
+          state.scroll = 0;
+          this.saveState(key, state);
+        }
+      } catch (e) {
+        this._log(`search form failed: ${e?.message || e}`, true);
+      } finally {
+        rt.busy = false;
+        rt.forceRefresh = true;
+      }
+    })();
+  }
+
+  _forceCloseScreen(entity) {
+    // Teleporting the entity far away for a few ticks closes any open
+    // container screen bound to it (same trick ASN uses for its search form).
+    const og = { x: entity.location.x, y: entity.location.y, z: entity.location.z };
+    try {
+      entity.teleport({ x: og.x, y: og.y + 99, z: og.z });
+    } catch (e) {}
+    return new Promise((resolve) => {
+      // Re-teleport back after ~4 ticks via system.runTimeout wired in start().
+      this._afterTicks(entity.dimension, 4, () => {
+        try {
+          entity.teleport(og);
+        } catch (e) {}
+        resolve();
+      });
+    });
+  }
+
+  _afterTicks(dim, ticks, fn) {
+    // Lazily captured in start() — the engine owns the only runInterval.
+    if (this._system) {
+      this._system.runTimeout(fn, ticks);
+    } else {
+      // Fallback: no system handle; run on the next scan via timeout chain.
+      fn();
+    }
+  }
+
+  // ---------- recipe book ----------
+
+  _openRecipeBook(entity, dim, blockPos, key, state, network, container, layout) {
+    const rt = this._runtimeFor(entity.id);
+    const player = this._nearestPlayer(dim, blockPos, 8);
+    if (!player) return;
+    rt.busy = true;
+    (async () => {
+      try {
+        const { ActionFormData } = await import("@minecraft/server-ui");
+        await this._forceCloseScreen(entity);
+
+        const avail = this._networkItemCounts(network, dim);
+        // Items already sitting in the matrix count as available — filling
+        // deposits them back into the network first anyway.
+        for (const slot of layout.matrix) {
+          const it = container.getItem(slot);
+          if (it && !isUiItem(it.typeId) && !this._isDisplayItem(it)) {
+            avail.set(it.typeId, (avail.get(it.typeId) || 0) + it.amount);
+          }
+        }
+
+        let customRecipes = [];
+        try {
+          customRecipes = this.store.get(CUSTOM_RECIPES_KEY) || [];
+        } catch (e) {}
+        const recipes = listCraftableRecipes(avail, customRecipes).filter((r) =>
+          this._itemTypeKnown(r.outputTypeId)
+        );
+
+        if (!recipes.length) {
+          try {
+            player.sendMessage("§e[RS] No craftable recipes from current network contents.");
+          } catch (e) {}
+          return;
+        }
+
+        const shown = recipes.slice(0, 60);
+        const form = new ActionFormData()
+          .title("Recipe Book")
+          .body(
+            `§7${recipes.length} recipe(s) craftable from network items.` +
+              (recipes.length > shown.length ? `\n§8Showing first ${shown.length}.` : "\nPick one to fill the crafting grid.")
+          );
+        for (const r of shown) {
+          form.button(
+            `${r.outputCount}x ${prettyId(r.outputTypeId)}`,
+            this.iconResolver ? this.iconResolver.resolve(r.outputTypeId) : undefined
+          );
+        }
+        const res = await form.show(player);
+        if (res.canceled || res.selection === undefined) return;
+        const recipe = shown[res.selection];
+        if (!recipe) return;
+
+        const placed = this._fillMatrixFromRecipe(container, layout, network, dim, blockPos, recipe, rt);
+        if (placed === 0) {
+          try {
+            player.sendMessage("§c[RS] Could not pull ingredients from the network.");
+          } catch (e) {}
+        }
+      } catch (e) {
+        this._log(`recipe book failed: ${e?.message || e}`, true);
+      } finally {
+        rt.busy = false;
+        rt.forceRefresh = true;
+      }
+    })();
+  }
+
+  _networkItemCounts(network, dim) {
+    const avail = new Map();
+    if (network && network.active) {
+      try {
+        for (const e of this.networkManager.listItems(network, dim) || []) {
+          if (e.item && e.item.typeId) {
+            avail.set(e.item.typeId, (avail.get(e.item.typeId) || 0) + (e.count || 0));
+          }
+        }
+      } catch (e) {}
+    }
+    return avail;
+  }
+
+  _fillMatrixFromRecipe(container, layout, network, dim, blockPos, recipe, rt) {
+    if (!network || !network.active || !recipe || !recipe.grid) return 0;
+    // Return whatever is in the matrix to the network, then fill the recipe.
+    this._clearMatrix(container, layout, network, dim, blockPos);
+    let placed = 0;
+    for (let i = 0; i < layout.matrix.length && i < recipe.grid.length; i++) {
+      const typeId = recipe.grid[i];
+      if (!typeId) continue;
+      const pull = this.networkManager.extractByTypeId(network, dim, typeId, 1);
+      if (pull.extracted <= 0 || !pull.items.length) continue;
+      try {
+        const stack = deserializeItem(pull.items[0].item, 1, this.ItemStack, this.EnchantmentTypes);
+        container.setItem(layout.matrix[i], stack);
+        placed++;
+      } catch (e) {
+        // Couldn't materialize the item — put it back.
+        try {
+          this.networkManager.insertSerializedItem(network, dim, pull.items[0].item, 1, this.ItemStack, this.EnchantmentTypes);
+        } catch (e2) {}
+      }
+    }
+    // Sync the matrix snapshot so the shift-click guard doesn't sweep the
+    // programmatic fill back into the network on the next scan.
+    if (rt) {
+      rt.prevMatrix = layout.matrix.map((s) => Boolean(container.getItem(s)));
+    }
+    return placed;
+  }
+
+  // ---------- craft requests (encoded patterns) ----------
+
+  _openCraftRequests(entity, dim, blockPos, network) {
+    const rt = this._runtimeFor(entity.id);
+    const player = this._nearestPlayer(dim, blockPos, 8);
+    if (!player) return;
+    if (this.permissionCheck && !this.permissionCheck(player, "autocrafting", network)) {
+      try {
+        player.sendMessage("§c[RS] You don't have permission to autocraft on this network.");
+      } catch (e) {}
+      return;
+    }
+    rt.busy = true;
+    (async () => {
+      try {
+        const { ActionFormData, ModalFormData } = await import("@minecraft/server-ui");
+        await this._forceCloseScreen(entity);
+
+        let patterns = [];
+        try {
+          patterns = this.store.get(CUSTOM_RECIPES_KEY) || [];
+        } catch (e) {}
+        if (!patterns.length) {
+          try {
+            player.sendMessage("§e[RS] No encoded patterns — use a Pattern Terminal to encode recipes.");
+          } catch (e) {}
+          return;
+        }
+
+        const avail = this._networkItemCounts(network, dim);
+        const craftable = (r) => {
+          for (const ing of r.inputs || []) {
+            if ((avail.get(ing.typeId) || 0) < (ing.count || 1)) return false;
+          }
+          return true;
+        };
+        const sorted = [...patterns].sort((a, b) =>
+          Number(craftable(b)) - Number(craftable(a)) ||
+          String(a.outputTypeId).localeCompare(String(b.outputTypeId))
+        );
+
+        const form = new ActionFormData()
+          .title("Request Craft")
+          .body("§7Encoded patterns. §aGreen§7 = craftable now, §8gray§7 = missing ingredients.");
+        for (const r of sorted) {
+          const ok = craftable(r);
+          form.button(
+            `${ok ? "§a" : "§8"}${r.outputCount || 1}x ${prettyId(r.outputTypeId)}`,
+            this.iconResolver ? this.iconResolver.resolve(r.outputTypeId) : undefined
+          );
+        }
+        const res = await form.show(player);
+        if (res.canceled || res.selection === undefined) return;
+        const recipe = sorted[res.selection];
+        if (!recipe) return;
+
+        const amt = new ModalFormData()
+          .title(`Craft: ${prettyId(recipe.outputTypeId)}`)
+          .textField("How many to craft?", "e.g. 1", { defaultValue: String(recipe.outputCount || 1) });
+        const aRes = await amt.show(player);
+        if (aRes.canceled || !aRes.formValues) return;
+        const wanted = Math.max(1, Math.floor(Number(aRes.formValues[0]) || 1));
+
+        this._craftFromPattern(player, network, dim, recipe, wanted);
+      } catch (e) {
+        this._log(`craft request failed: ${e?.message || e}`, true);
+      } finally {
+        rt.busy = false;
+        rt.forceRefresh = true;
+      }
+    })();
+  }
+
+  _craftFromPattern(player, network, dim, recipe, wanted) {
+    if (!network || !network.active) {
+      player.sendMessage("§c[RS] Network is offline.");
+      return;
+    }
+    const outCount = Math.max(1, Number(recipe.outputCount) || 1);
+    const crafts = Math.min(64, Math.ceil(wanted / outCount));
+
+    // Pull every ingredient for `crafts` crafts; roll back on any shortfall.
+    const pulled = [];
+    let ok = true;
+    for (const ing of recipe.inputs || []) {
+      const need = Math.max(1, Number(ing.count) || 1) * crafts;
+      const pull = this.networkManager.extractByTypeId(network, dim, ing.typeId, need);
+      if (pull.extracted < need) {
+        ok = false;
+      }
+      for (const e of pull.items || []) pulled.push(e);
+      if (!ok) break;
+    }
+
+    if (!ok) {
+      for (const e of pulled) {
+        try {
+          this.networkManager.insertSerializedItem(network, dim, e.item, e.count, this.ItemStack, this.EnchantmentTypes);
+        } catch (e2) {}
+      }
+      player.sendMessage(`§c[RS] Not enough ingredients for ${wanted}x ${prettyId(recipe.outputTypeId)}.`);
+      return;
+    }
+
+    let produced = 0;
+    try {
+      const stacks = buildItemStacks({ typeId: recipe.outputTypeId }, crafts * outCount, this.ItemStack, this.EnchantmentTypes);
+      produced = this._giveToPlayer(player, stacks, dim);
+    } catch (e) {
+      // Output item can't be materialized — refund the ingredients.
+      for (const e of pulled) {
+        try {
+          this.networkManager.insertSerializedItem(network, dim, e.item, e.count, this.ItemStack, this.EnchantmentTypes);
+        } catch (e2) {}
+      }
+      player.sendMessage(`§c[RS] Could not create ${prettyId(recipe.outputTypeId)}.`);
+      return;
+    }
+
+    const unmade = crafts * outCount - produced;
+    if (unmade > 0) {
+      // Player inventory full: return the excess ingredients for unmade crafts.
+      const excessCrafts = Math.floor(unmade / outCount);
+      if (excessCrafts > 0) {
+        for (const ing of recipe.inputs || []) {
+          const give = (Math.max(1, Number(ing.count) || 1)) * excessCrafts;
+          try {
+            this.networkManager.insertSerializedItem(network, dim, { typeId: ing.typeId }, give, this.ItemStack, this.EnchantmentTypes);
+          } catch (e) {}
+        }
+      }
+      player.sendMessage(`§e[RS] Inventory full — crafted ${produced}x, ingredients for the rest returned.`);
+    } else {
+      player.sendMessage(`§a[RS] Crafted ${produced}x ${prettyId(recipe.outputTypeId)}.`);
+    }
+  }
+
+  _giveToPlayer(player, stacks, dim) {
+    let given = 0;
+    const inv = player.getComponent("minecraft:inventory")?.container;
+    for (const st of stacks) {
+      const amt = st.amount;
+      if (inv) {
+        try {
+          const rem = inv.addItem(st);
+          given += amt - (rem ? rem.amount : 0);
+          if (rem) {
+            try {
+              dim.spawnItem(rem, { x: player.location.x, y: player.location.y + 0.5, z: player.location.z });
+            } catch (e) {}
+          }
+          continue;
+        } catch (e) {}
+      }
+      try {
+        dim.spawnItem(st, { x: player.location.x, y: player.location.y + 0.5, z: player.location.z });
+        given += amt;
+      } catch (e) {}
+    }
+    return given;
+  }
+
+  // ---------- deposit all ----------
+
+  _depositAll(dim, blockPos, network) {
+    if (!network || !network.active) return;
+    let players = [];
+    try {
+      players = dim.getPlayers({
+        location: { x: blockPos.x + 0.5, y: blockPos.y + 0.5, z: blockPos.z + 0.5 },
+        maxDistance: 6,
+      });
+    } catch (e) {
+      return;
+    }
+    for (const player of players) {
+      try {
+        const inv = player.getComponent("minecraft:inventory");
+        const pc = inv && inv.container;
+        if (!pc) continue;
+        for (let i = 0; i < pc.size; i++) {
+          const item = pc.getItem(i);
+          if (!item || isUiItem(item.typeId) || this._isDisplayItem(item)) continue;
+          const serialized = this._serializeClean(item);
+          const res = this.networkManager.insertSerializedItem(
+            network, dim, serialized, item.amount, this.ItemStack, this.EnchantmentTypes
+          );
+          if (res.inserted >= item.amount) {
+            pc.setItem(i, undefined);
+          } else if (res.inserted > 0) {
+            const leftover = item.clone();
+            leftover.amount = res.remaining;
+            pc.setItem(i, leftover);
+          }
+        }
+      } catch (e) {}
+    }
+  }
+
+  // ---------- wireless terminals ----------
+
+  /**
+   * Wireless Grid / Wireless Crafting Grid: the entity follows the owning
+   * player instead of sitting inside a terminal block. Its `rs:wireless`
+   * dynamic property holds the bound controller's posKey; `rs:owner` holds
+   * the owning player's id. Everything else (views, controls, crafting) is
+   * identical to a block-anchored terminal.
+   */
+  scanWirelessEntity(entity, dim) {
+    const ownerId = entity.getDynamicProperty("rs:owner") || "";
+    const anchorKey = entity.getDynamicProperty("rs:wireless") || "";
+    const layout = entity.typeId === "rs:crafting_grid_ui" ? CRAFTING_LAYOUT : GRID_LAYOUT;
+    const loc = entity.location;
+    const blockPos = {
+      x: Math.floor(loc.x),
+      y: Math.floor(loc.y),
+      z: Math.floor(loc.z),
+    };
+    const key = `wireless:${ownerId || entity.id}`;
+
+    // Owner must exist nearby and still hold a bound item — otherwise the
+    // terminal is orphaned: reabsorb real contents and remove it.
+    let owner = null;
+    try {
+      const players = dim.getPlayers({ location: loc, maxDistance: 24 });
+      owner = (players || []).find((p) => p.id === ownerId) || null;
+    } catch (e) {}
+    if (!owner || !anchorKey.includes("|")) {
+      this._drainWirelessContents(entity, dim, loc, owner);
+      try {
+        entity.remove();
+      } catch (e) {}
+      this.runtime.delete(entity.id);
+      this.deleteState(key);
+      return;
+    }
+
+    const inv = entity.getComponent("minecraft:inventory");
+    const container = inv && inv.container;
+    if (!container) return;
+
+    const wantedTitle = layout.crafting ? "Crafting Grid" : "Grid";
+    try {
+      if (entity.nameTag !== wantedTitle) entity.nameTag = wantedTitle;
+    } catch (e) {}
+
+    const rt = this._runtimeFor(entity.id);
+    rt.tick += 1;
+    rt.posTag = `wireless:${owner.name || ownerId}`;
+
+    // Network resolves through the bound controller anchor. The player and
+    // the controller may be in different dimensions — discover there.
+    let network = null;
+    try {
+      const anchor = parsePosKey(anchorKey);
+      let anchorDim = anchor.dimensionId === dim.id ? dim : null;
+      if (!anchorDim && this._world) {
+        try {
+          anchorDim = this._world.getDimension(anchor.dimensionId);
+        } catch (e) {
+          anchorDim = null;
+        }
+      }
+      if (anchorDim) {
+        network = this._getNetwork(anchorDim, anchor.location, rt, rt.tick * SCAN_INTERVAL);
+      }
+    } catch (e) {
+      network = null;
+    }
+    const active = network && network.active;
+    const state = this.getState(key);
+    const dropPos = { x: loc.x, y: loc.y + 0.4, z: loc.z };
+
+    let handled = false;
+
+    const clicks = this._repairControls(container, layout, rt, dim, dropPos, active, network, entity);
+    for (const click of clicks) {
+      handled = true;
+      if (click === "prev") {
+        state.scroll = Math.max(0, state.scroll - layout.pageSize);
+      } else if (click === "next") {
+        state.scroll += layout.pageSize;
+      } else if (click === "sortMode") {
+        state.sortMode = state.sortMode === "count" ? "name" : state.sortMode === "name" ? "id" : "count";
+      } else if (click === "sortDir") {
+        state.sortDir = state.sortDir === "desc" ? "asc" : "desc";
+      } else if (click === "depositAll") {
+        this._depositAll(dim, blockPos, network);
+      } else if (click === "takeAmount") {
+        const i = STACK_SIZES.indexOf(state.stackSize);
+        state.stackSize = STACK_SIZES[(i + 1) % STACK_SIZES.length];
+      } else if (click === "search") {
+        this._openSearch(entity, dim, blockPos, key, state, network);
+        return;
+      } else if (click === "clearMatrix" && layout.crafting) {
+        this._clearMatrix(container, layout, network, dim, blockPos);
+      } else if (click === "encode" && layout.crafting) {
+        this._encodeFromMatrix(container, layout, network, dim, entity, blockPos);
+      } else if (click === "encodeProc" && layout.crafting) {
+        this._encodeProcessing(container, layout, network, dim, blockPos);
+      } else if (click === "recipeBook" && layout.crafting) {
+        if (state.view === "confirm") state.confirm = null;
+        state.view = state.view === "recipes" ? "storage" : "recipes";
+        state.scroll = 0;
+        handled = true;
+        rt.forceRefresh = true;
+      } else if (click === "craftRequests") {
+        const next = state.view === "requests" ? "storage" : "requests";
+        if (next === "requests" && this.permissionCheck) {
+          const player = this._nearestPlayer(dim, blockPos, 8);
+          if (player && !this.permissionCheck(player, "autocrafting", network)) {
+            try {
+              player.sendMessage("§c[RS] You don't have permission to autocraft on this network.");
+            } catch (e) {}
+            continue;
+          }
+        }
+        if (next !== "confirm") state.confirm = null;
+        state.view = next;
+        state.scroll = 0;
+        handled = true;
+        rt.forceRefresh = true;
+      }
+    }
+    if (clicks.length) this.saveState(key, state);
+
+    handled = this._scanItemView(entity, container, layout, network, dim, state, rt, dropPos) || handled;
+
+    if (!rt.handledSlots || rt.handledSlotsBlock !== "wireless") {
+      const s = new Set(layout.storage);
+      for (const v of Object.values(layout.controls)) s.add(v);
+      for (const v of layout.matrix) s.add(v);
+      for (const v of [layout.output, layout.clear, layout.arrow]) if (v >= 0) s.add(v);
+      rt.handledSlots = s;
+      rt.handledSlotsBlock = "wireless";
+    }
+    for (let slot = 0; slot < container.size; slot++) {
+      if (rt.handledSlots.has(slot)) continue;
+      const phys = container.getItem(slot);
+      if (!phys) continue;
+      if (isUiItem(phys.typeId)) {
+        try {
+          container.setItem(slot, undefined);
+        } catch (e) {}
+        continue;
+      }
+      if (this._isDisplayItem(phys)) {
+        if (this._returnDisplay(container, slot, phys, network, dim, entity, active, rt)) handled = true;
+        continue;
+      }
+      if (this._depositStack(container, slot, phys, network, dim, entity, active)) handled = true;
+    }
+
+    if (layout.crafting) {
+      if (this._scanCrafting(container, layout, network, dim, rt, dropPos)) handled = true;
+    }
+
+    const doPoll = rt.tick % REVISION_INTERVAL === 0;
+    if (rt.forceRefresh || handled || doPoll) {
+      this._refreshDisplay(entity, container, layout, network, dim, state, rt, active);
+    }
+
+    if (rt.tick % 4 === 0) this._confiscateUiItems(dim, blockPos);
+  }
+
+  /**
+   * Reabsorb every real item in a wireless entity's container into its bound
+   * network; leftovers go to the owner or drop at the entity.
+   */
+  _drainWirelessContents(entity, dim, loc, owner) {
+    const inv = entity.getComponent("minecraft:inventory");
+    const container = inv && inv.container;
+    if (!container) return;
+    const anchorKey = (() => {
+      try {
+        return entity.getDynamicProperty("rs:wireless") || "";
+      } catch (e) {
+        return "";
+      }
+    })();
+    let network = null;
+    try {
+      const anchor = parsePosKey(anchorKey);
+      const anchorDim = anchor.dimensionId === dim.id
+        ? dim
+        : this._world ? this._world.getDimension(anchor.dimensionId) : null;
+      if (anchorDim) network = discoverNetwork(anchorDim, anchor.location);
+    } catch (e) {
+      network = null;
+    }
+    const active = network && network.active;
+    const dropPos = owner
+      ? { x: owner.location.x, y: owner.location.y + 0.5, z: owner.location.z }
+      : { x: loc.x, y: loc.y + 0.5, z: loc.z };
+    for (let i = 0; i < container.size; i++) {
+      const item = container.getItem(i);
+      if (!item || isUiItem(item.typeId) || this._isDisplayItem(item)) continue;
+      let remaining = item.amount;
+      if (active) {
+        const res = this.networkManager.insertSerializedItem(
+          network, dim, this._serializeClean(item), item.amount, this.ItemStack, this.EnchantmentTypes
+        );
+        remaining = res.remaining;
+      }
+      if (remaining > 0) {
+        try {
+          const leftover = deserializeItem(
+            this._serializeClean(item), remaining, this.ItemStack, this.EnchantmentTypes
+          );
+          dim.spawnItem(leftover, dropPos);
+        } catch (e) {}
+      }
+      try {
+        container.setItem(i, undefined);
+      } catch (e) {}
+    }
+  }
+
+  /** Public: remove a wireless terminal entity, draining real contents first. */
+  removeWireless(entity) {
+    if (!entity) return;
+    try {
+      const loc = entity.location;
+      const ownerId = entity.getDynamicProperty("rs:owner") || "";
+      let owner = null;
+      try {
+        owner = entity.dimension.getPlayers({ location: loc, maxDistance: 24 })
+          .find((p) => p.id === ownerId) || null;
+      } catch (e) {}
+      this._drainWirelessContents(entity, entity.dimension, loc, owner);
+      entity.remove();
+      this.runtime.delete(entity.id);
+      this.deleteState(`wireless:${ownerId || entity.id}`);
+    } catch (e) {}
+  }
+
+  // ---------- disk drive ----------
+
+  scanDiskDrive(entity, container, blockPos, key, dim) {
+    // The drive remembers which record owned each slot (saved every scan). A
+    // disk whose rs:disk_id was stripped (entity-inventory round-trip, chunk
+    // reload) gets its own record re-stamped instead of gambling on orphan
+    // recovery picking the right record.
+    let prevSlots = null;
+    try {
+      prevSlots = this.networkManager.getDriveSlots(key);
+    } catch (e) {}
+    const slots = [];
+    for (let i = 0; i < 8; i++) {
+      const item = container.getItem(i);
+      if (!item) {
+        slots.push(null);
+        continue;
+      }
+      if (!isAnyDiskType(item.typeId)) {
+        if (!isUiItem(item.typeId) && !this._isDisplayItem(item)) {
+          try {
+            dim.spawnItem(this._stripDisplayLore(item.clone()), { x: blockPos.x + 0.5, y: blockPos.y + 1, z: blockPos.z + 0.5 });
+          } catch (e) {}
+          const p = this._nearestPlayer(dim, blockPos, 10);
+          if (p) {
+            try { p.sendMessage(`§e[RS] Ejected ${item.typeId} from drive — only storage disk items (rs:*_storage_disk) fit in bays.`); } catch (e) {}
+          }
+        }
+        try {
+          container.setItem(i, undefined);
+        } catch (e) {}
+        slots.push(null);
+        continue;
+      }
+      const hadId = typeof item.getDynamicProperty("rs:disk_id") === "string";
+      if (!hadId && prevSlots && prevSlots[i]
+        && prevSlots[i].typeId === item.typeId && typeof prevSlots[i].diskId === "string") {
+        const remembered = prevSlots[i].diskId;
+        const claimedElsewhere = prevSlots.some((p, j) => j !== i && p && p.diskId === remembered);
+        if (!claimedElsewhere) {
+          try {
+            item.setDynamicProperty("rs:disk_id", remembered);
+            this._log(`drive ${key}: re-linked slot ${i} disk to ${remembered}`);
+          } catch (e) {}
+        }
+      }
+      // The id lives on a getItem() copy — without writing it back, every scan
+      // mints a new diskId and deposits scatter into orphan records.
+      const mounted = this.networkManager.getMountedDiskIds
+        ? this.networkManager.getMountedDiskIds()
+        : null;
+      // Capture the stored lore BEFORE identityForNewDisk refreshes this
+      // copy's lore in place (getItem returns a copy — lore updates there are
+      // no-ops unless we write the item back).
+      let loreBefore = [];
+      try { loreBefore = item.getLore() || []; } catch (e) {}
+      const identity = this.diskManager.identityForNewDisk(item, mounted);
+      if (identity && !hadId) {
+        try {
+          container.setItem(i, item);
+        } catch (e) {}
+      }
+      if (identity) {
+        let loreNow = [];
+        try { loreNow = item.getLore() || []; } catch (e) {}
+        if (loreNow[0] !== loreBefore[0] || loreNow[1] !== loreBefore[1]) {
+          try { container.setItem(i, item); } catch (e) {}
+        }
+      }
+      slots.push(identity ? { typeId: item.typeId, diskId: identity.diskId } : null);
+    }
+    try {
+      this.networkManager.saveDriveSlots(key, slots);
+    } catch (e) {}
+
+    let totalUsed = 0;
+    let totalCap = 0;
+    let count = 0;
+    for (const entry of slots) {
+      if (!entry) continue;
+      const spec = getDiskSpec(entry.typeId);
+      if (!spec) continue;
+      count += 1;
+      totalUsed += this.diskManager.getUsedAmount(entry.diskId);
+      totalCap += spec.creative ? 0 : spec.capacity;
+    }
+    const info = container.getItem(8);
+    const wanted = `§6${count}/8 disks — ${compactCount(totalUsed)} used`;
+    if (!info || info.typeId !== UI_ITEMS.DRIVE_INFO || info.nameTag !== wanted) {
+      try {
+        const stack = this._controlStack(UI_ITEMS.DRIVE_INFO, wanted);
+        container.setItem(8, stack);
+      } catch (e) {}
+    }
+  }
+
+  // ---------- device screens (crafter / importer / exporter / storage / io) ----------
+
+  _cycleDeviceControl(click, cfg) {
+    switch (click) {
+      case "enabled":
+        cfg.enabled = cfg.enabled === false;
+        break;
+      case "filterMode":
+        cfg.filterMode = cfg.filterMode === "whitelist" ? "blacklist" : "whitelist";
+        break;
+      case "mode": {
+        const order = ["both", "insert_only", "extract_only"];
+        cfg.mode = order[(order.indexOf(cfg.mode) + 1) % order.length];
+        break;
+      }
+      case "redstone": {
+        const order = ["ignore", "high", "low"];
+        cfg.redstoneMode = order[(order.indexOf(cfg.redstoneMode) + 1) % order.length];
+        break;
+      }
+      case "lockMode": {
+        const order = ["never", "redstone_pulse", "machine_empty", "outputs_received", "high", "low"];
+        cfg.lockMode = order[(order.indexOf(cfg.lockMode) + 1) % order.length];
+        break;
+      }
+    }
+  }
+
+  /**
+   * Scan a device screen (crafter/io). Patterns, upgrades and filters are real
+   * items in the entity inventory, mirrored into the device config so the
+   * automation tick keeps working unchanged. Control slots cycle config
+   * values when taken.
+   */
+  _scanDeviceEntity(entity, container, layout, blockPos, key, dim, rt, blockTypeId) {
+    const dropPos = { x: blockPos.x + 0.5, y: blockPos.y + 1, z: blockPos.z + 0.5 };
+
+    const cfg = this.deviceRegistry
+      ? this.deviceRegistry.getConfig(key, blockTypeId)
+      : defaultDeviceConfig(blockTypeId);
+    let dirty = false;
+    const ready = rt.devReady === true;
+
+    // --- control buttons: a missing control item = a click (cycled AFTER) ---
+    const c = layout.controls;
+    const ctl = (slot, typeId, nameFn, click) => {
+      if (slot == null || slot < 0) return;
+      const item = container.getItem(slot);
+      if (!item) {
+        if (ready && click) {
+          this._cycleDeviceControl(click, cfg);
+          dirty = true;
+        }
+        try {
+          container.setItem(slot, this._controlStack(typeId, nameFn()));
+        } catch (e) {}
+        return;
+      }
+      const name = nameFn();
+      if (item.typeId !== typeId || item.nameTag !== name) {
+        if (!isUiItem(item.typeId) && !this._isDisplayItem(item)) {
+          try {
+            dim.spawnItem(this._stripDisplayLore(item.clone()), dropPos);
+          } catch (e) {}
+        }
+        try {
+          container.setItem(slot, this._controlStack(typeId, name));
+        } catch (e) {}
+      }
+    };
+
+    const isCrafter = layout.device === "crafter";
+    const isFluid = layout.device === "fluid_io";
+    const isStorage = blockTypeId === "rs:external_storage";
+    const isWorkstation = Boolean(layout.device && WORKSTATION_LAYOUTS[layout.device]);
+
+    if (isWorkstation) {
+      const job = cfg.job || {};
+      const pct = Math.max(0, Math.min(100, Math.round((Number(job.progressPct) || 0) * 100)));
+      if (c.flame != null) {
+        const fuel = Number(job.fuelTicks) || 0;
+        ctl(c.flame, UI_ITEMS.FLAME, () => (fuel > 0 ? `§6Fuel: ${Math.ceil(fuel)}s` : "§7No fuel"), null);
+      }
+      if (c.progress != null) {
+        ctl(c.progress, UI_ITEMS.CRAFT_ARROW, () => (pct > 0 ? `§eProgress: ${pct}%` : "§7Idle"), null);
+      }
+      ctl(c.enabled, UI_ITEMS.POWER, () => (cfg.enabled !== false ? "§aEnabled" : "§cDisabled"), "enabled");
+      ctl(c.redstone, UI_ITEMS.REDSTONE, () => `§cRedstone: ${prettyId(cfg.redstoneMode || "ignore")}`, "redstone");
+      ctl(c.filterMode, UI_ITEMS.TAKE_AMOUNT, () => `§e${cfg.filterMode === "whitelist" ? "Whitelist" : "Blacklist"}`, "filterMode");
+      ctl(c.info, UI_ITEMS.DRIVE_INFO, () => {
+        const parts = [];
+        if (job.input) parts.push(`§f${prettyId(job.input)}`);
+        if (job.note) parts.push(`§8${job.note}`);
+        return parts.length ? parts.join("\n") : "§6Waiting for work";
+      }, null);
+    } else if (isCrafter) {
+      ctl(c.enabled, UI_ITEMS.POWER, () => (cfg.enabled !== false ? "§aEnabled" : "§cDisabled"), "enabled");
+      ctl(c.lockMode, UI_ITEMS.LOCK, () => `§eLock: ${prettyId(cfg.lockMode || "never")}`, "lockMode");
+      ctl(c.redstone, UI_ITEMS.REDSTONE, () => `§cRedstone: ${prettyId(cfg.redstoneMode || "ignore")}`, "redstone");
+      ctl(c.info, UI_ITEMS.DRIVE_INFO, () => `§6${(cfg.patterns || []).length} pattern(s)`, null);
+    } else if (isFluid) {
+      ctl(c.enabled, UI_ITEMS.POWER, () => (cfg.enabled !== false ? "§aEnabled" : "§cDisabled"), "enabled");
+      ctl(c.redstone, UI_ITEMS.REDSTONE, () => `§cRedstone: ${prettyId(cfg.redstoneMode || "ignore")}`, "redstone");
+      ctl(c.info, UI_ITEMS.DRIVE_INFO, () => `§6Filter: ${cfg.fluidFilter ? prettyId(cfg.fluidFilter) : "§7any"}`, null);
+    } else {
+      ctl(c.filterMode, UI_ITEMS.TAKE_AMOUNT, () => `§e${cfg.filterMode === "whitelist" ? "Whitelist" : "Blacklist"}`, "filterMode");
+      if (isStorage) {
+        const modeNames = { both: "Both", insert_only: "Insert Only", extract_only: "Extract Only" };
+        ctl(c.mode, UI_ITEMS.MODE, () => `§eMode: ${modeNames[cfg.mode] || "Both"}`, "mode");
+      } else {
+        ctl(c.mode, UI_ITEMS.FILLER, () => " ", null);
+      }
+      ctl(c.enabled, UI_ITEMS.POWER, () => (cfg.enabled !== false ? "§aEnabled" : "§cDisabled"), "enabled");
+      ctl(c.redstone, UI_ITEMS.REDSTONE, () => `§cRedstone: ${prettyId(cfg.redstoneMode || "ignore")}`, "redstone");
+      ctl(c.info, UI_ITEMS.DRIVE_INFO, () => `§6${(cfg.filters || []).filter(Boolean).length} filter(s)`, null);
+    }
+
+    // --- patterns (crafter): only encoded rs:pattern items allowed ---
+    if (layout.patterns && layout.patterns.length) {
+      const patterns = [];
+      for (const slot of layout.patterns) {
+        const item = container.getItem(slot);
+        if (!item) continue;
+        let data = null;
+        if (item.typeId === "rs:pattern") {
+          try {
+            data = JSON.parse(item.getDynamicProperty("rs:pattern_data") || "null");
+          } catch (e) {}
+        }
+        if (!data || !data.out) {
+          if (!isUiItem(item.typeId) && !this._isDisplayItem(item)) {
+            try {
+              dim.spawnItem(this._stripDisplayLore(item.clone()), dropPos);
+            } catch (e) {}
+          }
+          try {
+            container.setItem(slot, undefined);
+          } catch (e) {}
+          continue;
+        }
+        // Stack size = how many crafts to keep stocked.
+        const rec = {
+          out: data.out,
+          count: Math.max(1, data.count || 1),
+          target: Math.max(1, data.count || 1) * Math.max(1, item.amount),
+          produced: 0,
+        };
+        if (data.processing) rec.processing = true;
+        if (Array.isArray(data.inputs) && data.inputs.length) {
+          const flat = [];
+          for (const ing of data.inputs) {
+            if (typeof ing === "string") flat.push(ing);
+            else if (Array.isArray(ing)) flat.push(ing);
+            else if (ing && typeof ing === "object") {
+              for (let i = 0; i < (ing.count || 1); i++) flat.push(ing.typeId);
+            }
+          }
+          if (flat.length && flat.length <= 9) rec.inputs = flat;
+        }
+        patterns.push(rec);
+      }
+      if (JSON.stringify(cfg.patterns || []) !== JSON.stringify(patterns)) {
+        const old = Array.isArray(cfg.patterns) ? cfg.patterns : [];
+        for (const p of patterns) {
+          const prev = old.find((x) => x.out === p.out && !!x.processing === !!p.processing);
+          if (prev) p.produced = Math.max(0, Number(prev.produced) || 0);
+        }
+        cfg.patterns = patterns;
+        dirty = true;
+      }
+    }
+
+    // --- upgrades: only upgrades this device type accepts ---
+    if (layout.upgrades && layout.upgrades.length) {
+      const allowed = DEVICE_UPGRADE_SLOTS[blockTypeId] || [];
+      const ups = {};
+      for (const slot of layout.upgrades) {
+        const item = container.getItem(slot);
+        if (!item) continue;
+        if (!UPGRADE_ITEMS[item.typeId] || !allowed.includes(item.typeId)) {
+          if (!isUiItem(item.typeId) && !this._isDisplayItem(item)) {
+            try {
+              dim.spawnItem(this._stripDisplayLore(item.clone()), dropPos);
+            } catch (e) {}
+          }
+          try {
+            container.setItem(slot, undefined);
+          } catch (e) {}
+          continue;
+        }
+        ups[item.typeId] = (ups[item.typeId] || 0) + Math.max(1, item.amount);
+      }
+      if (JSON.stringify(cfg.upgrades || {}) !== JSON.stringify(ups)) {
+        cfg.upgrades = ups;
+        dirty = true;
+      }
+    }
+
+    // --- filters: ghost slots. A real item placed = set filter + mark ghost;
+    //     the ghost (display-marked) can't leave the UI; taking it clears. ---
+    if (layout.filters && layout.filters.length) {
+      const filters = [];
+      for (const slot of layout.filters) {
+        const item = container.getItem(slot);
+        if (!item) {
+          filters.push(null);
+          continue;
+        }
+        if (this._isDisplayItem(item)) {
+          filters.push(item.typeId);
+          continue;
+        }
+        if (isUiItem(item.typeId)) {
+          try {
+            container.setItem(slot, undefined);
+          } catch (e) {}
+          filters.push(null);
+          continue;
+        }
+        if (isFluid) {
+          const def = this.fluidRegistry ? this.fluidRegistry.resolveBucketItem(item.typeId) : null;
+          if (!def) {
+            try {
+              dim.spawnItem(this._stripDisplayLore(item.clone()), dropPos);
+            } catch (e) {}
+            try {
+              container.setItem(slot, undefined);
+            } catch (e) {}
+            filters.push(null);
+            continue;
+          }
+          filters.push(def.id);
+          // Ghost marker: an empty bucket stands in for the fluid.
+          try {
+            const ghost = new this.ItemStack(def.emptyContainerId || "minecraft:bucket", 1);
+            ghost.nameTag = `§9${def.name}`;
+            ghost.setLore([`${DISPLAY_MARKER}fluid:${def.id}`, `${ENGINE_LORE_PREFIX}fluid filter`]);
+            container.setItem(slot, ghost);
+          } catch (e) {}
+          continue;
+        }
+        filters.push(item.typeId);
+        try {
+          const ghost = new this.ItemStack(item.typeId, 1);
+          ghost.setLore([`${DISPLAY_MARKER}${item.typeId}`, `${ENGINE_LORE_PREFIX}filter`]);
+          container.setItem(slot, ghost);
+        } catch (e) {}
+      }
+      if (isFluid) {
+        const fluidFilter = filters.find(Boolean) || "";
+        if (cfg.fluidFilter !== fluidFilter) {
+          cfg.fluidFilter = fluidFilter;
+          dirty = true;
+        }
+      } else {
+        const next = filters.filter(Boolean);
+        if (JSON.stringify(cfg.filters || []) !== JSON.stringify(next)) {
+          cfg.filters = next;
+          dirty = true;
+        }
+      }
+    }
+
+    // --- stray sweep: anything not in a handled slot bounces (or, on
+    //     workstation screens, deposits into the network) ---
+    if (!rt.devHandled || rt.devHandledBlock !== blockTypeId) {
+      const s = new Set();
+      for (const v of [...(layout.work || []), ...layout.patterns, ...layout.upgrades, ...layout.filters]) s.add(v);
+      for (const v of Object.values(layout.controls)) s.add(v);
+      rt.devHandled = s;
+      rt.devHandledBlock = blockTypeId;
+    }
+    for (let slot = 0; slot < container.size; slot++) {
+      if (rt.devHandled.has(slot)) continue;
+      const item = container.getItem(slot);
+      if (!item) continue;
+      if (isUiItem(item.typeId) || this._isDisplayItem(item)) {
+        try {
+          container.setItem(slot, undefined);
+        } catch (e) {}
+      } else if (layout.depositStrays) {
+        try {
+          const network = discoverNetwork(dim, blockPos);
+          const res = this.networkManager.insertItemStack(
+            network, dim, item, item.amount, this.ItemStack, this.EnchantmentTypes
+          );
+          if (res && res.remaining > 0) {
+            const rem = item.clone();
+            rem.amount = res.remaining;
+            container.setItem(slot, rem);
+          } else {
+            container.setItem(slot, undefined);
+          }
+        } catch (e) {
+          try {
+            dim.spawnItem(this._stripDisplayLore(item.clone()), dropPos);
+            container.setItem(slot, undefined);
+          } catch (e2) {}
+        }
+      } else {
+        try {
+          dim.spawnItem(this._stripDisplayLore(item.clone()), dropPos);
+          container.setItem(slot, undefined);
+        } catch (e) {}
+      }
+    }
+
+    rt.devReady = true;
+    if (dirty && this.deviceRegistry) {
+      try {
+        this.deviceRegistry.saveConfig(key, cfg);
+      } catch (e) {}
+    }
+  }
+
+  /**
+   * Pattern Grid encode: read the matrix, match a recipe, write it onto a
+   * blank rs:pattern item from the player's inventory, and register it in the
+   * network's custom-recipe library.
+   */
+  _encodeFromMatrix(container, layout, network, dim, entity, blockPos) {
+    const player = this._nearestPlayer(dim, blockPos, 8);
+    if (!player) {
+      this._log("encode: no player within 8 blocks");
+      return;
+    }
+    const grid9 = layout.matrix.map((s) => {
+      const it = container.getItem(s);
+      return it ? it.typeId : null;
+    });
+    let customRecipes = [];
+    try {
+      customRecipes = this.store.get(CUSTOM_RECIPES_KEY) || [];
+    } catch (e) {}
+    const match = matchCraftingGrid(grid9, customRecipes);
+    this._log(`encode: grid=[${grid9.map((t) => t || "-").join(",")}] match=${match ? match.outputTypeId : "none"}`);
+    if (!match) {
+      try {
+        player.sendMessage("§c[RS] No recipe matches that arrangement.");
+      } catch (e) {}
+      return;
+    }
+
+    // Inputs for the pattern item, collapsed to {typeId, count}.
+    const counts = new Map();
+    for (const t of grid9) {
+      if (t) counts.set(t, (counts.get(t) || 0) + 1);
+    }
+    const inputs = [...counts.entries()].map(([typeId, count]) => ({ typeId, count }));
+    const recipe = {
+      outputTypeId: match.outputTypeId,
+      outputCount: match.outputCount || 1,
+      inputs,
+    };
+
+    // Consume one blank rs:pattern — the pattern slot first, then inventory.
+    const inv = player.getComponent("minecraft:inventory")?.container;
+    const useSlot = layout.patternSlot != null
+      && (() => {
+        const it = container.getItem(layout.patternSlot);
+        return it && it.typeId === "rs:pattern" && !it.getDynamicProperty("rs:pattern_data");
+      })();
+    let patSlot = -1;
+    if (!useSlot && inv) {
+      for (let i = 0; i < inv.size; i++) {
+        const it = inv.getItem(i);
+        if (it && it.typeId === "rs:pattern" && !it.getDynamicProperty("rs:pattern_data")) {
+          patSlot = i;
+          break;
+        }
+      }
+    }
+    if (!useSlot && patSlot < 0) {
+      this._log("encode: no blank pattern found (slot+inventory)");
+      try {
+        player.sendMessage("§c[RS] Put a §bBlank Pattern§c in the pattern slot (or carry one) to encode.");
+      } catch (e) {}
+      return;
+    }
+
+    let stack;
+    try {
+      stack = new this.ItemStack("rs:pattern", 1);
+      stack.setDynamicProperty(
+        "rs:pattern_data",
+        JSON.stringify({ out: recipe.outputTypeId, count: recipe.outputCount, inputs: recipe.inputs })
+      );
+      stack.nameTag = `§bPattern: ${prettyId(recipe.outputTypeId)}`;
+      stack.setLore([
+        `§7Creates §f${recipe.outputCount}x ${prettyId(recipe.outputTypeId)}`,
+        `§7From: §8${inputs.map((i) => `${i.count}x ${prettyId(i.typeId)}`).join(", ")}`,
+        "§8Insert into a Crafter to autocraft.",
+      ]);
+    } catch (e) {
+      this._log(`encode: pattern item build failed: ${e?.message || e}`);
+      return;
+    }
+
+    try {
+      if (useSlot) {
+        const held = container.getItem(layout.patternSlot);
+        if (held.amount > 1) {
+          held.amount -= 1;
+          container.setItem(layout.patternSlot, held);
+        } else {
+          container.setItem(layout.patternSlot, stack); // result lands in the slot
+          stack = null;
+        }
+      } else {
+        const held = inv.getItem(patSlot);
+        if (held.amount > 1) {
+          held.amount -= 1;
+          inv.setItem(patSlot, held);
+        } else {
+          inv.setItem(patSlot, undefined);
+        }
+      }
+      if (stack) {
+        const leftover = inv ? inv.addItem(stack) : stack;
+        if (leftover) {
+          dim.spawnItem(leftover, { x: player.location.x, y: player.location.y + 0.5, z: player.location.z });
+        }
+      }
+    } catch (e) {
+      return;
+    }
+
+    // Register in the network's recipe library (same store the Request Craft
+    // list and the crafting matcher read).
+    try {
+      const recipes = this.store.get(CUSTOM_RECIPES_KEY) || [];
+      const idx = recipes.findIndex((r) => r.outputTypeId === recipe.outputTypeId);
+      if (idx >= 0) recipes[idx] = recipe;
+      else recipes.push(recipe);
+      this.store.set(CUSTOM_RECIPES_KEY, recipes);
+    } catch (e) {}
+
+    this._log(`encode: wrote pattern ${recipe.outputTypeId}x${recipe.outputCount}`);
+    try {
+      player.sendMessage(`§a[RS] Encoded pattern: ${recipe.outputCount}x ${prettyId(recipe.outputTypeId)}`);
+    } catch (e) {}
+  }
+
+  /**
+   * Processing-pattern encode: the matrix declares the inputs the crafter
+   * pushes into its faced container; the REAL item sitting in the output
+   * slot declares what the processing should produce (no recipe needed —
+   * e.g. push raw ore into a furnace, expect ingots back via an Importer).
+   */
+  _encodeProcessing(container, layout, network, dim, blockPos) {
+    const player = this._nearestPlayer(dim, blockPos, 8);
+    if (!player) {
+      this._log("encodeProc: no player within 8 blocks");
+      return;
+    }
+
+    const outItem = container.getItem(layout.output);
+    if (!outItem || isUiItem(outItem.typeId) || this._isDisplayItem(outItem)) {
+      try {
+        player.sendMessage("§c[RS] Place the item to produce in the output slot, then Encode Processing.");
+      } catch (e) {}
+      return;
+    }
+
+    const counts = new Map();
+    for (const s of layout.matrix) {
+      const it = container.getItem(s);
+      if (it) counts.set(it.typeId, (counts.get(it.typeId) || 0) + 1);
+    }
+    if (counts.size === 0) {
+      try {
+        player.sendMessage("§c[RS] Put input ingredients in the 3x3 matrix first.");
+      } catch (e) {}
+      return;
+    }
+    const inputs = [...counts.entries()].map(([typeId, count]) => ({ typeId, count }));
+    const recipe = {
+      outputTypeId: outItem.typeId,
+      outputCount: Math.max(1, outItem.amount),
+      inputs,
+      processing: true,
+    };
+    // Chosen-enchant encoding: an enchanted item in the output slot fixes the
+    // pattern's enchants; an enchanted_book output (book+lapis inputs) forces
+    // the enchanting machine even though out != input.
+    let enchants = [];
+    try {
+      const ench = outItem.getComponent && outItem.getComponent("minecraft:enchantable");
+      for (const e of (ench ? ench.getEnchantments() || [] : [])) {
+        enchants.push({ id: (e.type && e.type.id) || String(e.type), level: e.level || 1 });
+      }
+    } catch (e) {}
+    const hasLapisInput = inputs.some((i) => i.typeId === "minecraft:lapis_lazuli");
+    if (enchants.length) {
+      recipe.machine = "enchanting";
+      recipe.enchants = enchants;
+    } else if (outItem.typeId === "minecraft:enchanted_book" && hasLapisInput) {
+      recipe.machine = "enchanting";
+    }
+
+    const inv = player.getComponent("minecraft:inventory")?.container;
+    const useSlot = layout.patternSlot != null
+      && (() => {
+        const it = container.getItem(layout.patternSlot);
+        return it && it.typeId === "rs:pattern" && !it.getDynamicProperty("rs:pattern_data");
+      })();
+    let patSlot = -1;
+    if (!useSlot && inv) {
+      for (let i = 0; i < inv.size; i++) {
+        const it = inv.getItem(i);
+        if (it && it.typeId === "rs:pattern" && !it.getDynamicProperty("rs:pattern_data")) {
+          patSlot = i;
+          break;
+        }
+      }
+    }
+    if (!useSlot && patSlot < 0) {
+      this._log("encode: no blank pattern found (slot+inventory)");
+      try {
+        player.sendMessage("§c[RS] Put a §bBlank Pattern§c in the pattern slot (or carry one) to encode.");
+      } catch (e) {}
+      return;
+    }
+
+    let stack;
+    try {
+      stack = new this.ItemStack("rs:pattern", 1);
+      const pdata = { out: recipe.outputTypeId, count: recipe.outputCount, inputs: recipe.inputs, processing: true };
+      if (recipe.machine) pdata.machine = recipe.machine;
+      if (recipe.enchants) pdata.enchants = recipe.enchants;
+      stack.setDynamicProperty("rs:pattern_data", JSON.stringify(pdata));
+      stack.nameTag = `§5Processing: ${prettyId(recipe.outputTypeId)}`;
+      stack.setLore([
+        `§7Pushes §f${inputs.map((i) => `${i.count}x ${prettyId(i.typeId)}`).join(", ")}`,
+        `§7into the faced container; expects §f${recipe.outputCount}x ${prettyId(recipe.outputTypeId)}§7 back.`,
+        ...(recipe.enchants
+          ? [`§dEnchants: §f${recipe.enchants.map((e) => `${prettyId(e.id)} ${e.level}`).join(", ")}`]
+          : []),
+        recipe.machine === "enchanting"
+          ? "§8Insert into a Crafter — the network Enchanting Table applies the named enchant."
+          : "§8Insert into a Crafter — processed by a network workstation.",
+      ]);
+    } catch (e) {
+      return;
+    }
+
+    try {
+      if (useSlot) {
+        const held = container.getItem(layout.patternSlot);
+        if (held.amount > 1) {
+          held.amount -= 1;
+          container.setItem(layout.patternSlot, held);
+        } else {
+          container.setItem(layout.patternSlot, stack);
+          stack = null;
+        }
+      } else {
+        const held = inv.getItem(patSlot);
+        if (held.amount > 1) {
+          held.amount -= 1;
+          inv.setItem(patSlot, held);
+        } else {
+          inv.setItem(patSlot, undefined);
+        }
+      }
+      if (stack) {
+        const leftover = inv ? inv.addItem(stack) : stack;
+        if (leftover) {
+          dim.spawnItem(leftover, { x: player.location.x, y: player.location.y + 0.5, z: player.location.z });
+        }
+      }
+    } catch (e) {
+      return;
+    }
+
+    // The output-slot item was only a declaration — hand it back.
+    try {
+      const decl = container.getItem(layout.output);
+      if (decl && decl.typeId === outItem.typeId && !isUiItem(decl.typeId) && !this._isDisplayItem(decl)) {
+        const leftover = inv ? inv.addItem(this._stripDisplayLore(decl.clone())) : decl.clone();
+        if (leftover) {
+          dim.spawnItem(leftover, { x: player.location.x, y: player.location.y + 0.5, z: player.location.z });
+        }
+        container.setItem(layout.output, undefined);
+      }
+    } catch (e) {}
+
+    // Register so findRecipeByOutput resolves the push-inputs for the crafter.
+    try {
+      const recipes = this.store.get(CUSTOM_RECIPES_KEY) || [];
+      const idx = recipes.findIndex((r) => r.outputTypeId === recipe.outputTypeId && r.processing === true);
+      if (idx >= 0) recipes[idx] = recipe;
+      else recipes.push(recipe);
+      this.store.set(CUSTOM_RECIPES_KEY, recipes);
+    } catch (e) {}
+
+    try {
+      player.sendMessage(`§a[RS] Encoded processing pattern: ${recipe.outputCount}x ${prettyId(recipe.outputTypeId)}`);
+    } catch (e) {}
+  }
+
+  // ---------- lifecycle ----------
+
+  onBlockPlaced(dim, blockPos, blockTypeId) {
+    this.ensureEntity(dim, blockPos, entityTypeForBlock(blockTypeId), blockTypeId);
+  }
+
+  onTerminalInteract(dim, blockPos, blockTypeId) {
+    this.onBlockPlaced(dim, blockPos, blockTypeId);
+  }
+
+  onBlockBreak(dim, blockPos, blockTypeId) {
+    const entityType = entityTypeForBlock(blockTypeId);
+    const center = { x: blockPos.x + 0.5, y: blockPos.y + 0.5, z: blockPos.z + 0.5 };
+    const entity = this.findEntityAt(dim, center, entityType);
+    const key = posKey(dim.id, blockPos);
+    if (!entity) {
+      this.deleteState(key);
+      return;
+    }
+    const inv = entity.getComponent("minecraft:inventory");
+    const container = inv && inv.container;
+    const network = (() => {
+      try {
+        return discoverNetwork(dim, blockPos);
+      } catch (e) {
+        return null;
+      }
+    })();
+
+    if (container) {
+      if (blockTypeId === "rs:disk_drive") {
+        for (let i = 0; i < 8; i++) {
+          const item = container.getItem(i);
+          if (item && !isUiItem(item.typeId) && !this._isDisplayItem(item)) {
+            try {
+              dim.spawnItem(item.clone(), { x: center.x, y: center.y + 0.6, z: center.z });
+            } catch (e) {}
+          }
+        }
+        try {
+          this.networkManager.deleteDriveData(key);
+        } catch (e) {}
+      } else {
+        const layout = layoutForBlock(blockTypeId);
+        if (layout.device) {
+          // Patterns/upgrades in a device screen are physical config items —
+          // drop them like the Java mod does on break.
+          for (let slot = 0; slot < container.size; slot++) {
+            const item = container.getItem(slot);
+            if (!item || isUiItem(item.typeId) || this._isDisplayItem(item)) continue;
+            try {
+              dim.spawnItem(this._stripDisplayLore(item.clone()), { x: center.x, y: center.y + 0.6, z: center.z });
+            } catch (e) {}
+          }
+          this.runtime.delete(entity.id);
+          try {
+            entity.remove();
+          } catch (e) {}
+          return;
+        }
+        // Matrix contents are real — drop them.
+        for (const slot of layout.matrix) {
+          const item = container.getItem(slot);
+          if (item && !isUiItem(item.typeId) && !this._isDisplayItem(item)) {
+            try {
+              dim.spawnItem(this._stripDisplayLore(item.clone()), { x: center.x, y: center.y + 0.6, z: center.z });
+            } catch (e) {}
+          }
+        }
+        // Storage slots hold fake display items in v3, but real items can
+        // linger here (strays, or materialized leftovers from the old v2
+        // entity model). Reabsorb anything real so nothing is lost on break.
+        for (let slot = 0; slot < container.size; slot++) {
+          if (layout.matrix.includes(slot)) continue;
+          const item = container.getItem(slot);
+          if (!item || isUiItem(item.typeId) || this._isDisplayItem(item)) continue;
+          if (network && network.active) {
+            const res = this.networkManager.insertSerializedItem(
+              network, dim, this._serializeClean(item), item.amount, this.ItemStack, this.EnchantmentTypes
+            );
+            if (res.remaining > 0) {
+              try {
+                const leftover = deserializeItem(this._serializeClean(item), res.remaining, this.ItemStack, this.EnchantmentTypes);
+                dim.spawnItem(leftover, { x: center.x, y: center.y + 0.6, z: center.z });
+              } catch (e) {}
+            }
+          } else {
+            try {
+              dim.spawnItem(this._stripDisplayLore(item.clone()), { x: center.x, y: center.y + 0.6, z: center.z });
+            } catch (e) {}
+          }
+        }
+      }
+    }
+
+    try {
+      entity.remove();
+    } catch (e) {}
+    this.runtime.delete(entity.id);
+    this.deleteState(key);
+  }
+}
+
+function blockPosOf(entity) {
+  const loc = entity.location;
+  return { x: Math.floor(loc.x), y: Math.floor(loc.y), z: Math.floor(loc.z) };
+}

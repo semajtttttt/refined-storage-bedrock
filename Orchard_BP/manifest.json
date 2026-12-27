@@ -1,0 +1,46 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Orchard Bedrock (BP)",
+    "description": "Resource trees yielding resin and acorns.",
+    "uuid": "6ea76f35-bd09-43b8-a066-266ee31f2bc1",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      50
+    ]
+  },
+  "modules": [
+    {
+      "description": "Orchard Bedrock (BP) data",
+      "type": "data",
+      "uuid": "150faf08-5dd1-4677-95fe-2d6aeae00004",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "metadata": {
+    "authors": [
+      "Devin for James"
+    ],
+    "license": "MIT"
+  },
+  "dependencies": [
+    {
+      "uuid": "ca31b92b-e69a-47f7-a70c-9d1c26ddfd95",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

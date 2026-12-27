@@ -1,0 +1,39 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "rs:network_transmitter"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "QEQ",
+      "EME",
+      "QAQ"
+    ],
+    "key": {
+      "Q": {
+        "item": "rs:quartz_enriched_iron"
+      },
+      "E": {
+        "item": "minecraft:ender_pearl"
+      },
+      "M": {
+        "item": "rs:machine_casing"
+      },
+      "A": {
+        "item": "rs:advanced_processor"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:ender_pearl"
+      }
+    ],
+    "result": {
+      "item": "rs:network_transmitter",
+      "count": 1
+    }
+  }
+}

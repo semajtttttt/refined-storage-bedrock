@@ -1,0 +1,36 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "rs:upgrade"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "QRQ",
+      "RGR",
+      "QRQ"
+    ],
+    "key": {
+      "Q": {
+        "item": "rs:quartz_enriched_iron"
+      },
+      "R": {
+        "item": "minecraft:redstone"
+      },
+      "G": {
+        "item": "minecraft:glass"
+      }
+    },
+    "unlock": [
+      {
+        "item": "rs:quartz_enriched_iron"
+      }
+    ],
+    "result": {
+      "item": "rs:upgrade",
+      "count": 1
+    }
+  }
+}

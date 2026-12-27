@@ -1,0 +1,31 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "ma:mooshroom_essence_to_red_mushroom"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "ma:mooshroom_essence"
+   },
+   {
+    "item": "ma:mooshroom_essence"
+   },
+   {
+    "item": "ma:mooshroom_essence"
+   }
+  ],
+  "result": {
+   "item": "minecraft:red_mushroom",
+   "count": 4
+  },
+  "unlock": [
+   {
+    "item": "ma:mooshroom_essence"
+   }
+  ]
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "ma:witch_essence_to_spider_eye"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "ma:witch_essence"
+   },
+   {
+    "item": "ma:witch_essence"
+   },
+   {
+    "item": "ma:blaze_essence"
+   }
+  ],
+  "result": {
+   "item": "minecraft:spider_eye",
+   "count": 2
+  },
+  "unlock": [
+   {
+    "item": "ma:witch_essence"
+   }
+  ]
+ }
+}

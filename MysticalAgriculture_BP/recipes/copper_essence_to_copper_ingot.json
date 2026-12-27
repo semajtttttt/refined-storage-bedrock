@@ -1,0 +1,31 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "ma:copper_essence_to_copper_ingot"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "ma:copper_essence"
+   },
+   {
+    "item": "ma:copper_essence"
+   },
+   {
+    "item": "ma:copper_essence"
+   }
+  ],
+  "result": {
+   "item": "minecraft:copper_ingot",
+   "count": 3
+  },
+  "unlock": [
+   {
+    "item": "ma:copper_essence"
+   }
+  ]
+ }
+}

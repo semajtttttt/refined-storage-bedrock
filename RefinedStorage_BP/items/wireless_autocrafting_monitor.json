@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:item": {
+    "description": {
+      "identifier": "rs:wireless_autocrafting_monitor",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "rs_wireless_autocrafting_monitor",
+      "minecraft:display_name": {
+        "value": "item.rs:wireless_autocrafting_monitor.name"
+      },
+      "minecraft:max_stack_size": 1
+    }
+  }
+}

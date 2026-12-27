@@ -1,0 +1,39 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "rs:4096k_fluid_storage_part"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "PQP",
+      "RBR",
+      "PRP"
+    ],
+    "key": {
+      "P": {
+        "item": "rs:advanced_processor"
+      },
+      "Q": {
+        "item": "rs:quartz_enriched_iron"
+      },
+      "R": {
+        "item": "rs:1024k_fluid_storage_part"
+      },
+      "B": {
+        "item": "minecraft:bucket"
+      }
+    },
+    "unlock": [
+      {
+        "item": "rs:1024k_fluid_storage_part"
+      }
+    ],
+    "result": {
+      "item": "rs:4096k_fluid_storage_part",
+      "count": 1
+    }
+  }
+}

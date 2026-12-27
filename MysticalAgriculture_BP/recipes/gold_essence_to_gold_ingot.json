@@ -1,0 +1,31 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "ma:gold_essence_to_gold_ingot"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "ma:gold_essence"
+   },
+   {
+    "item": "ma:gold_essence"
+   },
+   {
+    "item": "ma:gold_essence"
+   }
+  ],
+  "result": {
+   "item": "minecraft:gold_ingot",
+   "count": 2
+  },
+  "unlock": [
+   {
+    "item": "ma:gold_essence"
+   }
+  ]
+ }
+}

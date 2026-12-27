@@ -1,0 +1,42 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "rs:detector"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "QCQ",
+      "RMR",
+      "QPQ"
+    ],
+    "key": {
+      "Q": {
+        "item": "rs:quartz_enriched_iron"
+      },
+      "C": {
+        "item": "minecraft:comparator"
+      },
+      "R": {
+        "item": "minecraft:redstone"
+      },
+      "M": {
+        "item": "rs:machine_casing"
+      },
+      "P": {
+        "item": "rs:improved_processor"
+      }
+    },
+    "unlock": [
+      {
+        "item": "rs:machine_casing"
+      }
+    ],
+    "result": {
+      "item": "rs:detector",
+      "count": 1
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shaped": {
+  "description": {
+   "identifier": "rs:recycler"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "pattern": [
+   "QTQ",
+   "KMK",
+   "QCQ"
+  ],
+  "key": {
+   "Q": {
+    "item": "rs:quartz_enriched_iron"
+   },
+   "K": {
+    "item": "rs:construction_core"
+   },
+   "M": {
+    "item": "rs:machine_casing"
+   },
+   "C": {
+    "item": "minecraft:iron_ingot"
+   },
+   "T": {
+    "item": "minecraft:composter"
+   }
+  },
+  "result": {
+   "item": "rs:recycler",
+   "count": 1
+  },
+  "unlock": [
+   {
+    "item": "rs:quartz_enriched_iron"
+   }
+  ]
+ }
+}

@@ -1,0 +1,76 @@
+{
+ "format_version": "1.21.40",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.orchard_crop_cross",
+    "texture_width": 16,
+    "texture_height": 16
+   },
+   "bones": [
+    {
+     "name": "a",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      0,
+      45,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -8,
+        0,
+        0
+       ],
+       "size": [
+        16,
+        16,
+        0
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "b",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      0,
+      -45,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -8,
+        0,
+        0
+       ],
+       "size": [
+        16,
+        16,
+        0
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "ma:glowstone_essence_to_glowstone_dust"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "ma:glowstone_essence"
+   },
+   {
+    "item": "ma:glowstone_essence"
+   },
+   {
+    "item": "ma:glowstone_essence"
+   }
+  ],
+  "result": {
+   "item": "minecraft:glowstone_dust",
+   "count": 6
+  },
+  "unlock": [
+   {
+    "item": "ma:glowstone_essence"
+   }
+  ]
+ }
+}

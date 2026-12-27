@@ -1,0 +1,397 @@
+{
+ "texture_data": {
+  "ma_inferium_seeds": {
+   "textures": "textures/items/ma_inferium_seeds"
+  },
+  "ma_inferium_essence": {
+   "textures": "textures/items/ma_inferium_essence"
+  },
+  "ma_nature_seeds": {
+   "textures": "textures/items/ma_nature_seeds"
+  },
+  "ma_nature_essence": {
+   "textures": "textures/items/ma_nature_essence"
+  },
+  "ma_coal_seeds": {
+   "textures": "textures/items/ma_coal_seeds"
+  },
+  "ma_coal_essence": {
+   "textures": "textures/items/ma_coal_essence"
+  },
+  "ma_iron_seeds": {
+   "textures": "textures/items/ma_iron_seeds"
+  },
+  "ma_iron_essence": {
+   "textures": "textures/items/ma_iron_essence"
+  },
+  "ma_gold_seeds": {
+   "textures": "textures/items/ma_gold_seeds"
+  },
+  "ma_gold_essence": {
+   "textures": "textures/items/ma_gold_essence"
+  },
+  "ma_copper_seeds": {
+   "textures": "textures/items/ma_copper_seeds"
+  },
+  "ma_copper_essence": {
+   "textures": "textures/items/ma_copper_essence"
+  },
+  "ma_quartz_seeds": {
+   "textures": "textures/items/ma_quartz_seeds"
+  },
+  "ma_quartz_essence": {
+   "textures": "textures/items/ma_quartz_essence"
+  },
+  "ma_diamond_seeds": {
+   "textures": "textures/items/ma_diamond_seeds"
+  },
+  "ma_diamond_essence": {
+   "textures": "textures/items/ma_diamond_essence"
+  },
+  "ma_nether_seeds": {
+   "textures": "textures/items/ma_nether_seeds"
+  },
+  "ma_nether_essence": {
+   "textures": "textures/items/ma_nether_essence"
+  },
+  "ma_end_seeds": {
+   "textures": "textures/items/ma_end_seeds"
+  },
+  "ma_end_essence": {
+   "textures": "textures/items/ma_end_essence"
+  },
+  "ma_soul_essence": {
+   "textures": "textures/items/ma_soul_essence"
+  },
+  "ma_zombie_seeds": {
+   "textures": "textures/items/ma_zombie_seeds"
+  },
+  "ma_zombie_essence": {
+   "textures": "textures/items/ma_zombie_essence"
+  },
+  "ma_skeleton_seeds": {
+   "textures": "textures/items/ma_skeleton_seeds"
+  },
+  "ma_skeleton_essence": {
+   "textures": "textures/items/ma_skeleton_essence"
+  },
+  "ma_spider_seeds": {
+   "textures": "textures/items/ma_spider_seeds"
+  },
+  "ma_spider_essence": {
+   "textures": "textures/items/ma_spider_essence"
+  },
+  "ma_creeper_seeds": {
+   "textures": "textures/items/ma_creeper_seeds"
+  },
+  "ma_creeper_essence": {
+   "textures": "textures/items/ma_creeper_essence"
+  },
+  "ma_slime_seeds": {
+   "textures": "textures/items/ma_slime_seeds"
+  },
+  "ma_slime_essence": {
+   "textures": "textures/items/ma_slime_essence"
+  },
+  "ma_enderman_seeds": {
+   "textures": "textures/items/ma_enderman_seeds"
+  },
+  "ma_enderman_essence": {
+   "textures": "textures/items/ma_enderman_essence"
+  },
+  "ma_blaze_seeds": {
+   "textures": "textures/items/ma_blaze_seeds"
+  },
+  "ma_blaze_essence": {
+   "textures": "textures/items/ma_blaze_essence"
+  },
+  "ma_ghast_seeds": {
+   "textures": "textures/items/ma_ghast_seeds"
+  },
+  "ma_ghast_essence": {
+   "textures": "textures/items/ma_ghast_essence"
+  },
+  "ma_stone_seeds": {
+   "textures": "textures/items/ma_stone_seeds"
+  },
+  "ma_stone_essence": {
+   "textures": "textures/items/ma_stone_essence"
+  },
+  "ma_redstone_seeds": {
+   "textures": "textures/items/ma_redstone_seeds"
+  },
+  "ma_redstone_essence": {
+   "textures": "textures/items/ma_redstone_essence"
+  },
+  "ma_emerald_seeds": {
+   "textures": "textures/items/ma_emerald_seeds"
+  },
+  "ma_emerald_essence": {
+   "textures": "textures/items/ma_emerald_essence"
+  },
+  "ma_lapis_seeds": {
+   "textures": "textures/items/ma_lapis_seeds"
+  },
+  "ma_lapis_essence": {
+   "textures": "textures/items/ma_lapis_essence"
+  },
+  "ma_ocean_seeds": {
+   "textures": "textures/items/ma_ocean_seeds"
+  },
+  "ma_ocean_essence": {
+   "textures": "textures/items/ma_ocean_essence"
+  },
+  "ma_glowstone_seeds": {
+   "textures": "textures/items/ma_glowstone_seeds"
+  },
+  "ma_glowstone_essence": {
+   "textures": "textures/items/ma_glowstone_essence"
+  },
+  "ma_bone_seeds": {
+   "textures": "textures/items/ma_bone_seeds"
+  },
+  "ma_bone_essence": {
+   "textures": "textures/items/ma_bone_essence"
+  },
+  "ma_dye_seeds": {
+   "textures": "textures/items/ma_dye_seeds"
+  },
+  "ma_dye_essence": {
+   "textures": "textures/items/ma_dye_essence"
+  },
+  "ma_netherite_seeds": {
+   "textures": "textures/items/ma_netherite_seeds"
+  },
+  "ma_netherite_essence": {
+   "textures": "textures/items/ma_netherite_essence"
+  },
+  "ma_witch_seeds": {
+   "textures": "textures/items/ma_witch_seeds"
+  },
+  "ma_witch_essence": {
+   "textures": "textures/items/ma_witch_essence"
+  },
+  "ma_drowned_seeds": {
+   "textures": "textures/items/ma_drowned_seeds"
+  },
+  "ma_drowned_essence": {
+   "textures": "textures/items/ma_drowned_essence"
+  },
+  "ma_husk_seeds": {
+   "textures": "textures/items/ma_husk_seeds"
+  },
+  "ma_husk_essence": {
+   "textures": "textures/items/ma_husk_essence"
+  },
+  "ma_stray_seeds": {
+   "textures": "textures/items/ma_stray_seeds"
+  },
+  "ma_stray_essence": {
+   "textures": "textures/items/ma_stray_essence"
+  },
+  "ma_wither_skeleton_seeds": {
+   "textures": "textures/items/ma_wither_skeleton_seeds"
+  },
+  "ma_wither_skeleton_essence": {
+   "textures": "textures/items/ma_wither_skeleton_essence"
+  },
+  "ma_magma_cube_seeds": {
+   "textures": "textures/items/ma_magma_cube_seeds"
+  },
+  "ma_magma_cube_essence": {
+   "textures": "textures/items/ma_magma_cube_essence"
+  },
+  "ma_phantom_seeds": {
+   "textures": "textures/items/ma_phantom_seeds"
+  },
+  "ma_phantom_essence": {
+   "textures": "textures/items/ma_phantom_essence"
+  },
+  "ma_shulker_seeds": {
+   "textures": "textures/items/ma_shulker_seeds"
+  },
+  "ma_shulker_essence": {
+   "textures": "textures/items/ma_shulker_essence"
+  },
+  "ma_guardian_seeds": {
+   "textures": "textures/items/ma_guardian_seeds"
+  },
+  "ma_guardian_essence": {
+   "textures": "textures/items/ma_guardian_essence"
+  },
+  "ma_breeze_seeds": {
+   "textures": "textures/items/ma_breeze_seeds"
+  },
+  "ma_breeze_essence": {
+   "textures": "textures/items/ma_breeze_essence"
+  },
+  "ma_bogged_seeds": {
+   "textures": "textures/items/ma_bogged_seeds"
+  },
+  "ma_bogged_essence": {
+   "textures": "textures/items/ma_bogged_essence"
+  },
+  "ma_warden_seeds": {
+   "textures": "textures/items/ma_warden_seeds"
+  },
+  "ma_warden_essence": {
+   "textures": "textures/items/ma_warden_essence"
+  },
+  "ma_hoglin_seeds": {
+   "textures": "textures/items/ma_hoglin_seeds"
+  },
+  "ma_hoglin_essence": {
+   "textures": "textures/items/ma_hoglin_essence"
+  },
+  "ma_zombified_piglin_seeds": {
+   "textures": "textures/items/ma_zombified_piglin_seeds"
+  },
+  "ma_zombified_piglin_essence": {
+   "textures": "textures/items/ma_zombified_piglin_essence"
+  },
+  "ma_wither_seeds": {
+   "textures": "textures/items/ma_wither_seeds"
+  },
+  "ma_wither_essence": {
+   "textures": "textures/items/ma_wither_essence"
+  },
+  "ma_ender_dragon_seeds": {
+   "textures": "textures/items/ma_ender_dragon_seeds"
+  },
+  "ma_ender_dragon_essence": {
+   "textures": "textures/items/ma_ender_dragon_essence"
+  },
+  "ma_cow_seeds": {
+   "textures": "textures/items/ma_cow_seeds"
+  },
+  "ma_cow_essence": {
+   "textures": "textures/items/ma_cow_essence"
+  },
+  "ma_pig_seeds": {
+   "textures": "textures/items/ma_pig_seeds"
+  },
+  "ma_pig_essence": {
+   "textures": "textures/items/ma_pig_essence"
+  },
+  "ma_sheep_seeds": {
+   "textures": "textures/items/ma_sheep_seeds"
+  },
+  "ma_sheep_essence": {
+   "textures": "textures/items/ma_sheep_essence"
+  },
+  "ma_chicken_seeds": {
+   "textures": "textures/items/ma_chicken_seeds"
+  },
+  "ma_chicken_essence": {
+   "textures": "textures/items/ma_chicken_essence"
+  },
+  "ma_rabbit_seeds": {
+   "textures": "textures/items/ma_rabbit_seeds"
+  },
+  "ma_rabbit_essence": {
+   "textures": "textures/items/ma_rabbit_essence"
+  },
+  "ma_squid_seeds": {
+   "textures": "textures/items/ma_squid_seeds"
+  },
+  "ma_squid_essence": {
+   "textures": "textures/items/ma_squid_essence"
+  },
+  "ma_glow_squid_seeds": {
+   "textures": "textures/items/ma_glow_squid_seeds"
+  },
+  "ma_glow_squid_essence": {
+   "textures": "textures/items/ma_glow_squid_essence"
+  },
+  "ma_turtle_seeds": {
+   "textures": "textures/items/ma_turtle_seeds"
+  },
+  "ma_turtle_essence": {
+   "textures": "textures/items/ma_turtle_essence"
+  },
+  "ma_bee_seeds": {
+   "textures": "textures/items/ma_bee_seeds"
+  },
+  "ma_bee_essence": {
+   "textures": "textures/items/ma_bee_essence"
+  },
+  "ma_frog_seeds": {
+   "textures": "textures/items/ma_frog_seeds"
+  },
+  "ma_frog_essence": {
+   "textures": "textures/items/ma_frog_essence"
+  },
+  "ma_panda_seeds": {
+   "textures": "textures/items/ma_panda_seeds"
+  },
+  "ma_panda_essence": {
+   "textures": "textures/items/ma_panda_essence"
+  },
+  "ma_polar_bear_seeds": {
+   "textures": "textures/items/ma_polar_bear_seeds"
+  },
+  "ma_polar_bear_essence": {
+   "textures": "textures/items/ma_polar_bear_essence"
+  },
+  "ma_iron_golem_seeds": {
+   "textures": "textures/items/ma_iron_golem_seeds"
+  },
+  "ma_iron_golem_essence": {
+   "textures": "textures/items/ma_iron_golem_essence"
+  },
+  "ma_snow_golem_seeds": {
+   "textures": "textures/items/ma_snow_golem_seeds"
+  },
+  "ma_snow_golem_essence": {
+   "textures": "textures/items/ma_snow_golem_essence"
+  },
+  "ma_sniffer_seeds": {
+   "textures": "textures/items/ma_sniffer_seeds"
+  },
+  "ma_sniffer_essence": {
+   "textures": "textures/items/ma_sniffer_essence"
+  },
+  "ma_armadillo_seeds": {
+   "textures": "textures/items/ma_armadillo_seeds"
+  },
+  "ma_armadillo_essence": {
+   "textures": "textures/items/ma_armadillo_essence"
+  },
+  "ma_strider_seeds": {
+   "textures": "textures/items/ma_strider_seeds"
+  },
+  "ma_strider_essence": {
+   "textures": "textures/items/ma_strider_essence"
+  },
+  "ma_mooshroom_seeds": {
+   "textures": "textures/items/ma_mooshroom_seeds"
+  },
+  "ma_mooshroom_essence": {
+   "textures": "textures/items/ma_mooshroom_essence"
+  },
+  "ma_vindicator_seeds": {
+   "textures": "textures/items/ma_vindicator_seeds"
+  },
+  "ma_vindicator_essence": {
+   "textures": "textures/items/ma_vindicator_essence"
+  },
+  "ma_evoker_seeds": {
+   "textures": "textures/items/ma_evoker_seeds"
+  },
+  "ma_evoker_essence": {
+   "textures": "textures/items/ma_evoker_essence"
+  },
+  "ma_pillager_seeds": {
+   "textures": "textures/items/ma_pillager_seeds"
+  },
+  "ma_pillager_essence": {
+   "textures": "textures/items/ma_pillager_essence"
+  },
+  "ma_dirt_seeds": {
+   "textures": "textures/items/ma_dirt_seeds"
+  },
+  "ma_dirt_essence": {
+   "textures": "textures/items/ma_dirt_essence"
+  }
+ }
+}

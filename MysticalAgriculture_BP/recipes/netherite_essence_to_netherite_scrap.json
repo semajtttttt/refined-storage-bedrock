@@ -1,0 +1,31 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "ma:netherite_essence_to_netherite_scrap"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "ma:netherite_essence"
+   },
+   {
+    "item": "ma:netherite_essence"
+   },
+   {
+    "item": "ma:netherite_essence"
+   }
+  ],
+  "result": {
+   "item": "minecraft:netherite_scrap",
+   "count": 1
+  },
+  "unlock": [
+   {
+    "item": "ma:netherite_essence"
+   }
+  ]
+ }
+}

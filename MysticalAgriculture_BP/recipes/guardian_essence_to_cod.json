@@ -1,0 +1,31 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "ma:guardian_essence_to_cod"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "ma:guardian_essence"
+   },
+   {
+    "item": "ma:guardian_essence"
+   },
+   {
+    "item": "ma:nature_essence"
+   }
+  ],
+  "result": {
+   "item": "minecraft:cod",
+   "count": 4
+  },
+  "unlock": [
+   {
+    "item": "ma:guardian_essence"
+   }
+  ]
+ }
+}

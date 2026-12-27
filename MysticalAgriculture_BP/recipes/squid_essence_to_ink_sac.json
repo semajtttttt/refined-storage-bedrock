@@ -1,0 +1,31 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "ma:squid_essence_to_ink_sac"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "ma:squid_essence"
+   },
+   {
+    "item": "ma:squid_essence"
+   },
+   {
+    "item": "ma:squid_essence"
+   }
+  ],
+  "result": {
+   "item": "minecraft:ink_sac",
+   "count": 6
+  },
+  "unlock": [
+   {
+    "item": "ma:squid_essence"
+   }
+  ]
+ }
+}

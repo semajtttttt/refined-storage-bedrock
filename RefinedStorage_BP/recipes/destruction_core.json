@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "rs:destruction_core"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "rs:basic_processor"
+      },
+      {
+        "item": "minecraft:quartz"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "rs:basic_processor"
+      }
+    ],
+    "result": {
+      "item": "rs:destruction_core",
+      "count": 1
+    }
+  }
+}

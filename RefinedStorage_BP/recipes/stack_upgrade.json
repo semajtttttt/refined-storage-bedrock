@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "rs:stack_upgrade"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "rs:upgrade"
+      },
+      {
+        "item": "rs:advanced_processor"
+      },
+      {
+        "item": "minecraft:ender_pearl"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "rs:upgrade"
+      }
+    ],
+    "result": {
+      "item": "rs:stack_upgrade",
+      "count": 1
+    }
+  }
+}

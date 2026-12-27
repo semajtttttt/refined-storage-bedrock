@@ -1,0 +1,39 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "rs:storage_monitor"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "QGQ",
+      "GMG",
+      "QBQ"
+    ],
+    "key": {
+      "Q": {
+        "item": "rs:quartz_enriched_iron"
+      },
+      "G": {
+        "item": "minecraft:glass"
+      },
+      "M": {
+        "item": "rs:machine_casing"
+      },
+      "B": {
+        "item": "rs:basic_processor"
+      }
+    },
+    "unlock": [
+      {
+        "item": "rs:machine_casing"
+      }
+    ],
+    "result": {
+      "item": "rs:storage_monitor",
+      "count": 1
+    }
+  }
+}

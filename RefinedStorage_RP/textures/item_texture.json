@@ -1,0 +1,213 @@
+{
+  "resource_pack_name": "refined_storage_rp",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "rs_1k_storage_disk": {
+      "textures": "textures/items/rs_1k_storage_disk"
+    },
+    "rs_4k_storage_disk": {
+      "textures": "textures/items/rs_4k_storage_disk"
+    },
+    "rs_16k_storage_disk": {
+      "textures": "textures/items/rs_16k_storage_disk"
+    },
+    "rs_64k_storage_disk": {
+      "textures": "textures/items/rs_64k_storage_disk"
+    },
+    "rs_creative_storage_disk": {
+      "textures": "textures/items/rs_creative_storage_disk"
+    },
+    "rs_64k_fluid_storage_disk": {
+      "textures": "textures/items/rs_64k_fluid_storage_disk"
+    },
+    "rs_256k_fluid_storage_disk": {
+      "textures": "textures/items/rs_256k_fluid_storage_disk"
+    },
+    "rs_1024k_fluid_storage_disk": {
+      "textures": "textures/items/rs_1024k_fluid_storage_disk"
+    },
+    "rs_4096k_fluid_storage_disk": {
+      "textures": "textures/items/rs_4096k_fluid_storage_disk"
+    },
+    "rs_creative_fluid_storage_disk": {
+      "textures": "textures/items/rs_creative_fluid_storage_disk"
+    },
+    "rs_1k_storage_part": {
+      "textures": "textures/items/rs_1k_storage_part"
+    },
+    "rs_4k_storage_part": {
+      "textures": "textures/items/rs_4k_storage_part"
+    },
+    "rs_16k_storage_part": {
+      "textures": "textures/items/rs_16k_storage_part"
+    },
+    "rs_64k_storage_part": {
+      "textures": "textures/items/rs_64k_storage_part"
+    },
+    "rs_64k_fluid_storage_part": {
+      "textures": "textures/items/rs_64k_fluid_storage_part"
+    },
+    "rs_256k_fluid_storage_part": {
+      "textures": "textures/items/rs_256k_fluid_storage_part"
+    },
+    "rs_1024k_fluid_storage_part": {
+      "textures": "textures/items/rs_1024k_fluid_storage_part"
+    },
+    "rs_4096k_fluid_storage_part": {
+      "textures": "textures/items/rs_4096k_fluid_storage_part"
+    },
+    "rs_quartz_enriched_iron": {
+      "textures": "textures/items/rs_quartz_enriched_iron"
+    },
+    "rs_silicon": {
+      "textures": "textures/items/rs_silicon"
+    },
+    "rs_processor_binding": {
+      "textures": "textures/items/rs_processor_binding"
+    },
+    "rs_basic_processor": {
+      "textures": "textures/items/rs_basic_processor"
+    },
+    "rs_improved_processor": {
+      "textures": "textures/items/rs_improved_processor"
+    },
+    "rs_advanced_processor": {
+      "textures": "textures/items/rs_advanced_processor"
+    },
+    "rs_construction_core": {
+      "textures": "textures/items/rs_construction_core"
+    },
+    "rs_destruction_core": {
+      "textures": "textures/items/rs_destruction_core"
+    },
+    "rs_storage_housing": {
+      "textures": "textures/items/rs_storage_housing"
+    },
+    "rs_wrench": {
+      "textures": "textures/items/rs_wrench"
+    },
+    "rs_wireless_grid": {
+      "textures": "textures/items/rs_wireless_grid"
+    },
+    "rs_wireless_crafting_grid": {
+      "textures": "textures/items/rs_wireless_crafting_grid"
+    },
+    "rs_wireless_autocrafting_monitor": {
+      "textures": "textures/items/rs_wireless_autocrafting_monitor"
+    },
+    "rs_creative_wireless_grid": {
+      "textures": "textures/items/rs_creative_wireless_grid"
+    },
+    "rs_creative_wireless_crafting_grid": {
+      "textures": "textures/items/rs_creative_wireless_crafting_grid"
+    },
+    "rs_creative_wireless_autocrafting_monitor": {
+      "textures": "textures/items/rs_creative_wireless_autocrafting_monitor"
+    },
+    "rs_pattern": {
+      "textures": "textures/items/rs_pattern"
+    },
+    "rs_upgrade": {
+      "textures": "textures/items/rs_upgrade"
+    },
+    "rs_speed_upgrade": {
+      "textures": "textures/items/rs_speed_upgrade"
+    },
+    "rs_stack_upgrade": {
+      "textures": "textures/items/rs_stack_upgrade"
+    },
+    "rs_range_upgrade": {
+      "textures": "textures/items/rs_range_upgrade"
+    },
+    "rs_creative_range_upgrade": {
+      "textures": "textures/items/rs_creative_range_upgrade"
+    },
+    "rs_autocrafting_upgrade": {
+      "textures": "textures/items/rs_autocrafting_upgrade"
+    },
+    "rs_regulator_upgrade": {
+      "textures": "textures/items/rs_regulator_upgrade"
+    },
+    "rs_fortune_upgrade": {
+      "textures": "textures/items/rs_fortune_upgrade"
+    },
+    "rs_silk_touch_upgrade": {
+      "textures": "textures/items/rs_silk_touch_upgrade"
+    },
+    "rs_network_card": {
+      "textures": "textures/items/rs_network_card"
+    },
+    "rs_security_card": {
+      "textures": "textures/items/rs_security_card"
+    },
+    "rs_fallback_security_card": {
+      "textures": "textures/items/rs_fallback_security_card"
+    },
+    "rs_configuration_card": {
+      "textures": "textures/items/rs_configuration_card"
+    },
+    "rs_ui_search": {
+      "textures": "textures/items/rs_ui_search"
+    },
+    "rs_ui_sort_mode": {
+      "textures": "textures/items/rs_ui_sort_mode"
+    },
+    "rs_ui_sort_dir": {
+      "textures": "textures/items/rs_ui_sort_dir"
+    },
+    "rs_ui_list_type": {
+      "textures": "textures/items/rs_ui_list_type"
+    },
+    "rs_ui_redstone": {
+      "textures": "textures/items/rs_ui_redstone"
+    },
+    "rs_ui_deposit_all": {
+      "textures": "textures/items/rs_ui_deposit_all"
+    },
+    "rs_ui_tab_switch": {
+      "textures": "textures/items/rs_ui_tab_switch"
+    },
+    "rs_ui_scroll_up": {
+      "textures": "textures/items/rs_ui_scroll_up"
+    },
+    "rs_ui_scroll_down": {
+      "textures": "textures/items/rs_ui_scroll_down"
+    },
+    "rs_ui_clear_craft": {
+      "textures": "textures/items/rs_ui_clear_craft"
+    },
+    "rs_ui_craft_arrow": {
+      "textures": "textures/items/rs_ui_craft_arrow"
+    },
+    "rs_ui_filler": {
+      "textures": "textures/items/rs_ui_filler"
+    },
+    "rs_ui_drive_info": {
+      "textures": "textures/items/rs_ui_drive_info"
+    },
+    "rs_ui_encode": {
+      "textures": "textures/items/rs_ui_encode"
+    },
+    "rs_ui_power": {
+      "textures": "textures/items/rs_ui_power"
+    },
+    "rs_ui_lock": {
+      "textures": "textures/items/rs_ui_lock"
+    },
+    "rs_ui_flame": {
+      "textures": "textures/items/rs_ui_flame"
+    },
+    "rs_beheading_upgrade": {
+      "textures": "textures/items/rs_beheading_upgrade"
+    },
+    "rs_burning_upgrade": {
+      "textures": "textures/items/rs_burning_upgrade"
+    },
+    "rs_player_kill_upgrade": {
+      "textures": "textures/items/rs_player_kill_upgrade"
+    },
+    "rs_scrap": {
+      "textures": "textures/items/rs_scrap"
+    }
+  }
+}

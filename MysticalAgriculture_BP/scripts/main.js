@@ -1,0 +1,503 @@
+/**
+ * Mystical Agriculture Bedrock — passive growth accelerators.
+ * Accelerators are placed blocks (tracked via a dynamic property); every
+ * second each one gives crops in its 9x9 field a tier-scaled growth bump.
+ */
+import { system, world, ItemStack } from "@minecraft/server";
+
+const RATES = {
+  "ma:growth_accelerator_1": 0.04,
+  "ma:growth_accelerator_2": 0.10,
+  "ma:growth_accelerator_3": 0.20,
+};
+const KEY = "ma:accelerators";
+
+function getAccels() {
+  try { return JSON.parse(world.getDynamicProperty(KEY) || "[]"); } catch { return []; }
+}
+function setAccels(list) {
+  try { world.setDynamicProperty(KEY, JSON.stringify(list.slice(0, 256))); } catch (e) {}
+}
+const samePos = (a, dimId, loc) => a.d === dimId && a.x === loc.x && a.y === loc.y && a.z === loc.z;
+
+world.afterEvents.playerPlaceBlock.subscribe((e) => {
+  if (!RATES[e.block.typeId]) return;
+  const list = getAccels();
+  list.push({ d: e.block.dimension.id, ...e.block.location, t: e.block.typeId });
+  setAccels(list);
+});
+
+world.afterEvents.playerBreakBlock.subscribe((e) => {
+  if (!RATES[e.brokenBlockPermutation.type.id]) return;
+  setAccels(getAccels().filter((a) => !samePos(a, e.block.dimension.id, e.block.location)));
+});
+
+// Lazily register accelerators placed before this pack loaded (or restored
+// from older worlds): periodically scan a small radius around each player.
+system.runInterval(() => {
+  const list = getAccels();
+  let dirty = false;
+  for (const player of world.getAllPlayers()) {
+    const l = player.location;
+    const dim = player.dimension;
+    for (let dx = -10; dx <= 10; dx++) {
+      for (let dy = -4; dy <= 4; dy++) {
+        for (let dz = -10; dz <= 10; dz++) {
+          let b = null;
+          try { b = dim.getBlock({ x: l.x + dx, y: l.y + dy, z: l.z + dz }); } catch (e) { continue; }
+          if (!b || !RATES[b.typeId]) continue;
+          if (!list.some((a) => samePos(a, dim.id, b.location))) {
+            list.push({ d: dim.id, x: b.location.x, y: b.location.y, z: b.location.z, t: b.typeId });
+            dirty = true;
+          }
+        }
+      }
+    }
+  }
+  if (dirty) setAccels(list);
+}, 200);
+
+system.runInterval(() => {
+  const list = getAccels();
+  const stale = [];
+  for (const a of list) {
+    let dim = null;
+    try { dim = world.getDimension(a.d); } catch (e) {}
+    if (!dim) continue;
+    let block = null;
+    try { block = dim.getBlock({ x: a.x, y: a.y, z: a.z }); } catch (e) { continue; }
+    if (!block || block.typeId !== a.t) { stale.push(a); unhydrate(dim, a); continue; }
+    hydrate(dim, a, block);
+    tickAccel(dim, a, RATES[a.t]);
+  }
+  if (stale.length) setAccels(list.filter((a) => !stale.includes(a)));
+}, 20);
+
+// Water-source behavior: farmland only hydrates from real minecraft:water in
+// the scan band (±4 horizontal, same level to +1). The reliable trick: keep a
+// WATERLOGGED vanilla block directly above the accelerator — the water stays
+// sealed inside that block (no flooding) and sits inside the hydration band.
+// We also attempt to waterlog the accelerator itself in case the engine
+// supports it on custom blocks.
+const CAP_BLOCKS = new Set(["minecraft:iron_bars", "minecraft:mangrove_roots"]);
+
+function hydrate(dim, loc, accelBlock) {
+  try { if (!accelBlock.isWaterlogged) accelBlock.setWaterlogged(true); } catch (e) {}
+  let cap = null;
+  try { cap = dim.getBlock({ x: loc.x, y: loc.y + 1, z: loc.z }); } catch (e) { return; }
+  if (!cap) return;
+  if (cap.isAir) {
+    try { cap.setType("minecraft:iron_bars"); } catch (e) { return; }
+    try { cap = dim.getBlock({ x: loc.x, y: loc.y + 1, z: loc.z }); } catch (e) { return; }
+  }
+  if (!cap || !CAP_BLOCKS.has(cap.typeId)) return;
+  try { cap.setWaterlogged(true); } catch (e) {}
+  let ok = false;
+  try { ok = dim.getBlock({ x: loc.x, y: loc.y + 1, z: loc.z }).isWaterlogged; } catch (e) {}
+  if (!ok && cap.typeId === "minecraft:iron_bars") {
+    try {
+      cap.setType("minecraft:mangrove_roots");
+      cap = dim.getBlock({ x: loc.x, y: loc.y + 1, z: loc.z });
+      cap.setWaterlogged(true);
+    } catch (e) {}
+  }
+}
+
+function unhydrate(dim, loc) {
+  try {
+    const cap = dim.getBlock({ x: loc.x, y: loc.y + 1, z: loc.z });
+    if (cap && CAP_BLOCKS.has(cap.typeId)) cap.setType("minecraft:air");
+  } catch (e) {}
+}
+
+// Blocks that grow by extending a column rather than an age state — the
+// generic bump can't reach them (no numeric growth/age state). cap = max
+// column height; dir = growth direction; medium = what the new segment must
+// be placed into.
+const COLUMN_CROPS = {
+  "minecraft:reeds": { cap: 3, dir: 1, medium: "air" },
+  "minecraft:cactus": { cap: 3, dir: 1, medium: "air" },
+  "minecraft:bamboo": { cap: 15, dir: 1, medium: "air" },
+  "minecraft:kelp": { cap: 25, dir: 1, medium: "minecraft:water" },
+  "minecraft:cave_vines": { cap: 26, dir: -1, medium: "air" },
+  "minecraft:weeping_vines": { cap: 26, dir: -1, medium: "air" },
+  "minecraft:twisting_vines": { cap: 26, dir: -1, medium: "air" },
+};
+
+// Vanilla trees have no age state either — growth is a structure swap. We
+// generate a modest trunk + canopy. h = [min,max] trunk height; quad = needs
+// a 2x2 sapling base (dark oak) and gets a 2x2 trunk.
+const TREES = {
+  "minecraft:oak_sapling": { log: "minecraft:oak_log", leaves: "minecraft:oak_leaves", h: [4, 6] },
+  "minecraft:birch_sapling": { log: "minecraft:birch_log", leaves: "minecraft:birch_leaves", h: [5, 7] },
+  "minecraft:spruce_sapling": { log: "minecraft:spruce_log", leaves: "minecraft:spruce_leaves", h: [6, 9] },
+  "minecraft:jungle_sapling": { log: "minecraft:jungle_log", leaves: "minecraft:jungle_leaves", h: [7, 10] },
+  "minecraft:acacia_sapling": { log: "minecraft:acacia_log", leaves: "minecraft:acacia_leaves", h: [5, 7] },
+  "minecraft:dark_oak_sapling": { log: "minecraft:dark_oak_log", leaves: "minecraft:dark_oak_leaves", h: [6, 8], quad: true },
+  "minecraft:cherry_sapling": { log: "minecraft:cherry_log", leaves: "minecraft:cherry_leaves", h: [5, 7] },
+  "minecraft:pale_oak_sapling": { log: "minecraft:pale_oak_log", leaves: "minecraft:pale_oak_leaves", h: [6, 8] },
+  "minecraft:mangrove_propagule": { log: "minecraft:mangrove_log", leaves: "minecraft:mangrove_leaves", h: [5, 7] },
+  "minecraft:azalea": { log: "minecraft:oak_log", leaves: "minecraft:azalea_leaves", h: [4, 6] },
+  "minecraft:flowering_azalea": { log: "minecraft:oak_log", leaves: "minecraft:azalea_leaves_flowered", h: [4, 6] },
+};
+
+const TREE_GROW_CHANCE = 0.45; // ~bonemeal
+
+function getB(dim, x, y, z) {
+  try {
+    return dim.getBlock({ x, y, z });
+  } catch (e) {
+    return null;
+  }
+}
+
+function columnGrow(dim, b, spec) {
+  const tid = b.typeId;
+  const { x, z } = b.location;
+  let lo = b.location.y;
+  let hi = b.location.y;
+  while (getB(dim, x, lo - 1, z)?.typeId === tid) lo--;
+  while (getB(dim, x, hi + 1, z)?.typeId === tid) hi++;
+  if (hi - lo + 1 >= spec.cap) return;
+  const tipY = spec.dir > 0 ? hi : lo;
+  const next = getB(dim, x, tipY + spec.dir, z);
+  if (!next) return;
+  const ok = spec.medium === "air" ? next.isAir : next.typeId === spec.medium;
+  if (!ok) return;
+  try {
+    next.setType(tid);
+  } catch (e) {
+    return;
+  }
+  if (spec.medium === "minecraft:water") {
+    try {
+      next.setWaterlogged(true);
+    } catch (e) {}
+  }
+  if (tid === "minecraft:bamboo") {
+    // Leaf progression: tip=large, one below=small, deeper=none.
+    setStateSafe(next, "bamboo_leaf_size", "large_leaves");
+    setStateSafe(getB(dim, x, tipY, z), "bamboo_leaf_size", "small_leaves");
+    setStateSafe(getB(dim, x, tipY - spec.dir, z), "bamboo_leaf_size", "no_leaves");
+  }
+}
+
+function setStateSafe(b, key, val) {
+  if (!b) return;
+  try {
+    b.setPermutation(b.permutation.withState(key, val));
+  } catch (e) {}
+}
+
+function growTree(dim, b, spec) {
+  const p = b.location;
+  // Trunk base: 1x1, or find the 2x2 quad this sapling belongs to.
+  let trunks = [[p.x, p.z]];
+  if (spec.quad) {
+    trunks = [];
+    for (const ox of [-1, 0]) {
+      for (const oz of [-1, 0]) {
+        const cells = [
+          [p.x + ox, p.z + oz],
+          [p.x + ox + 1, p.z + oz],
+          [p.x + ox, p.z + oz + 1],
+          [p.x + ox + 1, p.z + oz + 1],
+        ];
+        if (cells.every(([cx, cz]) => getB(dim, cx, p.y, cz)?.typeId === b.typeId)) {
+          trunks = cells;
+          break;
+        }
+      }
+      if (trunks.length) break;
+    }
+    if (!trunks.length) return; // a lone dark-oak sapling never grows
+  }
+  const h = spec.h[0] + Math.floor(Math.random() * (spec.h[1] - spec.h[0] + 1));
+  const writable = (t, allowSapling) =>
+    t && (t.isAir || t.typeId.includes("_leaves") || (allowSapling && t.typeId === b.typeId));
+  // Trunk columns need clear space (air, leaves, or the saplings themselves).
+  for (const [tx, tz] of trunks) {
+    for (let y = 0; y < h; y++) {
+      if (!writable(getB(dim, tx, p.y + y, tz), y === 0)) return;
+    }
+  }
+  for (const [tx, tz] of trunks) {
+    for (let y = 0; y < h; y++) {
+      const t = getB(dim, tx, p.y + y, tz);
+      if (t && writable(t, true)) {
+        try {
+          t.setType(spec.log);
+        } catch (e) {}
+      }
+    }
+  }
+  // Canopy: squircle layers under/around the trunk top — corners trimmed.
+  const minX = Math.min(...trunks.map(([tx]) => tx));
+  const minZ = Math.min(...trunks.map(([, tz]) => tz));
+  const spanX = Math.max(...trunks.map(([tx]) => tx)) - minX;
+  const spanZ = Math.max(...trunks.map(([, tz]) => tz)) - minZ;
+  const layers = spec.quad
+    ? [[-2, 2], [-1, 3], [0, 3], [1, 2], [2, 1]]
+    : [[-2, 2], [-1, 2], [0, 1], [1, 1]];
+  for (const [dy, r] of layers) {
+    const ly = p.y + h + dy;
+    for (let dx = -r; dx <= r + spanX; dx++) {
+      for (let dz = -r; dz <= r + spanZ; dz++) {
+        const corner = (dx === -r || dx === r + spanX) && (dz === -r || dz === r + spanZ);
+        if (r > 1 && corner) continue;
+        const t = getB(dim, minX + dx, ly, minZ + dz);
+        if (writable(t, false)) {
+          try {
+            t.setType(spec.leaves);
+          } catch (e) {}
+        }
+      }
+    }
+  }
+}
+
+function tickAccel(dim, loc, chance) {
+  // Same level through +3: the accelerator usually sits under or beside the
+  // field, so the plants are always at or above it.
+  for (let dx = -4; dx <= 4; dx++) {
+    for (let dz = -4; dz <= 4; dz++) {
+      for (let dy = 0; dy <= 3; dy++) {
+        if (Math.random() >= chance) continue;
+        let b = null;
+        try { b = dim.getBlock({ x: loc.x + dx, y: loc.y + dy, z: loc.z + dz }); } catch (e) { continue; }
+        if (!b || b.isAir || RATES[b.typeId]) continue;
+        const col = COLUMN_CROPS[b.typeId];
+        if (col) {
+          columnGrow(dim, b, col);
+          continue;
+        }
+        const tree = TREES[b.typeId];
+        if (tree) {
+          if (Math.random() < TREE_GROW_CHANCE) growTree(dim, b, tree);
+          continue;
+        }
+        // Orchard saplings age via orchard:growth (0-3) — the generic bump
+        // matures them; at max they become a tree.
+        if (b.typeId.startsWith("orchard:") && b.typeId.endsWith("_sapling")) {
+          let g = 0;
+          try {
+            g = b.permutation.getState("orchard:growth") || 0;
+          } catch (e) {}
+          if (g >= 3) {
+            if (Math.random() < TREE_GROW_CHANCE) {
+              growTree(dim, b, {
+                log: "minecraft:oak_log",
+                leaves: b.typeId.replace(/_sapling$/, "_leaves"),
+                h: [5, 7],
+              });
+            }
+            continue;
+          }
+          // Not mature — fall through to the generic numeric bump.
+        }
+        // Any numeric growth/age state counts — vanilla crops, ma:/orchard:
+        // crops, and anything another add-on grows.
+        const states = b.permutation.getAllStates();
+        for (const k in states) {
+          if (typeof states[k] !== "number" || !/growth|age/i.test(k)) continue;
+          // Guard against engine wrap/clamp: only apply if the new state
+          // actually equals v+1 — otherwise mature crops would roll back to
+          // stage 0 ("phantom harvest", no drops).
+          try {
+            const next = b.permutation.withState(k, states[k] + 1);
+            if (next.getState(k) === states[k] + 1) b.setPermutation(next);
+          } catch (e) {}
+          break;
+        }
+      }
+    }
+  }
+}
+
+// ===================== Bonsai pots =====================
+// ma:bonsai_pot / ma:bonsai_hopper. Right-click with a seed/sapling to plant;
+// the pot ticks it through growth stages; right-click a mature plant with an
+// axe to harvest (pot: items pop out; hopper: pushed into the container
+// below), then it regrows. Sneak + empty hand uproots and returns the seed.
+// Plant identity is stored in two composite int states (enum states cap at
+// 16 values): ma:plant_a * 8 + ma:plant_b = index into BONSAI_KEYS.
+const BONSAI_PLANTS = {
+  "wheat": { s: ["minecraft:wheat_seeds"], d: [["minecraft:wheat",1,2], ["minecraft:wheat_seeds",1,2]] },
+  "carrot": { s: ["minecraft:carrot"], d: [["minecraft:carrot",2,4]] },
+  "potato": { s: ["minecraft:potato"], d: [["minecraft:potato",2,4], ["minecraft:poisonous_potato",0,1]] },
+  "beetroot": { s: ["minecraft:beetroot_seeds"], d: [["minecraft:beetroot",1,2], ["minecraft:beetroot_seeds",1,2]] },
+  "pumpkin": { s: ["minecraft:pumpkin_seeds"], d: [["minecraft:pumpkin",1,1]] },
+  "melon": { s: ["minecraft:melon_seeds"], d: [["minecraft:melon_slice",3,6]] },
+  "oak": { s: ["minecraft:oak_sapling"], d: [["minecraft:oak_log",2,4], ["minecraft:oak_sapling",0,1], ["minecraft:apple",0,1]] },
+  "birch": { s: ["minecraft:birch_sapling"], d: [["minecraft:birch_log",2,4], ["minecraft:birch_sapling",0,1]] },
+  "spruce": { s: ["minecraft:spruce_sapling"], d: [["minecraft:spruce_log",2,4], ["minecraft:spruce_sapling",0,1]] },
+  "jungle": { s: ["minecraft:jungle_sapling"], d: [["minecraft:jungle_log",2,4], ["minecraft:jungle_sapling",0,1]] },
+  "acacia": { s: ["minecraft:acacia_sapling"], d: [["minecraft:acacia_log",2,4], ["minecraft:acacia_sapling",0,1]] },
+  "dark_oak": { s: ["minecraft:dark_oak_sapling"], d: [["minecraft:dark_oak_log",2,4], ["minecraft:dark_oak_sapling",0,1]] },
+  "cherry": { s: ["minecraft:cherry_sapling"], d: [["minecraft:cherry_log",2,4], ["minecraft:cherry_sapling",0,1]] },
+  "pale_oak": { s: ["minecraft:pale_oak_sapling"], d: [["minecraft:pale_oak_log",2,4], ["minecraft:pale_oak_sapling",0,1]] },
+  "mangrove": { s: ["minecraft:mangrove_propagule"], d: [["minecraft:mangrove_log",2,4], ["minecraft:mangrove_propagule",0,1]] },
+  "azalea": { s: ["minecraft:azalea"], d: [["minecraft:oak_log",2,4], ["minecraft:azalea_leaves",0,1]] },
+  "flowering_azalea": { s: ["minecraft:flowering_azalea"], d: [["minecraft:oak_log",2,4], ["minecraft:flowering_azalea_leaves",0,1]] },
+  "orchard_coal": { s: ["orchard:coal_sapling"], d: [["orchard:coal_acorn",1,3], ["orchard:coal_sapling",0,1]] },
+  "orchard_iron": { s: ["orchard:iron_sapling"], d: [["orchard:iron_acorn",1,3], ["orchard:iron_sapling",0,1]] },
+  "orchard_gold": { s: ["orchard:gold_sapling"], d: [["orchard:gold_acorn",1,3], ["orchard:gold_sapling",0,1]] },
+  "orchard_copper": { s: ["orchard:copper_sapling"], d: [["orchard:copper_acorn",1,3], ["orchard:copper_sapling",0,1]] },
+  "orchard_quartz": { s: ["orchard:quartz_sapling"], d: [["orchard:quartz_acorn",1,3], ["orchard:quartz_sapling",0,1]] },
+  "orchard_diamond": { s: ["orchard:diamond_sapling"], d: [["orchard:diamond_acorn",1,3], ["orchard:diamond_sapling",0,1]] },
+  "ma_armadillo": { s: ["ma:armadillo_seeds"], d: [["ma:armadillo_essence",1,2], ["ma:armadillo_seeds",0,1]] },
+  "ma_bee": { s: ["ma:bee_seeds"], d: [["ma:bee_essence",1,2], ["ma:bee_seeds",0,1]] },
+  "ma_blaze": { s: ["ma:blaze_seeds"], d: [["ma:blaze_essence",1,2], ["ma:blaze_seeds",0,1]] },
+  "ma_bogged": { s: ["ma:bogged_seeds"], d: [["ma:bogged_essence",1,2], ["ma:bogged_seeds",0,1]] },
+  "ma_bone": { s: ["ma:bone_seeds"], d: [["ma:bone_essence",1,2], ["ma:bone_seeds",0,1]] },
+  "ma_breeze": { s: ["ma:breeze_seeds"], d: [["ma:breeze_essence",1,2], ["ma:breeze_seeds",0,1]] },
+  "ma_chicken": { s: ["ma:chicken_seeds"], d: [["ma:chicken_essence",1,2], ["ma:chicken_seeds",0,1]] },
+  "ma_coal": { s: ["ma:coal_seeds"], d: [["ma:coal_essence",1,2], ["ma:coal_seeds",0,1]] },
+  "ma_copper": { s: ["ma:copper_seeds"], d: [["ma:copper_essence",1,2], ["ma:copper_seeds",0,1]] },
+  "ma_cow": { s: ["ma:cow_seeds"], d: [["ma:cow_essence",1,2], ["ma:cow_seeds",0,1]] },
+  "ma_creeper": { s: ["ma:creeper_seeds"], d: [["ma:creeper_essence",1,2], ["ma:creeper_seeds",0,1]] },
+  "ma_diamond": { s: ["ma:diamond_seeds"], d: [["ma:diamond_essence",1,2], ["ma:diamond_seeds",0,1]] },
+  "ma_drowned": { s: ["ma:drowned_seeds"], d: [["ma:drowned_essence",1,2], ["ma:drowned_seeds",0,1]] },
+  "ma_dye": { s: ["ma:dye_seeds"], d: [["ma:dye_essence",1,2], ["ma:dye_seeds",0,1]] },
+  "ma_emerald": { s: ["ma:emerald_seeds"], d: [["ma:emerald_essence",1,2], ["ma:emerald_seeds",0,1]] },
+  "ma_end": { s: ["ma:end_seeds"], d: [["ma:end_essence",1,2], ["ma:end_seeds",0,1]] },
+  "ma_ender_dragon": { s: ["ma:ender_dragon_seeds"], d: [["ma:ender_dragon_essence",1,2], ["ma:ender_dragon_seeds",0,1]] },
+  "ma_enderman": { s: ["ma:enderman_seeds"], d: [["ma:enderman_essence",1,2], ["ma:enderman_seeds",0,1]] },
+  "ma_evoker": { s: ["ma:evoker_seeds"], d: [["ma:evoker_essence",1,2], ["ma:evoker_seeds",0,1]] },
+  "ma_frog": { s: ["ma:frog_seeds"], d: [["ma:frog_essence",1,2], ["ma:frog_seeds",0,1]] },
+  "ma_ghast": { s: ["ma:ghast_seeds"], d: [["ma:ghast_essence",1,2], ["ma:ghast_seeds",0,1]] },
+  "ma_glow_squid": { s: ["ma:glow_squid_seeds"], d: [["ma:glow_squid_essence",1,2], ["ma:glow_squid_seeds",0,1]] },
+  "ma_glowstone": { s: ["ma:glowstone_seeds"], d: [["ma:glowstone_essence",1,2], ["ma:glowstone_seeds",0,1]] },
+  "ma_gold": { s: ["ma:gold_seeds"], d: [["ma:gold_essence",1,2], ["ma:gold_seeds",0,1]] },
+  "ma_guardian": { s: ["ma:guardian_seeds"], d: [["ma:guardian_essence",1,2], ["ma:guardian_seeds",0,1]] },
+  "ma_hoglin": { s: ["ma:hoglin_seeds"], d: [["ma:hoglin_essence",1,2], ["ma:hoglin_seeds",0,1]] },
+  "ma_husk": { s: ["ma:husk_seeds"], d: [["ma:husk_essence",1,2], ["ma:husk_seeds",0,1]] },
+  "ma_inferium": { s: ["ma:inferium_seeds"], d: [["ma:inferium_essence",1,2], ["ma:inferium_seeds",0,1]] },
+  "ma_iron": { s: ["ma:iron_seeds"], d: [["ma:iron_essence",1,2], ["ma:iron_seeds",0,1]] },
+  "ma_iron_golem": { s: ["ma:iron_golem_seeds"], d: [["ma:iron_golem_essence",1,2], ["ma:iron_golem_seeds",0,1]] },
+  "ma_lapis": { s: ["ma:lapis_seeds"], d: [["ma:lapis_essence",1,2], ["ma:lapis_seeds",0,1]] },
+  "ma_magma_cube": { s: ["ma:magma_cube_seeds"], d: [["ma:magma_cube_essence",1,2], ["ma:magma_cube_seeds",0,1]] },
+  "ma_mooshroom": { s: ["ma:mooshroom_seeds"], d: [["ma:mooshroom_essence",1,2], ["ma:mooshroom_seeds",0,1]] },
+  "ma_nature": { s: ["ma:nature_seeds"], d: [["ma:nature_essence",1,2], ["ma:nature_seeds",0,1]] },
+  "ma_nether": { s: ["ma:nether_seeds"], d: [["ma:nether_essence",1,2], ["ma:nether_seeds",0,1]] },
+  "ma_netherite": { s: ["ma:netherite_seeds"], d: [["ma:netherite_essence",1,2], ["ma:netherite_seeds",0,1]] },
+  "ma_ocean": { s: ["ma:ocean_seeds"], d: [["ma:ocean_essence",1,2], ["ma:ocean_seeds",0,1]] },
+  "ma_panda": { s: ["ma:panda_seeds"], d: [["ma:panda_essence",1,2], ["ma:panda_seeds",0,1]] },
+  "ma_phantom": { s: ["ma:phantom_seeds"], d: [["ma:phantom_essence",1,2], ["ma:phantom_seeds",0,1]] },
+  "ma_pig": { s: ["ma:pig_seeds"], d: [["ma:pig_essence",1,2], ["ma:pig_seeds",0,1]] },
+  "ma_pillager": { s: ["ma:pillager_seeds"], d: [["ma:pillager_essence",1,2], ["ma:pillager_seeds",0,1]] },
+  "ma_polar_bear": { s: ["ma:polar_bear_seeds"], d: [["ma:polar_bear_essence",1,2], ["ma:polar_bear_seeds",0,1]] },
+  "ma_quartz": { s: ["ma:quartz_seeds"], d: [["ma:quartz_essence",1,2], ["ma:quartz_seeds",0,1]] },
+  "ma_rabbit": { s: ["ma:rabbit_seeds"], d: [["ma:rabbit_essence",1,2], ["ma:rabbit_seeds",0,1]] },
+  "ma_redstone": { s: ["ma:redstone_seeds"], d: [["ma:redstone_essence",1,2], ["ma:redstone_seeds",0,1]] },
+  "ma_sheep": { s: ["ma:sheep_seeds"], d: [["ma:sheep_essence",1,2], ["ma:sheep_seeds",0,1]] },
+  "ma_shulker": { s: ["ma:shulker_seeds"], d: [["ma:shulker_essence",1,2], ["ma:shulker_seeds",0,1]] },
+  "ma_skeleton": { s: ["ma:skeleton_seeds"], d: [["ma:skeleton_essence",1,2], ["ma:skeleton_seeds",0,1]] },
+  "ma_slime": { s: ["ma:slime_seeds"], d: [["ma:slime_essence",1,2], ["ma:slime_seeds",0,1]] },
+  "ma_sniffer": { s: ["ma:sniffer_seeds"], d: [["ma:sniffer_essence",1,2], ["ma:sniffer_seeds",0,1]] },
+  "ma_snow_golem": { s: ["ma:snow_golem_seeds"], d: [["ma:snow_golem_essence",1,2], ["ma:snow_golem_seeds",0,1]] },
+  "ma_spider": { s: ["ma:spider_seeds"], d: [["ma:spider_essence",1,2], ["ma:spider_seeds",0,1]] },
+  "ma_squid": { s: ["ma:squid_seeds"], d: [["ma:squid_essence",1,2], ["ma:squid_seeds",0,1]] },
+  "ma_stone": { s: ["ma:stone_seeds"], d: [["ma:stone_essence",1,2], ["ma:stone_seeds",0,1]] },
+  "ma_stray": { s: ["ma:stray_seeds"], d: [["ma:stray_essence",1,2], ["ma:stray_seeds",0,1]] },
+  "ma_strider": { s: ["ma:strider_seeds"], d: [["ma:strider_essence",1,2], ["ma:strider_seeds",0,1]] },
+  "ma_turtle": { s: ["ma:turtle_seeds"], d: [["ma:turtle_essence",1,2], ["ma:turtle_seeds",0,1]] },
+  "ma_vindicator": { s: ["ma:vindicator_seeds"], d: [["ma:vindicator_essence",1,2], ["ma:vindicator_seeds",0,1]] },
+  "ma_warden": { s: ["ma:warden_seeds"], d: [["ma:warden_essence",1,2], ["ma:warden_seeds",0,1]] },
+  "ma_witch": { s: ["ma:witch_seeds"], d: [["ma:witch_essence",1,2], ["ma:witch_seeds",0,1]] },
+  "ma_wither": { s: ["ma:wither_seeds"], d: [["ma:wither_essence",1,2], ["ma:wither_seeds",0,1]] },
+  "ma_wither_skeleton": { s: ["ma:wither_skeleton_seeds"], d: [["ma:wither_skeleton_essence",1,2], ["ma:wither_skeleton_seeds",0,1]] },
+  "ma_zombie": { s: ["ma:zombie_seeds"], d: [["ma:zombie_essence",1,2], ["ma:zombie_seeds",0,1]] },
+  "ma_zombified_piglin": { s: ["ma:zombified_piglin_seeds"], d: [["ma:zombified_piglin_essence",1,2], ["ma:zombified_piglin_seeds",0,1]] },
+  "ma_dirt": { s: ["ma:dirt_seeds"], d: [["ma:dirt_essence",1,2], ["ma:dirt_seeds",0,1]] },
+};
+const BONSAI_KEYS = ["none", "wheat", "carrot", "potato", "beetroot", "pumpkin", "melon", "oak", "birch", "spruce", "jungle", "acacia", "dark_oak", "cherry", "pale_oak", "mangrove", "azalea", "flowering_azalea", "orchard_coal", "orchard_iron", "orchard_gold", "orchard_copper", "orchard_quartz", "orchard_diamond", "ma_armadillo", "ma_bee", "ma_blaze", "ma_bogged", "ma_bone", "ma_breeze", "ma_chicken", "ma_coal", "ma_copper", "ma_cow", "ma_creeper", "ma_diamond", "ma_drowned", "ma_dye", "ma_emerald", "ma_end", "ma_ender_dragon", "ma_enderman", "ma_evoker", "ma_frog", "ma_ghast", "ma_glow_squid", "ma_glowstone", "ma_gold", "ma_guardian", "ma_hoglin", "ma_husk", "ma_inferium", "ma_iron", "ma_iron_golem", "ma_lapis", "ma_magma_cube", "ma_mooshroom", "ma_nature", "ma_nether", "ma_netherite", "ma_ocean", "ma_panda", "ma_phantom", "ma_pig", "ma_pillager", "ma_polar_bear", "ma_quartz", "ma_rabbit", "ma_redstone", "ma_sheep", "ma_shulker", "ma_skeleton", "ma_slime", "ma_sniffer", "ma_snow_golem", "ma_spider", "ma_squid", "ma_stone", "ma_stray", "ma_strider", "ma_turtle", "ma_vindicator", "ma_warden", "ma_witch", "ma_wither", "ma_wither_skeleton", "ma_zombie", "ma_zombified_piglin", "ma_dirt"];
+
+const BONSAI_BY_SEED = {};
+for (const k in BONSAI_PLANTS) for (const s of BONSAI_PLANTS[k].s) BONSAI_BY_SEED[s] = k;
+function bonsaiKey(perm) {
+  const a = perm.getState("ma:plant_a") || 0, b = perm.getState("ma:plant_b") || 0;
+  return BONSAI_KEYS[a * 8 + b] || "none";
+}
+function bonsaiSetPlant(b, key) {
+  const i = Math.max(0, BONSAI_KEYS.indexOf(key));
+  const perm = b.permutation.withState("ma:plant_a", i >> 3).withState("ma:plant_b", i & 7).withState("ma:growth", 0);
+  // Guard: enum indexing must produce the requested states.
+  if (perm.getState("ma:plant_a") === i >> 3 && perm.getState("ma:plant_b") === (i & 7)) b.setPermutation(perm);
+}
+
+function bonsaiStacks(plant) {
+  const out = [];
+  for (const [id, min, max] of plant.d) {
+    const n = min + Math.floor(Math.random() * (max - min + 1));
+    if (n > 0) { try { out.push(new ItemStack(id, n)); } catch (e) {} }
+  }
+  return out;
+}
+
+const BONSAI_COMPONENT = {
+  onTick(e) {
+    const b = e.block;
+    try {
+      const key = bonsaiKey(b.permutation);
+      const g = b.permutation.getState("ma:growth");
+      if (key !== "none" && typeof g === "number" && g < 7)
+        b.setPermutation(b.permutation.withState("ma:growth", g + 1));
+    } catch (err) {}
+  },
+  onPlayerInteract(e) {
+    const b = e.block, p = e.player, dim = e.dimension;
+    if (!p) return;
+    try {
+      const key = bonsaiKey(b.permutation);
+      const g = b.permutation.getState("ma:growth") || 0;
+      const cont = p.getComponent("minecraft:inventory").container;
+      const held = cont.getItem(p.selectedSlotIndex);
+      const heldId = held ? held.typeId : "";
+      const dropAt = { x: b.location.x + 0.5, y: b.location.y + 0.9, z: b.location.z + 0.5 };
+
+      if (key !== "none" && heldId.endsWith("_axe") && g >= 7) {
+        const stacks = bonsaiStacks(BONSAI_PLANTS[key]);
+        let box = null;
+        if (b.typeId === "ma:bonsai_hopper") {
+          const below = dim.getBlock({ x: b.location.x, y: b.location.y - 1, z: b.location.z });
+          box = below ? below.getComponent("minecraft:inventory") : null;
+          box = box ? box.container : null;
+        }
+        for (const st of stacks) {
+          const left = box ? box.addItem(st) : st;
+          if (left) { try { dim.spawnItem(left, dropAt); } catch (e) {} }
+        }
+        b.setPermutation(b.permutation.withState("ma:growth", 0));
+        try { dim.playSound("random.break", b.center()); } catch (e) {}
+        return;
+      }
+
+      if (key !== "none" && p.isSneaking && !held) {
+        try { dim.spawnItem(new ItemStack(BONSAI_PLANTS[key].s[0], 1), dropAt); } catch (e) {}
+        bonsaiSetPlant(b, "none");
+        return;
+      }
+
+      if (key === "none" && BONSAI_BY_SEED[heldId]) {
+        bonsaiSetPlant(b, BONSAI_BY_SEED[heldId]);
+        if (p.getGameMode() !== "creative") {
+          if (held.amount > 1) { held.amount -= 1; cont.setItem(p.selectedSlotIndex, held); }
+          else cont.setItem(p.selectedSlotIndex, undefined);
+        }
+        try { dim.playSound("dig.grass", b.center()); } catch (e) {}
+      }
+    } catch (err) {}
+  },
+};
+
+// Custom block components register at startup (@minecraft/server 2.x).
+if (system.beforeEvents && system.beforeEvents.startup) {
+  system.beforeEvents.startup.subscribe((event) => {
+    try { event.blockComponentRegistry.registerCustomComponent("ma:bonsai", BONSAI_COMPONENT); } catch (e) {}
+  });
+} else if (world.beforeEvents && world.beforeEvents.worldInitialize) {
+  world.beforeEvents.worldInitialize.subscribe((event) => {
+    try { event.blockComponentRegistry.registerCustomComponent("ma:bonsai", BONSAI_COMPONENT); } catch (e) {}
+  });
+}

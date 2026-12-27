@@ -1,0 +1,31 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "ma:armadillo_essence_to_armadillo_scute"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "ma:armadillo_essence"
+   },
+   {
+    "item": "ma:armadillo_essence"
+   },
+   {
+    "item": "ma:armadillo_essence"
+   }
+  ],
+  "result": {
+   "item": "minecraft:armadillo_scute",
+   "count": 4
+  },
+  "unlock": [
+   {
+    "item": "ma:armadillo_essence"
+   }
+  ]
+ }
+}

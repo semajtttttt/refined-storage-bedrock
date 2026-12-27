@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:item": {
+    "description": {
+      "identifier": "rs:ui_power",
+      "menu_category": {
+        "category": "none"
+      }
+    },
+    "components": {
+      "minecraft:icon": "rs_ui_power",
+      "minecraft:display_name": {
+        "value": "Enabled"
+      },
+      "minecraft:max_stack_size": 1
+    }
+  }
+}

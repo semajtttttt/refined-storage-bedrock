@@ -1,0 +1,43 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "ma:snow_golem_seeds"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "minecraft:wheat_seeds"
+   },
+   {
+    "item": "ma:soul_essence"
+   },
+   {
+    "item": "ma:soul_essence"
+   },
+   {
+    "item": "minecraft:snowball"
+   },
+   {
+    "item": "minecraft:snowball"
+   },
+   {
+    "item": "minecraft:snowball"
+   },
+   {
+    "item": "minecraft:snowball"
+   }
+  ],
+  "result": {
+   "item": "ma:snow_golem_seeds",
+   "count": 1
+  },
+  "unlock": [
+   {
+    "item": "ma:soul_essence"
+   }
+  ]
+ }
+}

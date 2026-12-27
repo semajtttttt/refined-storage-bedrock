@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "rs:machine_casing"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "QQQ",
+      "QSQ",
+      "QQQ"
+    ],
+    "key": {
+      "Q": {
+        "item": "rs:quartz_enriched_iron"
+      },
+      "S": {
+        "item": "minecraft:stone"
+      }
+    },
+    "unlock": [
+      {
+        "item": "rs:quartz_enriched_iron"
+      }
+    ],
+    "result": {
+      "item": "rs:machine_casing",
+      "count": 1
+    }
+  }
+}

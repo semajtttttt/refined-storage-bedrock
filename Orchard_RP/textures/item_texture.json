@@ -1,0 +1,40 @@
+{
+  "texture_data": {
+    "orchard_coal_resin": {
+      "textures": "textures/items/orchard_coal_resin"
+    },
+    "orchard_coal_acorn": {
+      "textures": "textures/items/orchard_coal_acorn"
+    },
+    "orchard_iron_resin": {
+      "textures": "textures/items/orchard_iron_resin"
+    },
+    "orchard_iron_acorn": {
+      "textures": "textures/items/orchard_iron_acorn"
+    },
+    "orchard_gold_resin": {
+      "textures": "textures/items/orchard_gold_resin"
+    },
+    "orchard_gold_acorn": {
+      "textures": "textures/items/orchard_gold_acorn"
+    },
+    "orchard_copper_resin": {
+      "textures": "textures/items/orchard_copper_resin"
+    },
+    "orchard_copper_acorn": {
+      "textures": "textures/items/orchard_copper_acorn"
+    },
+    "orchard_quartz_resin": {
+      "textures": "textures/items/orchard_quartz_resin"
+    },
+    "orchard_quartz_acorn": {
+      "textures": "textures/items/orchard_quartz_acorn"
+    },
+    "orchard_diamond_resin": {
+      "textures": "textures/items/orchard_diamond_resin"
+    },
+    "orchard_diamond_acorn": {
+      "textures": "textures/items/orchard_diamond_acorn"
+    }
+  }
+}

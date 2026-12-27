@@ -1,0 +1,36 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shaped": {
+  "description": {
+   "identifier": "ma:growth_accelerator_1"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "pattern": [
+   "IEI",
+   "EWE",
+   "IEI"
+  ],
+  "key": {
+   "I": {
+    "item": "minecraft:iron_ingot"
+   },
+   "E": {
+    "item": "ma:inferium_essence"
+   },
+   "W": {
+    "item": "minecraft:water_bucket"
+   }
+  },
+  "result": {
+   "item": "ma:growth_accelerator_1",
+   "count": 1
+  },
+  "unlock": [
+   {
+    "item": "ma:inferium_essence"
+   }
+  ]
+ }
+}

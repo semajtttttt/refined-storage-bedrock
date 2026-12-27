@@ -1,0 +1,31 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "ma:strider_essence_to_string"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "ma:strider_essence"
+   },
+   {
+    "item": "ma:strider_essence"
+   },
+   {
+    "item": "ma:strider_essence"
+   }
+  ],
+  "result": {
+   "item": "minecraft:string",
+   "count": 4
+  },
+  "unlock": [
+   {
+    "item": "ma:strider_essence"
+   }
+  ]
+ }
+}

@@ -1,0 +1,14 @@
+{
+  // Overrides for vanilla `common.*` elements. The stock chest screen
+  // (small_chest_screen) embeds an `inventory_take_progress_icon_button`
+  // arrow that renders as a stray gray arrow inside our custom screens —
+  // since we can't remove the control from the vanilla screen, we redefine
+  // the element itself as an empty zero-size panel. Side effect: the take
+  // progress arrow is also hidden in vanilla chests (cosmetic only).
+  "namespace": "common",
+
+  "inventory_take_progress_icon_button": {
+    "type": "panel",
+    "size": [0, 0]
+  }
+}

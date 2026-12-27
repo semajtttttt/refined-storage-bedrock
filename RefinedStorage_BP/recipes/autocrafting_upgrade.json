@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "rs:autocrafting_upgrade"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "rs:upgrade"
+      },
+      {
+        "item": "minecraft:crafting_table"
+      },
+      {
+        "item": "rs:advanced_processor"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "rs:upgrade"
+      }
+    ],
+    "result": {
+      "item": "rs:autocrafting_upgrade",
+      "count": 1
+    }
+  }
+}

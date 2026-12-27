@@ -1,0 +1,39 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "rs:block_breaker"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "QDQ",
+      "QMQ",
+      "QPQ"
+    ],
+    "key": {
+      "Q": {
+        "item": "rs:quartz_enriched_iron"
+      },
+      "D": {
+        "item": "rs:destruction_core"
+      },
+      "M": {
+        "item": "rs:machine_casing"
+      },
+      "P": {
+        "item": "minecraft:diamond_pickaxe"
+      }
+    },
+    "unlock": [
+      {
+        "item": "rs:destruction_core"
+      }
+    ],
+    "result": {
+      "item": "rs:block_breaker",
+      "count": 1
+    }
+  }
+}

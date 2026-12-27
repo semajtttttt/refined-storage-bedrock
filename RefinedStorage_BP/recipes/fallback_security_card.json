@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "rs:fallback_security_card"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "rs:security_card"
+      },
+      {
+        "item": "minecraft:dirt"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "rs:security_card"
+      }
+    ],
+    "result": {
+      "item": "rs:fallback_security_card",
+      "count": 1
+    }
+  }
+}

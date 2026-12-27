@@ -1,0 +1,31 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "ma:redstone_essence_to_redstone"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "ma:redstone_essence"
+   },
+   {
+    "item": "ma:redstone_essence"
+   },
+   {
+    "item": "ma:redstone_essence"
+   }
+  ],
+  "result": {
+   "item": "minecraft:redstone",
+   "count": 8
+  },
+  "unlock": [
+   {
+    "item": "ma:redstone_essence"
+   }
+  ]
+ }
+}

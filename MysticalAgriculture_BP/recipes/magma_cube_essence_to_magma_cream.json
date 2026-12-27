@@ -1,0 +1,31 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "ma:magma_cube_essence_to_magma_cream"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "ma:magma_cube_essence"
+   },
+   {
+    "item": "ma:magma_cube_essence"
+   },
+   {
+    "item": "ma:magma_cube_essence"
+   }
+  ],
+  "result": {
+   "item": "minecraft:magma_cream",
+   "count": 4
+  },
+  "unlock": [
+   {
+    "item": "ma:magma_cube_essence"
+   }
+  ]
+ }
+}

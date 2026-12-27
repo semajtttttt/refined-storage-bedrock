@@ -1,0 +1,18 @@
+{
+ "format_version": "1.21.50",
+ "minecraft:item": {
+  "description": {
+   "identifier": "ma:iron_golem_essence",
+   "menu_category": {
+    "category": "items"
+   }
+  },
+  "components": {
+   "minecraft:icon": "ma_iron_golem_essence",
+   "minecraft:display_name": {
+    "value": "item.ma:iron_golem_essence.name"
+   },
+   "minecraft:max_stack_size": 64
+  }
+ }
+}

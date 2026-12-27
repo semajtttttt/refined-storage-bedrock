@@ -1,0 +1,36 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "rs:pattern_terminal"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "QPQ",
+      "PCP",
+      "QPQ"
+    ],
+    "key": {
+      "Q": {
+        "item": "rs:quartz_enriched_iron"
+      },
+      "P": {
+        "item": "minecraft:paper"
+      },
+      "C": {
+        "item": "rs:machine_casing"
+      }
+    },
+    "unlock": [
+      {
+        "item": "rs:machine_casing"
+      }
+    ],
+    "result": {
+      "item": "rs:pattern_terminal",
+      "count": 1
+    }
+  }
+}

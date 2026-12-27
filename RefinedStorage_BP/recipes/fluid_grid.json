@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "rs:fluid_grid"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "rs:grid"
+      },
+      {
+        "item": "minecraft:bucket"
+      },
+      {
+        "item": "rs:advanced_processor"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "rs:grid"
+      }
+    ],
+    "result": {
+      "item": "rs:fluid_grid",
+      "count": 1
+    }
+  }
+}

@@ -1,0 +1,2675 @@
+{
+  "namespace": "rs_ui",
+  "rs_scroll_track_img": {
+    "type": "image",
+    "texture": "textures/ui/rs_scroll_track",
+    "size": [
+      12,
+      "100%"
+    ]
+  },
+  "rs_scroll_thumb_img": {
+    "type": "image",
+    "texture": "textures/ui/rs_scroll_thumb",
+    "size": [
+      12,
+      15
+    ]
+  },
+  "rs_slot_bg": {
+    "type": "image",
+    "texture": "textures/ui/rs_slot",
+    "size": [
+      18,
+      18
+    ],
+    "layer": 1
+  },
+  "rs_slot_bg_hover": {
+    "type": "image",
+    "texture": "textures/ui/rs_slot_hover",
+    "size": [
+      18,
+      18
+    ],
+    "layer": 1
+  },
+  "rs_large_bg": {
+    "type": "image",
+    "texture": "textures/ui/rs_slot_large",
+    "size": [
+      26,
+      26
+    ],
+    "layer": 1
+  },
+  "rs_large_bg_hover": {
+    "type": "image",
+    "texture": "textures/ui/rs_slot_large_hover",
+    "size": [
+      26,
+      26
+    ],
+    "layer": 1
+  },
+  "rs_sidebar_bg": {
+    "type": "image",
+    "texture": "textures/ui/rs_sidebar_btn",
+    "size": [
+      18,
+      18
+    ],
+    "layer": 1
+  },
+  "rs_sidebar_bg_hover": {
+    "type": "image",
+    "texture": "textures/ui/rs_sidebar_btn_hover",
+    "size": [
+      18,
+      18
+    ],
+    "layer": 1
+  },
+  "rs_clear_bg": {
+    "type": "image",
+    "texture": "textures/ui/rs_clear_x",
+    "size": [
+      10,
+      10
+    ],
+    "layer": 1
+  },
+  "rs_clear_bg_hover": {
+    "type": "image",
+    "texture": "textures/ui/rs_clear_x_hover",
+    "size": [
+      10,
+      10
+    ],
+    "layer": 1
+  },
+  "rs_search_bg": {
+    "type": "image",
+    "texture": "textures/ui/rs_search_bar",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "layer": 1
+  },
+  "rs_search_bg_hover": {
+    "type": "image",
+    "texture": "textures/ui/rs_search_bar_hover",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "layer": 1
+  },
+  "rs_slot_icon": {
+    "type": "image",
+    "size": [
+      16,
+      16
+    ],
+    "anchor_from": "center",
+    "anchor_to": "center",
+    "layer": 3,
+    "bilinear": false,
+    "bindings": [
+      {
+        "binding_name": "#form_button_texture",
+        "binding_name_override": "#texture",
+        "binding_type": "collection",
+        "binding_collection_name": "form_buttons"
+      },
+      {
+        "binding_name": "#form_button_texture_file_system",
+        "binding_name_override": "#texture_file_system",
+        "binding_type": "collection",
+        "binding_collection_name": "form_buttons"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#texture = '') or (#texture = 'not_found')))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "rs_slot_count": {
+    "type": "label",
+    "text": "#form_button_text",
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "shadow": true,
+    "font_scale_factor": 0.55,
+    "anchor_from": "bottom_right",
+    "anchor_to": "bottom_right",
+    "offset": [
+      -1,
+      0
+    ],
+    "layer": 5,
+    "bindings": [
+      {
+        "binding_name": "#form_button_text",
+        "binding_type": "collection",
+        "binding_collection_name": "form_buttons"
+      }
+    ]
+  },
+  "rs_grid_slot_button": {
+    "type": "button",
+    "size": [
+      18,
+      18
+    ],
+    "default_control": "default",
+    "hover_control": "hover",
+    "pressed_control": "pressed",
+    "focus_enabled": true,
+    "sound_name": "random.click",
+    "sound_volume": 0.5,
+    "sound_pitch": 1.0,
+    "button_mappings": [
+      {
+        "from_button_id": "button.menu_select",
+        "to_button_id": "button.form_button_click",
+        "mapping_type": "pressed"
+      },
+      {
+        "from_button_id": "button.menu_ok",
+        "to_button_id": "button.form_button_click",
+        "mapping_type": "focused"
+      }
+    ],
+    "bindings": [
+      {
+        "binding_type": "collection_details",
+        "binding_collection_name": "form_buttons"
+      }
+    ],
+    "controls": [
+      {
+        "default@rs_ui.rs_slot_bg": {}
+      },
+      {
+        "hover@rs_ui.rs_slot_bg_hover": {}
+      },
+      {
+        "pressed@rs_ui.rs_slot_bg_hover": {}
+      },
+      {
+        "icon@rs_ui.rs_slot_icon": {}
+      },
+      {
+        "count@rs_ui.rs_slot_count": {}
+      }
+    ]
+  },
+  "rs_grid_slot_item": {
+    "type": "panel",
+    "size": [
+      18,
+      18
+    ],
+    "controls": [
+      {
+        "btn@rs_ui.rs_grid_slot_button": {}
+      }
+    ]
+  },
+  "rs_storage_scroll_grid": {
+    "type": "grid",
+    "collection_name": "form_buttons",
+    "grid_item_template": "rs_ui.rs_grid_slot_item",
+    "grid_dimensions": [
+      9,
+      10
+    ],
+    "size": [
+      162,
+      180
+    ]
+  },
+  "rs_fixed_slot_button": {
+    "type": "button",
+    "size": [
+      18,
+      18
+    ],
+    "default_control": "default",
+    "hover_control": "hover",
+    "pressed_control": "pressed",
+    "focus_enabled": true,
+    "sound_name": "random.click",
+    "sound_volume": 0.5,
+    "sound_pitch": 1.0,
+    "button_mappings": [
+      {
+        "from_button_id": "button.menu_select",
+        "to_button_id": "button.form_button_click",
+        "mapping_type": "pressed"
+      },
+      {
+        "from_button_id": "button.menu_ok",
+        "to_button_id": "button.form_button_click",
+        "mapping_type": "focused"
+      }
+    ],
+    "bindings": [
+      {
+        "binding_type": "collection_details",
+        "binding_collection_name": "form_buttons"
+      }
+    ],
+    "controls": [
+      {
+        "default@rs_ui.rs_slot_bg": {}
+      },
+      {
+        "hover@rs_ui.rs_slot_bg_hover": {}
+      },
+      {
+        "pressed@rs_ui.rs_slot_bg_hover": {}
+      },
+      {
+        "icon@rs_ui.rs_slot_icon": {}
+      },
+      {
+        "count@rs_ui.rs_slot_count": {}
+      }
+    ]
+  },
+  "rs_large_slot_button": {
+    "type": "button",
+    "size": [
+      26,
+      26
+    ],
+    "default_control": "default",
+    "hover_control": "hover",
+    "pressed_control": "pressed",
+    "focus_enabled": true,
+    "sound_name": "random.click",
+    "sound_volume": 0.5,
+    "sound_pitch": 1.0,
+    "button_mappings": [
+      {
+        "from_button_id": "button.menu_select",
+        "to_button_id": "button.form_button_click",
+        "mapping_type": "pressed"
+      },
+      {
+        "from_button_id": "button.menu_ok",
+        "to_button_id": "button.form_button_click",
+        "mapping_type": "focused"
+      }
+    ],
+    "bindings": [
+      {
+        "binding_type": "collection_details",
+        "binding_collection_name": "form_buttons"
+      }
+    ],
+    "controls": [
+      {
+        "default@rs_ui.rs_large_bg": {}
+      },
+      {
+        "hover@rs_ui.rs_large_bg_hover": {}
+      },
+      {
+        "pressed@rs_ui.rs_large_bg_hover": {}
+      },
+      {
+        "icon@rs_ui.rs_slot_icon": {}
+      },
+      {
+        "count@rs_ui.rs_slot_count": {
+          "offset": [
+            -3,
+            -2
+          ]
+        }
+      }
+    ]
+  },
+  "rs_sidebar_slot_button": {
+    "type": "button",
+    "size": [
+      18,
+      18
+    ],
+    "default_control": "default",
+    "hover_control": "hover",
+    "pressed_control": "pressed",
+    "focus_enabled": true,
+    "sound_name": "random.click",
+    "sound_volume": 0.5,
+    "sound_pitch": 1.0,
+    "button_mappings": [
+      {
+        "from_button_id": "button.menu_select",
+        "to_button_id": "button.form_button_click",
+        "mapping_type": "pressed"
+      },
+      {
+        "from_button_id": "button.menu_ok",
+        "to_button_id": "button.form_button_click",
+        "mapping_type": "focused"
+      }
+    ],
+    "bindings": [
+      {
+        "binding_type": "collection_details",
+        "binding_collection_name": "form_buttons"
+      }
+    ],
+    "controls": [
+      {
+        "default@rs_ui.rs_sidebar_bg": {}
+      },
+      {
+        "hover@rs_ui.rs_sidebar_bg_hover": {}
+      },
+      {
+        "pressed@rs_ui.rs_sidebar_bg_hover": {}
+      },
+      {
+        "icon@rs_ui.rs_slot_icon": {}
+      }
+    ]
+  },
+  "rs_clear_x_button": {
+    "type": "button",
+    "size": [
+      10,
+      10
+    ],
+    "default_control": "default",
+    "hover_control": "hover",
+    "pressed_control": "pressed",
+    "focus_enabled": true,
+    "sound_name": "random.click",
+    "sound_volume": 0.5,
+    "sound_pitch": 1.0,
+    "button_mappings": [
+      {
+        "from_button_id": "button.menu_select",
+        "to_button_id": "button.form_button_click",
+        "mapping_type": "pressed"
+      },
+      {
+        "from_button_id": "button.menu_ok",
+        "to_button_id": "button.form_button_click",
+        "mapping_type": "focused"
+      }
+    ],
+    "bindings": [
+      {
+        "binding_type": "collection_details",
+        "binding_collection_name": "form_buttons"
+      }
+    ],
+    "controls": [
+      {
+        "default@rs_ui.rs_clear_bg": {}
+      },
+      {
+        "hover@rs_ui.rs_clear_bg_hover": {}
+      },
+      {
+        "pressed@rs_ui.rs_clear_bg_hover": {}
+      }
+    ]
+  },
+  "rs_search_bar_button": {
+    "type": "button",
+    "size": [
+      86,
+      12
+    ],
+    "default_control": "default",
+    "hover_control": "hover",
+    "pressed_control": "pressed",
+    "focus_enabled": true,
+    "sound_name": "random.click",
+    "sound_volume": 0.4,
+    "sound_pitch": 1.0,
+    "button_mappings": [
+      {
+        "from_button_id": "button.menu_select",
+        "to_button_id": "button.form_button_click",
+        "mapping_type": "pressed"
+      },
+      {
+        "from_button_id": "button.menu_ok",
+        "to_button_id": "button.form_button_click",
+        "mapping_type": "focused"
+      }
+    ],
+    "bindings": [
+      {
+        "binding_type": "collection_details",
+        "binding_collection_name": "form_buttons"
+      }
+    ],
+    "controls": [
+      {
+        "default@rs_ui.rs_search_bg": {}
+      },
+      {
+        "hover@rs_ui.rs_search_bg_hover": {}
+      },
+      {
+        "pressed@rs_ui.rs_search_bg_hover": {}
+      },
+      {
+        "search_label": {
+          "type": "label",
+          "text": "#form_button_text",
+          "color": [
+            0.95,
+            0.95,
+            0.95
+          ],
+          "shadow": false,
+          "font_scale_factor": 0.65,
+          "anchor_from": "left_middle",
+          "anchor_to": "left_middle",
+          "offset": [
+            3,
+            0
+          ],
+          "size": [
+            80,
+            10
+          ],
+          "layer": 4,
+          "bindings": [
+            {
+              "binding_name": "#form_button_text",
+              "binding_type": "collection",
+              "binding_collection_name": "form_buttons"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "rs_crafting_grid_dialog": {
+    "type": "collection_panel",
+    "collection_name": "form_buttons",
+    "size": [
+      234,
+      264
+    ],
+    "anchor_from": "center",
+    "anchor_to": "center",
+    "controls": [
+      {
+        "sidebar_0@rs_ui.rs_sidebar_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            1,
+            14
+          ],
+          "collection_index": 90,
+          "$slot_index": 90
+        }
+      },
+      {
+        "sidebar_1@rs_ui.rs_sidebar_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            1,
+            34
+          ],
+          "collection_index": 91,
+          "$slot_index": 91
+        }
+      },
+      {
+        "sidebar_2@rs_ui.rs_sidebar_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            1,
+            54
+          ],
+          "collection_index": 92,
+          "$slot_index": 92
+        }
+      },
+      {
+        "sidebar_3@rs_ui.rs_sidebar_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            1,
+            74
+          ],
+          "collection_index": 93,
+          "$slot_index": 93
+        }
+      },
+      {
+        "sidebar_4@rs_ui.rs_sidebar_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            1,
+            94
+          ],
+          "collection_index": 94,
+          "$slot_index": 94
+        }
+      },
+      {
+        "sidebar_5@rs_ui.rs_sidebar_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            1,
+            114
+          ],
+          "collection_index": 95,
+          "$slot_index": 95
+        }
+      },
+      {
+        "rtab_0@rs_ui.rs_sidebar_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            214,
+            14
+          ],
+          "collection_index": 97,
+          "$slot_index": 97
+        }
+      },
+      {
+        "rtab_1@rs_ui.rs_sidebar_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            214,
+            34
+          ],
+          "collection_index": 98,
+          "$slot_index": 98
+        }
+      },
+      {
+        "rtab_2@rs_ui.rs_sidebar_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            214,
+            54
+          ],
+          "collection_index": 99,
+          "$slot_index": 99
+        }
+      },
+      {
+        "main_panel": {
+          "type": "collection_panel",
+          "collection_name": "form_buttons",
+          "size": [
+            192,
+            264
+          ],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            21,
+            0
+          ],
+          "controls": [
+            {
+              "background": {
+                "type": "image",
+                "texture": "textures/ui/rs_panel_bg",
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "layer": 1
+              }
+            },
+            {
+              "title_label": {
+                "type": "label",
+                "text": "#title_text",
+                "color": [
+                  0.25,
+                  0.25,
+                  0.25
+                ],
+                "shadow": false,
+                "font_scale_factor": 0.85,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  8,
+                  6
+                ],
+                "size": [
+                  78,
+                  10
+                ],
+                "layer": 3,
+                "bindings": [
+                  {
+                    "binding_name": "#title_text"
+                  }
+                ]
+              }
+            },
+            {
+              "search_bar@rs_ui.rs_search_bar_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  86,
+                  4
+                ],
+                "collection_index": 96,
+                "$slot_index": 96
+              }
+            },
+            {
+              "close_btn@common.close_button": {
+                "anchor_from": "top_right",
+                "anchor_to": "top_right",
+                "offset": [
+                  -3,
+                  3
+                ],
+                "size": [
+                  12,
+                  12
+                ],
+                "layer": 5
+              }
+            },
+            {
+              "rs_scroll_window@common.scrolling_panel": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  7,
+                  19
+                ],
+                "size": [
+                  178,
+                  90
+                ],
+                "layer": 3,
+                "$scrolling_content": "rs_ui.rs_storage_scroll_grid",
+                "$scroll_size": [
+                  12,
+                  "100%"
+                ],
+                "$scroll_bar_left_padding_size": [
+                  3,
+                  0
+                ],
+                "$scroll_bar_right_padding_size": [
+                  0,
+                  0
+                ],
+                "$scroll_box_image_control": "rs_ui.rs_scroll_thumb_img",
+                "$scroll_track_image_control": "rs_ui.rs_scroll_track_img",
+                "$show_background": false,
+                "$always_handle_scrolling": true
+              }
+            },
+            {
+              "craft_arrow": {
+                "type": "image",
+                "texture": "textures/ui/rs_craft_arrow",
+                "size": [
+                  22,
+                  15
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  95,
+                  132
+                ],
+                "layer": 3
+              }
+            },
+            {
+              "craft_clear@rs_ui.rs_clear_x_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  81,
+                  113
+                ],
+                "collection_index": 109,
+                "$slot_index": 109
+              }
+            },
+            {
+              "craft_output@rs_ui.rs_large_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  124,
+                  127
+                ],
+                "collection_index": 110,
+                "$slot_index": 110
+              }
+            },
+            {
+              "craft_0_0@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  25,
+                  113
+                ],
+                "collection_index": 100,
+                "$slot_index": 100
+              }
+            },
+            {
+              "craft_0_1@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  43,
+                  113
+                ],
+                "collection_index": 101,
+                "$slot_index": 101
+              }
+            },
+            {
+              "craft_0_2@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  61,
+                  113
+                ],
+                "collection_index": 102,
+                "$slot_index": 102
+              }
+            },
+            {
+              "craft_1_0@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  25,
+                  131
+                ],
+                "collection_index": 103,
+                "$slot_index": 103
+              }
+            },
+            {
+              "craft_1_1@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  43,
+                  131
+                ],
+                "collection_index": 104,
+                "$slot_index": 104
+              }
+            },
+            {
+              "craft_1_2@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  61,
+                  131
+                ],
+                "collection_index": 105,
+                "$slot_index": 105
+              }
+            },
+            {
+              "craft_2_0@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  25,
+                  149
+                ],
+                "collection_index": 106,
+                "$slot_index": 106
+              }
+            },
+            {
+              "craft_2_1@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  43,
+                  149
+                ],
+                "collection_index": 107,
+                "$slot_index": 107
+              }
+            },
+            {
+              "craft_2_2@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  61,
+                  149
+                ],
+                "collection_index": 108,
+                "$slot_index": 108
+              }
+            },
+            {
+              "inv_label": {
+                "type": "label",
+                "text": "Inventory",
+                "color": [
+                  0.25,
+                  0.25,
+                  0.25
+                ],
+                "shadow": false,
+                "font_scale_factor": 0.85,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  8,
+                  171
+                ],
+                "layer": 3
+              }
+            },
+            {
+              "inv_0_0@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  7,
+                  181
+                ],
+                "collection_index": 111,
+                "$slot_index": 111
+              }
+            },
+            {
+              "inv_0_1@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  25,
+                  181
+                ],
+                "collection_index": 112,
+                "$slot_index": 112
+              }
+            },
+            {
+              "inv_0_2@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  43,
+                  181
+                ],
+                "collection_index": 113,
+                "$slot_index": 113
+              }
+            },
+            {
+              "inv_0_3@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  61,
+                  181
+                ],
+                "collection_index": 114,
+                "$slot_index": 114
+              }
+            },
+            {
+              "inv_0_4@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  79,
+                  181
+                ],
+                "collection_index": 115,
+                "$slot_index": 115
+              }
+            },
+            {
+              "inv_0_5@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  97,
+                  181
+                ],
+                "collection_index": 116,
+                "$slot_index": 116
+              }
+            },
+            {
+              "inv_0_6@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  115,
+                  181
+                ],
+                "collection_index": 117,
+                "$slot_index": 117
+              }
+            },
+            {
+              "inv_0_7@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  133,
+                  181
+                ],
+                "collection_index": 118,
+                "$slot_index": 118
+              }
+            },
+            {
+              "inv_0_8@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  151,
+                  181
+                ],
+                "collection_index": 119,
+                "$slot_index": 119
+              }
+            },
+            {
+              "inv_1_0@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  7,
+                  199
+                ],
+                "collection_index": 120,
+                "$slot_index": 120
+              }
+            },
+            {
+              "inv_1_1@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  25,
+                  199
+                ],
+                "collection_index": 121,
+                "$slot_index": 121
+              }
+            },
+            {
+              "inv_1_2@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  43,
+                  199
+                ],
+                "collection_index": 122,
+                "$slot_index": 122
+              }
+            },
+            {
+              "inv_1_3@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  61,
+                  199
+                ],
+                "collection_index": 123,
+                "$slot_index": 123
+              }
+            },
+            {
+              "inv_1_4@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  79,
+                  199
+                ],
+                "collection_index": 124,
+                "$slot_index": 124
+              }
+            },
+            {
+              "inv_1_5@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  97,
+                  199
+                ],
+                "collection_index": 125,
+                "$slot_index": 125
+              }
+            },
+            {
+              "inv_1_6@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  115,
+                  199
+                ],
+                "collection_index": 126,
+                "$slot_index": 126
+              }
+            },
+            {
+              "inv_1_7@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  133,
+                  199
+                ],
+                "collection_index": 127,
+                "$slot_index": 127
+              }
+            },
+            {
+              "inv_1_8@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  151,
+                  199
+                ],
+                "collection_index": 128,
+                "$slot_index": 128
+              }
+            },
+            {
+              "inv_2_0@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  7,
+                  217
+                ],
+                "collection_index": 129,
+                "$slot_index": 129
+              }
+            },
+            {
+              "inv_2_1@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  25,
+                  217
+                ],
+                "collection_index": 130,
+                "$slot_index": 130
+              }
+            },
+            {
+              "inv_2_2@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  43,
+                  217
+                ],
+                "collection_index": 131,
+                "$slot_index": 131
+              }
+            },
+            {
+              "inv_2_3@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  61,
+                  217
+                ],
+                "collection_index": 132,
+                "$slot_index": 132
+              }
+            },
+            {
+              "inv_2_4@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  79,
+                  217
+                ],
+                "collection_index": 133,
+                "$slot_index": 133
+              }
+            },
+            {
+              "inv_2_5@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  97,
+                  217
+                ],
+                "collection_index": 134,
+                "$slot_index": 134
+              }
+            },
+            {
+              "inv_2_6@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  115,
+                  217
+                ],
+                "collection_index": 135,
+                "$slot_index": 135
+              }
+            },
+            {
+              "inv_2_7@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  133,
+                  217
+                ],
+                "collection_index": 136,
+                "$slot_index": 136
+              }
+            },
+            {
+              "inv_2_8@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  151,
+                  217
+                ],
+                "collection_index": 137,
+                "$slot_index": 137
+              }
+            },
+            {
+              "hotbar_0@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  7,
+                  239
+                ],
+                "collection_index": 138,
+                "$slot_index": 138
+              }
+            },
+            {
+              "hotbar_1@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  25,
+                  239
+                ],
+                "collection_index": 139,
+                "$slot_index": 139
+              }
+            },
+            {
+              "hotbar_2@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  43,
+                  239
+                ],
+                "collection_index": 140,
+                "$slot_index": 140
+              }
+            },
+            {
+              "hotbar_3@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  61,
+                  239
+                ],
+                "collection_index": 141,
+                "$slot_index": 141
+              }
+            },
+            {
+              "hotbar_4@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  79,
+                  239
+                ],
+                "collection_index": 142,
+                "$slot_index": 142
+              }
+            },
+            {
+              "hotbar_5@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  97,
+                  239
+                ],
+                "collection_index": 143,
+                "$slot_index": 143
+              }
+            },
+            {
+              "hotbar_6@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  115,
+                  239
+                ],
+                "collection_index": 144,
+                "$slot_index": 144
+              }
+            },
+            {
+              "hotbar_7@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  133,
+                  239
+                ],
+                "collection_index": 145,
+                "$slot_index": 145
+              }
+            },
+            {
+              "hotbar_8@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  151,
+                  239
+                ],
+                "collection_index": 146,
+                "$slot_index": 146
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "rs_storage_grid_dialog": {
+    "type": "collection_panel",
+    "collection_name": "form_buttons",
+    "size": [
+      234,
+      206
+    ],
+    "anchor_from": "center",
+    "anchor_to": "center",
+    "controls": [
+      {
+        "sidebar_0@rs_ui.rs_sidebar_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            1,
+            14
+          ],
+          "collection_index": 90,
+          "$slot_index": 90
+        }
+      },
+      {
+        "sidebar_1@rs_ui.rs_sidebar_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            1,
+            34
+          ],
+          "collection_index": 91,
+          "$slot_index": 91
+        }
+      },
+      {
+        "sidebar_2@rs_ui.rs_sidebar_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            1,
+            54
+          ],
+          "collection_index": 92,
+          "$slot_index": 92
+        }
+      },
+      {
+        "sidebar_3@rs_ui.rs_sidebar_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            1,
+            74
+          ],
+          "collection_index": 93,
+          "$slot_index": 93
+        }
+      },
+      {
+        "sidebar_4@rs_ui.rs_sidebar_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            1,
+            94
+          ],
+          "collection_index": 94,
+          "$slot_index": 94
+        }
+      },
+      {
+        "sidebar_5@rs_ui.rs_sidebar_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            1,
+            114
+          ],
+          "collection_index": 95,
+          "$slot_index": 95
+        }
+      },
+      {
+        "rtab_0@rs_ui.rs_sidebar_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            214,
+            14
+          ],
+          "collection_index": 97,
+          "$slot_index": 97
+        }
+      },
+      {
+        "rtab_1@rs_ui.rs_sidebar_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            214,
+            34
+          ],
+          "collection_index": 98,
+          "$slot_index": 98
+        }
+      },
+      {
+        "rtab_2@rs_ui.rs_sidebar_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            214,
+            54
+          ],
+          "collection_index": 99,
+          "$slot_index": 99
+        }
+      },
+      {
+        "main_panel": {
+          "type": "collection_panel",
+          "collection_name": "form_buttons",
+          "size": [
+            192,
+            206
+          ],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            21,
+            0
+          ],
+          "controls": [
+            {
+              "background": {
+                "type": "image",
+                "texture": "textures/ui/rs_panel_bg",
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "layer": 1
+              }
+            },
+            {
+              "title_label": {
+                "type": "label",
+                "text": "#title_text",
+                "color": [
+                  0.25,
+                  0.25,
+                  0.25
+                ],
+                "shadow": false,
+                "font_scale_factor": 0.85,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  8,
+                  6
+                ],
+                "size": [
+                  78,
+                  10
+                ],
+                "layer": 3,
+                "bindings": [
+                  {
+                    "binding_name": "#title_text"
+                  }
+                ]
+              }
+            },
+            {
+              "search_bar@rs_ui.rs_search_bar_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  86,
+                  4
+                ],
+                "collection_index": 96,
+                "$slot_index": 96
+              }
+            },
+            {
+              "close_btn@common.close_button": {
+                "anchor_from": "top_right",
+                "anchor_to": "top_right",
+                "offset": [
+                  -3,
+                  3
+                ],
+                "size": [
+                  12,
+                  12
+                ],
+                "layer": 5
+              }
+            },
+            {
+              "rs_scroll_window@common.scrolling_panel": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  7,
+                  19
+                ],
+                "size": [
+                  178,
+                  90
+                ],
+                "layer": 3,
+                "$scrolling_content": "rs_ui.rs_storage_scroll_grid",
+                "$scroll_size": [
+                  12,
+                  "100%"
+                ],
+                "$scroll_bar_left_padding_size": [
+                  3,
+                  0
+                ],
+                "$scroll_bar_right_padding_size": [
+                  0,
+                  0
+                ],
+                "$scroll_box_image_control": "rs_ui.rs_scroll_thumb_img",
+                "$scroll_track_image_control": "rs_ui.rs_scroll_track_img",
+                "$show_background": false,
+                "$always_handle_scrolling": true
+              }
+            },
+            {
+              "inv_label": {
+                "type": "label",
+                "text": "Inventory",
+                "color": [
+                  0.25,
+                  0.25,
+                  0.25
+                ],
+                "shadow": false,
+                "font_scale_factor": 0.85,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  8,
+                  113
+                ],
+                "layer": 3
+              }
+            },
+            {
+              "inv_0_0@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  7,
+                  123
+                ],
+                "collection_index": 100,
+                "$slot_index": 100
+              }
+            },
+            {
+              "inv_0_1@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  25,
+                  123
+                ],
+                "collection_index": 101,
+                "$slot_index": 101
+              }
+            },
+            {
+              "inv_0_2@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  43,
+                  123
+                ],
+                "collection_index": 102,
+                "$slot_index": 102
+              }
+            },
+            {
+              "inv_0_3@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  61,
+                  123
+                ],
+                "collection_index": 103,
+                "$slot_index": 103
+              }
+            },
+            {
+              "inv_0_4@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  79,
+                  123
+                ],
+                "collection_index": 104,
+                "$slot_index": 104
+              }
+            },
+            {
+              "inv_0_5@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  97,
+                  123
+                ],
+                "collection_index": 105,
+                "$slot_index": 105
+              }
+            },
+            {
+              "inv_0_6@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  115,
+                  123
+                ],
+                "collection_index": 106,
+                "$slot_index": 106
+              }
+            },
+            {
+              "inv_0_7@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  133,
+                  123
+                ],
+                "collection_index": 107,
+                "$slot_index": 107
+              }
+            },
+            {
+              "inv_0_8@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  151,
+                  123
+                ],
+                "collection_index": 108,
+                "$slot_index": 108
+              }
+            },
+            {
+              "inv_1_0@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  7,
+                  141
+                ],
+                "collection_index": 109,
+                "$slot_index": 109
+              }
+            },
+            {
+              "inv_1_1@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  25,
+                  141
+                ],
+                "collection_index": 110,
+                "$slot_index": 110
+              }
+            },
+            {
+              "inv_1_2@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  43,
+                  141
+                ],
+                "collection_index": 111,
+                "$slot_index": 111
+              }
+            },
+            {
+              "inv_1_3@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  61,
+                  141
+                ],
+                "collection_index": 112,
+                "$slot_index": 112
+              }
+            },
+            {
+              "inv_1_4@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  79,
+                  141
+                ],
+                "collection_index": 113,
+                "$slot_index": 113
+              }
+            },
+            {
+              "inv_1_5@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  97,
+                  141
+                ],
+                "collection_index": 114,
+                "$slot_index": 114
+              }
+            },
+            {
+              "inv_1_6@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  115,
+                  141
+                ],
+                "collection_index": 115,
+                "$slot_index": 115
+              }
+            },
+            {
+              "inv_1_7@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  133,
+                  141
+                ],
+                "collection_index": 116,
+                "$slot_index": 116
+              }
+            },
+            {
+              "inv_1_8@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  151,
+                  141
+                ],
+                "collection_index": 117,
+                "$slot_index": 117
+              }
+            },
+            {
+              "inv_2_0@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  7,
+                  159
+                ],
+                "collection_index": 118,
+                "$slot_index": 118
+              }
+            },
+            {
+              "inv_2_1@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  25,
+                  159
+                ],
+                "collection_index": 119,
+                "$slot_index": 119
+              }
+            },
+            {
+              "inv_2_2@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  43,
+                  159
+                ],
+                "collection_index": 120,
+                "$slot_index": 120
+              }
+            },
+            {
+              "inv_2_3@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  61,
+                  159
+                ],
+                "collection_index": 121,
+                "$slot_index": 121
+              }
+            },
+            {
+              "inv_2_4@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  79,
+                  159
+                ],
+                "collection_index": 122,
+                "$slot_index": 122
+              }
+            },
+            {
+              "inv_2_5@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  97,
+                  159
+                ],
+                "collection_index": 123,
+                "$slot_index": 123
+              }
+            },
+            {
+              "inv_2_6@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  115,
+                  159
+                ],
+                "collection_index": 124,
+                "$slot_index": 124
+              }
+            },
+            {
+              "inv_2_7@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  133,
+                  159
+                ],
+                "collection_index": 125,
+                "$slot_index": 125
+              }
+            },
+            {
+              "inv_2_8@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  151,
+                  159
+                ],
+                "collection_index": 126,
+                "$slot_index": 126
+              }
+            },
+            {
+              "hotbar_0@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  7,
+                  181
+                ],
+                "collection_index": 127,
+                "$slot_index": 127
+              }
+            },
+            {
+              "hotbar_1@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  25,
+                  181
+                ],
+                "collection_index": 128,
+                "$slot_index": 128
+              }
+            },
+            {
+              "hotbar_2@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  43,
+                  181
+                ],
+                "collection_index": 129,
+                "$slot_index": 129
+              }
+            },
+            {
+              "hotbar_3@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  61,
+                  181
+                ],
+                "collection_index": 130,
+                "$slot_index": 130
+              }
+            },
+            {
+              "hotbar_4@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  79,
+                  181
+                ],
+                "collection_index": 131,
+                "$slot_index": 131
+              }
+            },
+            {
+              "hotbar_5@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  97,
+                  181
+                ],
+                "collection_index": 132,
+                "$slot_index": 132
+              }
+            },
+            {
+              "hotbar_6@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  115,
+                  181
+                ],
+                "collection_index": 133,
+                "$slot_index": 133
+              }
+            },
+            {
+              "hotbar_7@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  133,
+                  181
+                ],
+                "collection_index": 134,
+                "$slot_index": 134
+              }
+            },
+            {
+              "hotbar_8@rs_ui.rs_fixed_slot_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  151,
+                  181
+                ],
+                "collection_index": 135,
+                "$slot_index": 135
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "rs_disk_drive_dialog": {
+    "type": "collection_panel",
+    "collection_name": "form_buttons",
+    "size": [
+      176,
+      197
+    ],
+    "anchor_from": "center",
+    "anchor_to": "center",
+    "controls": [
+      {
+        "background": {
+          "type": "image",
+          "texture": "textures/ui/rs_panel_bg",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "layer": 1
+        }
+      },
+      {
+        "title_label": {
+          "type": "label",
+          "text": "#title_text",
+          "color": [
+            0.25,
+            0.25,
+            0.25
+          ],
+          "shadow": false,
+          "font_scale_factor": 0.85,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            8,
+            6
+          ],
+          "size": [
+            140,
+            10
+          ],
+          "layer": 3,
+          "bindings": [
+            {
+              "binding_name": "#title_text"
+            }
+          ]
+        }
+      },
+      {
+        "subtitle_label": {
+          "type": "label",
+          "text": "#form_text",
+          "color": [
+            0.35,
+            0.35,
+            0.35
+          ],
+          "shadow": false,
+          "font_scale_factor": 0.65,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            8,
+            18
+          ],
+          "size": [
+            160,
+            10
+          ],
+          "layer": 3,
+          "bindings": [
+            {
+              "binding_name": "#form_text"
+            }
+          ]
+        }
+      },
+      {
+        "close_btn@common.close_button": {
+          "anchor_from": "top_right",
+          "anchor_to": "top_right",
+          "offset": [
+            -3,
+            3
+          ],
+          "size": [
+            12,
+            12
+          ],
+          "layer": 5
+        }
+      },
+      {
+        "bay_0@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            70,
+            28
+          ],
+          "collection_index": 0,
+          "$slot_index": 0
+        }
+      },
+      {
+        "bay_1@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            88,
+            28
+          ],
+          "collection_index": 1,
+          "$slot_index": 1
+        }
+      },
+      {
+        "bay_2@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            70,
+            46
+          ],
+          "collection_index": 2,
+          "$slot_index": 2
+        }
+      },
+      {
+        "bay_3@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            88,
+            46
+          ],
+          "collection_index": 3,
+          "$slot_index": 3
+        }
+      },
+      {
+        "bay_4@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            70,
+            64
+          ],
+          "collection_index": 4,
+          "$slot_index": 4
+        }
+      },
+      {
+        "bay_5@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            88,
+            64
+          ],
+          "collection_index": 5,
+          "$slot_index": 5
+        }
+      },
+      {
+        "bay_6@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            70,
+            82
+          ],
+          "collection_index": 6,
+          "$slot_index": 6
+        }
+      },
+      {
+        "bay_7@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            88,
+            82
+          ],
+          "collection_index": 7,
+          "$slot_index": 7
+        }
+      },
+      {
+        "inv_label": {
+          "type": "label",
+          "text": "Inventory",
+          "color": [
+            0.25,
+            0.25,
+            0.25
+          ],
+          "shadow": false,
+          "font_scale_factor": 0.85,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            8,
+            104
+          ],
+          "layer": 3
+        }
+      },
+      {
+        "inv_0_0@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            7,
+            114
+          ],
+          "collection_index": 8,
+          "$slot_index": 8
+        }
+      },
+      {
+        "inv_0_1@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            25,
+            114
+          ],
+          "collection_index": 9,
+          "$slot_index": 9
+        }
+      },
+      {
+        "inv_0_2@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            43,
+            114
+          ],
+          "collection_index": 10,
+          "$slot_index": 10
+        }
+      },
+      {
+        "inv_0_3@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            61,
+            114
+          ],
+          "collection_index": 11,
+          "$slot_index": 11
+        }
+      },
+      {
+        "inv_0_4@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            79,
+            114
+          ],
+          "collection_index": 12,
+          "$slot_index": 12
+        }
+      },
+      {
+        "inv_0_5@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            97,
+            114
+          ],
+          "collection_index": 13,
+          "$slot_index": 13
+        }
+      },
+      {
+        "inv_0_6@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            115,
+            114
+          ],
+          "collection_index": 14,
+          "$slot_index": 14
+        }
+      },
+      {
+        "inv_0_7@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            133,
+            114
+          ],
+          "collection_index": 15,
+          "$slot_index": 15
+        }
+      },
+      {
+        "inv_0_8@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            151,
+            114
+          ],
+          "collection_index": 16,
+          "$slot_index": 16
+        }
+      },
+      {
+        "inv_1_0@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            7,
+            132
+          ],
+          "collection_index": 17,
+          "$slot_index": 17
+        }
+      },
+      {
+        "inv_1_1@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            25,
+            132
+          ],
+          "collection_index": 18,
+          "$slot_index": 18
+        }
+      },
+      {
+        "inv_1_2@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            43,
+            132
+          ],
+          "collection_index": 19,
+          "$slot_index": 19
+        }
+      },
+      {
+        "inv_1_3@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            61,
+            132
+          ],
+          "collection_index": 20,
+          "$slot_index": 20
+        }
+      },
+      {
+        "inv_1_4@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            79,
+            132
+          ],
+          "collection_index": 21,
+          "$slot_index": 21
+        }
+      },
+      {
+        "inv_1_5@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            97,
+            132
+          ],
+          "collection_index": 22,
+          "$slot_index": 22
+        }
+      },
+      {
+        "inv_1_6@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            115,
+            132
+          ],
+          "collection_index": 23,
+          "$slot_index": 23
+        }
+      },
+      {
+        "inv_1_7@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            133,
+            132
+          ],
+          "collection_index": 24,
+          "$slot_index": 24
+        }
+      },
+      {
+        "inv_1_8@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            151,
+            132
+          ],
+          "collection_index": 25,
+          "$slot_index": 25
+        }
+      },
+      {
+        "inv_2_0@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            7,
+            150
+          ],
+          "collection_index": 26,
+          "$slot_index": 26
+        }
+      },
+      {
+        "inv_2_1@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            25,
+            150
+          ],
+          "collection_index": 27,
+          "$slot_index": 27
+        }
+      },
+      {
+        "inv_2_2@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            43,
+            150
+          ],
+          "collection_index": 28,
+          "$slot_index": 28
+        }
+      },
+      {
+        "inv_2_3@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            61,
+            150
+          ],
+          "collection_index": 29,
+          "$slot_index": 29
+        }
+      },
+      {
+        "inv_2_4@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            79,
+            150
+          ],
+          "collection_index": 30,
+          "$slot_index": 30
+        }
+      },
+      {
+        "inv_2_5@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            97,
+            150
+          ],
+          "collection_index": 31,
+          "$slot_index": 31
+        }
+      },
+      {
+        "inv_2_6@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            115,
+            150
+          ],
+          "collection_index": 32,
+          "$slot_index": 32
+        }
+      },
+      {
+        "inv_2_7@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            133,
+            150
+          ],
+          "collection_index": 33,
+          "$slot_index": 33
+        }
+      },
+      {
+        "inv_2_8@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            151,
+            150
+          ],
+          "collection_index": 34,
+          "$slot_index": 34
+        }
+      },
+      {
+        "hotbar_0@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            7,
+            172
+          ],
+          "collection_index": 35,
+          "$slot_index": 35
+        }
+      },
+      {
+        "hotbar_1@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            25,
+            172
+          ],
+          "collection_index": 36,
+          "$slot_index": 36
+        }
+      },
+      {
+        "hotbar_2@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            43,
+            172
+          ],
+          "collection_index": 37,
+          "$slot_index": 37
+        }
+      },
+      {
+        "hotbar_3@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            61,
+            172
+          ],
+          "collection_index": 38,
+          "$slot_index": 38
+        }
+      },
+      {
+        "hotbar_4@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            79,
+            172
+          ],
+          "collection_index": 39,
+          "$slot_index": 39
+        }
+      },
+      {
+        "hotbar_5@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            97,
+            172
+          ],
+          "collection_index": 40,
+          "$slot_index": 40
+        }
+      },
+      {
+        "hotbar_6@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            115,
+            172
+          ],
+          "collection_index": 41,
+          "$slot_index": 41
+        }
+      },
+      {
+        "hotbar_7@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            133,
+            172
+          ],
+          "collection_index": 42,
+          "$slot_index": 42
+        }
+      },
+      {
+        "hotbar_8@rs_ui.rs_fixed_slot_button": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            151,
+            172
+          ],
+          "collection_index": 43,
+          "$slot_index": 43
+        }
+      }
+    ]
+  }
+}

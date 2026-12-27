@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "rs:autocrafting_monitor"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "rs:crafter"
+      },
+      {
+        "item": "minecraft:glass"
+      },
+      {
+        "item": "rs:basic_processor"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "rs:crafter"
+      }
+    ],
+    "result": {
+      "item": "rs:autocrafting_monitor",
+      "count": 1
+    }
+  }
+}

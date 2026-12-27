@@ -1,0 +1,42 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "rs:crafter"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "QAQ",
+      "CMC",
+      "QIQ"
+    ],
+    "key": {
+      "Q": {
+        "item": "rs:quartz_enriched_iron"
+      },
+      "A": {
+        "item": "rs:advanced_processor"
+      },
+      "C": {
+        "item": "rs:construction_core"
+      },
+      "M": {
+        "item": "rs:machine_casing"
+      },
+      "I": {
+        "item": "rs:crafting_grid"
+      }
+    },
+    "unlock": [
+      {
+        "item": "rs:crafting_grid"
+      }
+    ],
+    "result": {
+      "item": "rs:crafter",
+      "count": 1
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shaped": {
+  "description": {
+   "identifier": "rs:farmer"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "pattern": [
+   "QTQ",
+   "KMK",
+   "QCQ"
+  ],
+  "key": {
+   "Q": {
+    "item": "rs:quartz_enriched_iron"
+   },
+   "K": {
+    "item": "rs:construction_core"
+   },
+   "M": {
+    "item": "rs:machine_casing"
+   },
+   "T": {
+    "item": "minecraft:iron_hoe"
+   },
+   "C": {
+    "item": "minecraft:wheat"
+   }
+  },
+  "result": {
+   "item": "rs:farmer",
+   "count": 1
+  },
+  "unlock": [
+   {
+    "item": "rs:quartz_enriched_iron"
+   }
+  ]
+ }
+}

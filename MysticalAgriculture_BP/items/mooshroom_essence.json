@@ -1,0 +1,18 @@
+{
+ "format_version": "1.21.50",
+ "minecraft:item": {
+  "description": {
+   "identifier": "ma:mooshroom_essence",
+   "menu_category": {
+    "category": "items"
+   }
+  },
+  "components": {
+   "minecraft:icon": "ma_mooshroom_essence",
+   "minecraft:display_name": {
+    "value": "item.ma:mooshroom_essence.name"
+   },
+   "minecraft:max_stack_size": 64
+  }
+ }
+}

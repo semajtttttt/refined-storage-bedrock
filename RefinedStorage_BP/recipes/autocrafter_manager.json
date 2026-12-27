@@ -1,0 +1,39 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "rs:autocrafter_manager"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "QAQ",
+      "CMC",
+      "QAQ"
+    ],
+    "key": {
+      "Q": {
+        "item": "rs:quartz_enriched_iron"
+      },
+      "A": {
+        "item": "rs:advanced_processor"
+      },
+      "C": {
+        "item": "rs:crafter"
+      },
+      "M": {
+        "item": "rs:machine_casing"
+      }
+    },
+    "unlock": [
+      {
+        "item": "rs:crafter"
+      }
+    ],
+    "result": {
+      "item": "rs:autocrafter_manager",
+      "count": 1
+    }
+  }
+}

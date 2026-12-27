@@ -1,0 +1,163 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:block": {
+    "description": {
+      "identifier": "ma:nether_crop",
+      "menu_category": {
+        "category": "none"
+      },
+      "states": {
+        "ma:growth": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.ma:nether_crop.name",
+      "minecraft:geometry": "geometry.ma_crop_cross",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "ma_crop_nether_0",
+          "render_method": "alpha_test"
+        }
+      },
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": {
+        "origin": [
+          -6,
+          0,
+          -6
+        ],
+        "size": [
+          12,
+          14,
+          12
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.05
+      },
+      "minecraft:loot": "loot_tables/blocks/nether_crop.json",
+      "minecraft:placement_filter": {
+        "conditions": [
+          {
+            "allowed_faces": [
+              "up"
+            ],
+            "block_filter": [
+              "minecraft:soul_sand"
+            ]
+          }
+        ]
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 3600.0
+      }
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('ma:growth') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.ma_crop_cross",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ma_crop_nether_0",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ma:growth') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.ma_crop_cross",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ma_crop_nether_1",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ma:growth') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.ma_crop_cross",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ma_crop_nether_2",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ma:growth') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.ma_crop_cross",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ma_crop_nether_3",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ma:growth') == 4",
+        "components": {
+          "minecraft:geometry": "geometry.ma_crop_cross",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ma_crop_nether_4",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ma:growth') == 5",
+        "components": {
+          "minecraft:geometry": "geometry.ma_crop_cross",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ma_crop_nether_5",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ma:growth') == 6",
+        "components": {
+          "minecraft:geometry": "geometry.ma_crop_cross",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ma_crop_nether_6",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ma:growth') == 7",
+        "components": {
+          "minecraft:geometry": "geometry.ma_crop_cross",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ma_crop_nether_7",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

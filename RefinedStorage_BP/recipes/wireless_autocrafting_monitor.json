@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "rs:wireless_autocrafting_monitor"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "rs:wireless_grid"
+      },
+      {
+        "item": "rs:autocrafting_monitor"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "rs:autocrafting_monitor"
+      }
+    ],
+    "result": {
+      "item": "rs:wireless_autocrafting_monitor",
+      "count": 1
+    }
+  }
+}

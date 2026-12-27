@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:item": {
+    "description": {
+      "identifier": "orchard:coal_resin",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "orchard_coal_resin",
+      "minecraft:display_name": {
+        "value": "item.orchard:coal_resin.name"
+      },
+      "minecraft:max_stack_size": 64
+    }
+  }
+}

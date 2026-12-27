@@ -1,0 +1,39 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "rs:64k_fluid_storage_part"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "SQS",
+      "BRB",
+      "SBS"
+    ],
+    "key": {
+      "S": {
+        "item": "rs:silicon"
+      },
+      "Q": {
+        "item": "rs:quartz_enriched_iron"
+      },
+      "B": {
+        "item": "minecraft:bucket"
+      },
+      "R": {
+        "item": "minecraft:redstone"
+      }
+    },
+    "unlock": [
+      {
+        "item": "rs:silicon"
+      }
+    ],
+    "result": {
+      "item": "rs:64k_fluid_storage_part",
+      "count": 1
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "rs:cable"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "QQQ",
+      "GRG",
+      "QQQ"
+    ],
+    "key": {
+      "Q": {
+        "item": "rs:quartz_enriched_iron"
+      },
+      "G": {
+        "item": "minecraft:glass"
+      },
+      "R": {
+        "item": "minecraft:redstone"
+      }
+    },
+    "unlock": [
+      {
+        "item": "rs:quartz_enriched_iron"
+      }
+    ],
+    "result": {
+      "item": "rs:cable",
+      "count": 12
+    }
+  }
+}

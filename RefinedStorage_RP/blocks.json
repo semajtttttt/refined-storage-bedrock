@@ -1,0 +1,360 @@
+{
+  "format_version": "1.21.40",
+  "rs:machine_casing": {
+    "sound": "metal",
+    "textures": "rs_machine_casing"
+  },
+  "rs:controller": {
+    "sound": "metal",
+    "textures": {
+      "north": "rs_controller_front",
+      "south": "rs_controller_side",
+      "east": "rs_controller_side",
+      "west": "rs_controller_side",
+      "up": "rs_controller_side",
+      "down": "rs_controller_side"
+    }
+  },
+  "rs:cable": {
+    "sound": "metal",
+    "textures": "rs_cable"
+  },
+  "rs:disk_drive": {
+    "sound": "metal",
+    "textures": {
+      "north": "rs_disk_drive_front",
+      "south": "rs_machine_casing",
+      "east": "rs_machine_casing",
+      "west": "rs_machine_casing",
+      "up": "rs_machine_casing",
+      "down": "rs_machine_casing"
+    }
+  },
+  "rs:grid": {
+    "sound": "metal",
+    "textures": {
+      "north": "rs_grid_front",
+      "south": "rs_machine_casing",
+      "east": "rs_machine_casing",
+      "west": "rs_machine_casing",
+      "up": "rs_machine_casing",
+      "down": "rs_machine_casing"
+    }
+  },
+  "rs:crafting_grid": {
+    "sound": "metal",
+    "textures": {
+      "north": "rs_crafting_grid_front",
+      "south": "rs_machine_casing",
+      "east": "rs_machine_casing",
+      "west": "rs_machine_casing",
+      "up": "rs_machine_casing",
+      "down": "rs_machine_casing"
+    }
+  },
+  "rs:fluid_grid": {
+    "sound": "metal",
+    "textures": {
+      "north": "rs_fluid_grid_front",
+      "south": "rs_machine_casing",
+      "east": "rs_machine_casing",
+      "west": "rs_machine_casing",
+      "up": "rs_machine_casing",
+      "down": "rs_machine_casing"
+    }
+  },
+  "rs:importer": {
+    "sound": "metal",
+    "textures": {
+      "north": "rs_importer_front",
+      "south": "rs_machine_casing",
+      "east": "rs_machine_casing",
+      "west": "rs_machine_casing",
+      "up": "rs_machine_casing",
+      "down": "rs_machine_casing"
+    }
+  },
+  "rs:exporter": {
+    "sound": "metal",
+    "textures": {
+      "north": "rs_exporter_front",
+      "south": "rs_machine_casing",
+      "east": "rs_machine_casing",
+      "west": "rs_machine_casing",
+      "up": "rs_machine_casing",
+      "down": "rs_machine_casing"
+    }
+  },
+  "rs:external_storage": {
+    "sound": "metal",
+    "textures": {
+      "north": "rs_external_storage_front",
+      "south": "rs_machine_casing",
+      "east": "rs_machine_casing",
+      "west": "rs_machine_casing",
+      "up": "rs_machine_casing",
+      "down": "rs_machine_casing"
+    }
+  },
+  "rs:fluid_importer": {
+    "sound": "metal",
+    "textures": {
+      "north": "rs_fluid_importer_front",
+      "south": "rs_machine_casing",
+      "east": "rs_machine_casing",
+      "west": "rs_machine_casing",
+      "up": "rs_machine_casing",
+      "down": "rs_machine_casing"
+    }
+  },
+  "rs:fluid_exporter": {
+    "sound": "metal",
+    "textures": {
+      "north": "rs_fluid_exporter_front",
+      "south": "rs_machine_casing",
+      "east": "rs_machine_casing",
+      "west": "rs_machine_casing",
+      "up": "rs_machine_casing",
+      "down": "rs_machine_casing"
+    }
+  },
+  "rs:interface": {
+    "sound": "metal",
+    "textures": {
+      "north": "rs_interface_front",
+      "south": "rs_machine_casing",
+      "east": "rs_machine_casing",
+      "west": "rs_machine_casing",
+      "up": "rs_machine_casing",
+      "down": "rs_machine_casing"
+    }
+  },
+  "rs:crafter": {
+    "sound": "metal",
+    "textures": {
+      "north": "rs_crafter_front",
+      "south": "rs_machine_casing",
+      "east": "rs_machine_casing",
+      "west": "rs_machine_casing",
+      "up": "rs_machine_casing",
+      "down": "rs_machine_casing"
+    }
+  },
+  "rs:block_placer": {
+    "sound": "metal",
+    "textures": {
+      "north": "rs_block_placer_front",
+      "south": "rs_machine_casing",
+      "east": "rs_machine_casing",
+      "west": "rs_machine_casing",
+      "up": "rs_machine_casing",
+      "down": "rs_machine_casing"
+    }
+  },
+  "rs:fluid_placer": {
+    "sound": "metal",
+    "textures": {
+      "north": "rs_fluid_placer_front",
+      "south": "rs_machine_casing",
+      "east": "rs_machine_casing",
+      "west": "rs_machine_casing",
+      "up": "rs_machine_casing",
+      "down": "rs_machine_casing"
+    }
+  },
+  "rs:fluid_absorber": {
+    "sound": "metal",
+    "textures": {
+      "north": "rs_fluid_absorber_front",
+      "south": "rs_machine_casing",
+      "east": "rs_machine_casing",
+      "west": "rs_machine_casing",
+      "up": "rs_machine_casing",
+      "down": "rs_machine_casing"
+    }
+  },
+  "rs:block_breaker": {
+    "sound": "metal",
+    "textures": {
+      "north": "rs_block_breaker_front",
+      "south": "rs_machine_casing",
+      "east": "rs_machine_casing",
+      "west": "rs_machine_casing",
+      "up": "rs_machine_casing",
+      "down": "rs_machine_casing"
+    }
+  },
+  "rs:pattern_terminal": {
+    "sound": "metal",
+    "textures": {
+      "north": "rs_pattern_terminal_front",
+      "south": "rs_machine_casing",
+      "east": "rs_machine_casing",
+      "west": "rs_machine_casing",
+      "up": "rs_machine_casing",
+      "down": "rs_machine_casing"
+    }
+  },
+  "rs:detector": {
+    "sound": "metal",
+    "textures": {
+      "north": "rs_detector_front",
+      "south": "rs_machine_casing",
+      "east": "rs_machine_casing",
+      "west": "rs_machine_casing",
+      "up": "rs_machine_casing",
+      "down": "rs_machine_casing"
+    }
+  },
+  "rs:relay": {
+    "sound": "metal",
+    "textures": "rs_relay_front"
+  },
+  "rs:wireless_transmitter": {
+    "sound": "metal",
+    "textures": {
+      "north": "rs_wireless_transmitter",
+      "south": "rs_machine_casing",
+      "east": "rs_machine_casing",
+      "west": "rs_machine_casing",
+      "up": "rs_machine_casing",
+      "down": "rs_machine_casing"
+    }
+  },
+  "rs:storage_monitor": {
+    "sound": "metal",
+    "textures": {
+      "north": "rs_storage_monitor_front",
+      "south": "rs_machine_casing",
+      "east": "rs_machine_casing",
+      "west": "rs_machine_casing",
+      "up": "rs_machine_casing",
+      "down": "rs_machine_casing"
+    }
+  },
+  "rs:disk_interface": {
+    "sound": "metal",
+    "textures": {
+      "north": "rs_disk_interface_front",
+      "south": "rs_machine_casing",
+      "east": "rs_machine_casing",
+      "west": "rs_machine_casing",
+      "up": "rs_machine_casing",
+      "down": "rs_machine_casing"
+    }
+  },
+  "rs:autocrafting_monitor": {
+    "sound": "metal",
+    "textures": {
+      "north": "rs_autocrafting_monitor_front",
+      "south": "rs_machine_casing",
+      "east": "rs_machine_casing",
+      "west": "rs_machine_casing",
+      "up": "rs_machine_casing",
+      "down": "rs_machine_casing"
+    }
+  },
+  "rs:autocrafter_manager": {
+    "sound": "metal",
+    "textures": {
+      "north": "rs_autocrafter_manager_front",
+      "south": "rs_machine_casing",
+      "east": "rs_machine_casing",
+      "west": "rs_machine_casing",
+      "up": "rs_machine_casing",
+      "down": "rs_machine_casing"
+    }
+  },
+  "rs:security_manager": {
+    "sound": "metal",
+    "textures": {
+      "north": "rs_security_manager_front",
+      "south": "rs_machine_casing",
+      "east": "rs_machine_casing",
+      "west": "rs_machine_casing",
+      "up": "rs_machine_casing",
+      "down": "rs_machine_casing"
+    }
+  },
+  "rs:network_transmitter": {
+    "sound": "metal",
+    "textures": {
+      "north": "rs_network_transmitter",
+      "south": "rs_machine_casing",
+      "east": "rs_machine_casing",
+      "west": "rs_machine_casing",
+      "up": "rs_machine_casing",
+      "down": "rs_machine_casing"
+    }
+  },
+  "rs:network_receiver": {
+    "sound": "metal",
+    "textures": {
+      "north": "rs_network_receiver",
+      "south": "rs_machine_casing",
+      "east": "rs_machine_casing",
+      "west": "rs_machine_casing",
+      "up": "rs_machine_casing",
+      "down": "rs_machine_casing"
+    }
+  },
+  "rs:creative_controller": {
+    "sound": "metal",
+    "textures": {
+      "north": "rs_controller_front",
+      "south": "rs_controller_side",
+      "east": "rs_controller_side",
+      "west": "rs_controller_side",
+      "up": "rs_controller_side",
+      "down": "rs_controller_side"
+    }
+  },
+  "rs:1k_storage_block": {
+    "sound": "metal",
+    "textures": "rs_storage_block_1k"
+  },
+  "rs:4k_storage_block": {
+    "sound": "metal",
+    "textures": "rs_storage_block_4k"
+  },
+  "rs:16k_storage_block": {
+    "sound": "metal",
+    "textures": "rs_storage_block_16k"
+  },
+  "rs:64k_storage_block": {
+    "sound": "metal",
+    "textures": "rs_storage_block_64k"
+  },
+  "rs:creative_storage_block": {
+    "sound": "metal",
+    "textures": "rs_storage_block_creative"
+  },
+  "rs:64k_fluid_storage_block": {
+    "sound": "metal",
+    "textures": "rs_fluid_storage_block_64k"
+  },
+  "rs:256k_fluid_storage_block": {
+    "sound": "metal",
+    "textures": "rs_fluid_storage_block_256k"
+  },
+  "rs:1024k_fluid_storage_block": {
+    "sound": "metal",
+    "textures": "rs_fluid_storage_block_1024k"
+  },
+  "rs:4096k_fluid_storage_block": {
+    "sound": "metal",
+    "textures": "rs_fluid_storage_block_4096k"
+  },
+  "rs:creative_fluid_storage_block": {
+    "sound": "metal",
+    "textures": "rs_fluid_storage_block_creative"
+  },
+  "rs:silicon_ore": {
+    "sound": "metal",
+    "textures": "rs_silicon_ore"
+  },
+  "rs:deepslate_silicon_ore": {
+    "sound": "metal",
+    "textures": "rs_deepslate_silicon_ore"
+  }
+}

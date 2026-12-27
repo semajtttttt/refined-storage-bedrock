@@ -1,0 +1,31 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "ma:hoglin_essence_to_porkchop"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "ma:hoglin_essence"
+   },
+   {
+    "item": "ma:hoglin_essence"
+   },
+   {
+    "item": "ma:hoglin_essence"
+   }
+  ],
+  "result": {
+   "item": "minecraft:porkchop",
+   "count": 4
+  },
+  "unlock": [
+   {
+    "item": "ma:hoglin_essence"
+   }
+  ]
+ }
+}

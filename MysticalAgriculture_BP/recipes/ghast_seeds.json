@@ -1,0 +1,43 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "ma:ghast_seeds"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "minecraft:wheat_seeds"
+   },
+   {
+    "item": "ma:soul_essence"
+   },
+   {
+    "item": "ma:soul_essence"
+   },
+   {
+    "item": "minecraft:ghast_tear"
+   },
+   {
+    "item": "minecraft:ghast_tear"
+   },
+   {
+    "item": "minecraft:ghast_tear"
+   },
+   {
+    "item": "minecraft:ghast_tear"
+   }
+  ],
+  "result": {
+   "item": "ma:ghast_seeds",
+   "count": 1
+  },
+  "unlock": [
+   {
+    "item": "ma:soul_essence"
+   }
+  ]
+ }
+}

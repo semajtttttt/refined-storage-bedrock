@@ -1,0 +1,31 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "ma:sniffer_essence_to_torchflower_seeds"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "ma:sniffer_essence"
+   },
+   {
+    "item": "ma:sniffer_essence"
+   },
+   {
+    "item": "ma:sniffer_essence"
+   }
+  ],
+  "result": {
+   "item": "minecraft:torchflower_seeds",
+   "count": 2
+  },
+  "unlock": [
+   {
+    "item": "ma:sniffer_essence"
+   }
+  ]
+ }
+}

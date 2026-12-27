@@ -1,0 +1,172 @@
+[
+ {
+  "flipbook_texture": "textures/blocks/rs_controller_side_anim",
+  "atlas_tile": "rs_controller_side",
+  "ticks_per_frame": 12
+ },
+ {
+  "flipbook_texture": "textures/blocks/rs_controller_front_anim",
+  "atlas_tile": "rs_controller_front",
+  "ticks_per_frame": 12
+ },
+ {
+  "flipbook_texture": "textures/blocks/rs_controller_front_white_anim",
+  "atlas_tile": "rs_controller_front_white",
+  "ticks_per_frame": 12
+ },
+ {
+  "flipbook_texture": "textures/blocks/rs_controller_front_light_gray_anim",
+  "atlas_tile": "rs_controller_front_light_gray",
+  "ticks_per_frame": 12
+ },
+ {
+  "flipbook_texture": "textures/blocks/rs_controller_front_gray_anim",
+  "atlas_tile": "rs_controller_front_gray",
+  "ticks_per_frame": 12
+ },
+ {
+  "flipbook_texture": "textures/blocks/rs_controller_front_black_anim",
+  "atlas_tile": "rs_controller_front_black",
+  "ticks_per_frame": 12
+ },
+ {
+  "flipbook_texture": "textures/blocks/rs_controller_front_brown_anim",
+  "atlas_tile": "rs_controller_front_brown",
+  "ticks_per_frame": 12
+ },
+ {
+  "flipbook_texture": "textures/blocks/rs_controller_front_red_anim",
+  "atlas_tile": "rs_controller_front_red",
+  "ticks_per_frame": 12
+ },
+ {
+  "flipbook_texture": "textures/blocks/rs_controller_front_orange_anim",
+  "atlas_tile": "rs_controller_front_orange",
+  "ticks_per_frame": 12
+ },
+ {
+  "flipbook_texture": "textures/blocks/rs_controller_front_yellow_anim",
+  "atlas_tile": "rs_controller_front_yellow",
+  "ticks_per_frame": 12
+ },
+ {
+  "flipbook_texture": "textures/blocks/rs_controller_front_lime_anim",
+  "atlas_tile": "rs_controller_front_lime",
+  "ticks_per_frame": 12
+ },
+ {
+  "flipbook_texture": "textures/blocks/rs_controller_front_green_anim",
+  "atlas_tile": "rs_controller_front_green",
+  "ticks_per_frame": 12
+ },
+ {
+  "flipbook_texture": "textures/blocks/rs_controller_front_cyan_anim",
+  "atlas_tile": "rs_controller_front_cyan",
+  "ticks_per_frame": 12
+ },
+ {
+  "flipbook_texture": "textures/blocks/rs_controller_front_light_blue_anim",
+  "atlas_tile": "rs_controller_front_light_blue",
+  "ticks_per_frame": 12
+ },
+ {
+  "flipbook_texture": "textures/blocks/rs_controller_front_blue_anim",
+  "atlas_tile": "rs_controller_front_blue",
+  "ticks_per_frame": 12
+ },
+ {
+  "flipbook_texture": "textures/blocks/rs_controller_front_purple_anim",
+  "atlas_tile": "rs_controller_front_purple",
+  "ticks_per_frame": 12
+ },
+ {
+  "flipbook_texture": "textures/blocks/rs_controller_front_magenta_anim",
+  "atlas_tile": "rs_controller_front_magenta",
+  "ticks_per_frame": 12
+ },
+ {
+  "flipbook_texture": "textures/blocks/rs_controller_front_pink_anim",
+  "atlas_tile": "rs_controller_front_pink",
+  "ticks_per_frame": 12
+ },
+ {
+  "flipbook_texture": "textures/blocks/rs_controller_side_white_anim",
+  "atlas_tile": "rs_controller_side_white",
+  "ticks_per_frame": 12
+ },
+ {
+  "flipbook_texture": "textures/blocks/rs_controller_side_light_gray_anim",
+  "atlas_tile": "rs_controller_side_light_gray",
+  "ticks_per_frame": 12
+ },
+ {
+  "flipbook_texture": "textures/blocks/rs_controller_side_gray_anim",
+  "atlas_tile": "rs_controller_side_gray",
+  "ticks_per_frame": 12
+ },
+ {
+  "flipbook_texture": "textures/blocks/rs_controller_side_black_anim",
+  "atlas_tile": "rs_controller_side_black",
+  "ticks_per_frame": 12
+ },
+ {
+  "flipbook_texture": "textures/blocks/rs_controller_side_brown_anim",
+  "atlas_tile": "rs_controller_side_brown",
+  "ticks_per_frame": 12
+ },
+ {
+  "flipbook_texture": "textures/blocks/rs_controller_side_red_anim",
+  "atlas_tile": "rs_controller_side_red",
+  "ticks_per_frame": 12
+ },
+ {
+  "flipbook_texture": "textures/blocks/rs_controller_side_orange_anim",
+  "atlas_tile": "rs_controller_side_orange",
+  "ticks_per_frame": 12
+ },
+ {
+  "flipbook_texture": "textures/blocks/rs_controller_side_yellow_anim",
+  "atlas_tile": "rs_controller_side_yellow",
+  "ticks_per_frame": 12
+ },
+ {
+  "flipbook_texture": "textures/blocks/rs_controller_side_lime_anim",
+  "atlas_tile": "rs_controller_side_lime",
+  "ticks_per_frame": 12
+ },
+ {
+  "flipbook_texture": "textures/blocks/rs_controller_side_green_anim",
+  "atlas_tile": "rs_controller_side_green",
+  "ticks_per_frame": 12
+ },
+ {
+  "flipbook_texture": "textures/blocks/rs_controller_side_cyan_anim",
+  "atlas_tile": "rs_controller_side_cyan",
+  "ticks_per_frame": 12
+ },
+ {
+  "flipbook_texture": "textures/blocks/rs_controller_side_light_blue_anim",
+  "atlas_tile": "rs_controller_side_light_blue",
+  "ticks_per_frame": 12
+ },
+ {
+  "flipbook_texture": "textures/blocks/rs_controller_side_blue_anim",
+  "atlas_tile": "rs_controller_side_blue",
+  "ticks_per_frame": 12
+ },
+ {
+  "flipbook_texture": "textures/blocks/rs_controller_side_purple_anim",
+  "atlas_tile": "rs_controller_side_purple",
+  "ticks_per_frame": 12
+ },
+ {
+  "flipbook_texture": "textures/blocks/rs_controller_side_magenta_anim",
+  "atlas_tile": "rs_controller_side_magenta",
+  "ticks_per_frame": 12
+ },
+ {
+  "flipbook_texture": "textures/blocks/rs_controller_side_pink_anim",
+  "atlas_tile": "rs_controller_side_pink",
+  "ticks_per_frame": 12
+ }
+]

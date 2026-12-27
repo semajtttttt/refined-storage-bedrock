@@ -1,0 +1,43 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "ma:mooshroom_seeds"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "minecraft:wheat_seeds"
+   },
+   {
+    "item": "ma:soul_essence"
+   },
+   {
+    "item": "ma:soul_essence"
+   },
+   {
+    "item": "minecraft:red_mushroom"
+   },
+   {
+    "item": "minecraft:red_mushroom"
+   },
+   {
+    "item": "minecraft:red_mushroom"
+   },
+   {
+    "item": "minecraft:red_mushroom"
+   }
+  ],
+  "result": {
+   "item": "ma:mooshroom_seeds",
+   "count": 1
+  },
+  "unlock": [
+   {
+    "item": "ma:soul_essence"
+   }
+  ]
+ }
+}

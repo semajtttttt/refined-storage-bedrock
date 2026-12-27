@@ -1,0 +1,31 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "ma:zombified_piglin_essence_to_gold_nugget"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "ma:zombified_piglin_essence"
+   },
+   {
+    "item": "ma:zombified_piglin_essence"
+   },
+   {
+    "item": "ma:zombified_piglin_essence"
+   }
+  ],
+  "result": {
+   "item": "minecraft:gold_nugget",
+   "count": 6
+  },
+  "unlock": [
+   {
+    "item": "ma:zombified_piglin_essence"
+   }
+  ]
+ }
+}

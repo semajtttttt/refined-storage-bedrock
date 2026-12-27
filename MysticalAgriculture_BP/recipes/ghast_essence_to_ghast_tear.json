@@ -1,0 +1,31 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "ma:ghast_essence_to_ghast_tear"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "ma:ghast_essence"
+   },
+   {
+    "item": "ma:ghast_essence"
+   },
+   {
+    "item": "ma:ghast_essence"
+   }
+  ],
+  "result": {
+   "item": "minecraft:ghast_tear",
+   "count": 1
+  },
+  "unlock": [
+   {
+    "item": "ma:ghast_essence"
+   }
+  ]
+ }
+}

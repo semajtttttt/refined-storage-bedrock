@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "rs:wrench"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "Q Q",
+      "QPQ",
+      " Q "
+    ],
+    "key": {
+      "Q": {
+        "item": "rs:quartz_enriched_iron"
+      },
+      "P": {
+        "item": "rs:basic_processor"
+      }
+    },
+    "unlock": [
+      {
+        "item": "rs:basic_processor"
+      }
+    ],
+    "result": {
+      "item": "rs:wrench",
+      "count": 1
+    }
+  }
+}

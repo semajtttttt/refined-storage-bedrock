@@ -1,0 +1,31 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "ma:snow_golem_essence_to_snow_block"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "ma:snow_golem_essence"
+   },
+   {
+    "item": "ma:snow_golem_essence"
+   },
+   {
+    "item": "ma:nature_essence"
+   }
+  ],
+  "result": {
+   "item": "minecraft:snow",
+   "count": 2
+  },
+  "unlock": [
+   {
+    "item": "ma:snow_golem_essence"
+   }
+  ]
+ }
+}

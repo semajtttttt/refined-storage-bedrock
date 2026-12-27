@@ -1,0 +1,1060 @@
+{
+ "format_version": "1.21.100",
+ "minecraft:block": {
+  "description": {
+   "identifier": "ma:bonsai_pot",
+   "menu_category": {
+    "category": "nature"
+   },
+   "states": {
+    "ma:plant_a": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "ma:plant_b": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ma:growth": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
+  },
+  "components": {
+   "minecraft:display_name": "tile.ma:bonsai_pot.name",
+   "minecraft:geometry": "geometry.ma_bonsai_empty",
+   "minecraft:material_instances": {
+    "*": {
+     "texture": "ma_bonsai",
+     "render_method": "alpha_test"
+    }
+   },
+   "ma:bonsai": {},
+   "minecraft:tick": {
+    "looping": true,
+    "interval_range": [
+     60,
+     100
+    ]
+   },
+   "minecraft:loot": "loot_tables/blocks/bonsai_pot.json",
+   "minecraft:destructible_by_mining": {
+    "seconds_to_destroy": 2.0
+   },
+   "minecraft:destructible_by_explosion": {
+    "explosion_resistance": 3600
+   }
+  },
+  "permutations": [
+   {
+    "condition": "q.block_state('ma:growth') >= 1 && q.block_state('ma:growth') <= 3",
+    "components": {
+     "minecraft:geometry": "geometry.ma_bonsai_small"
+    }
+   },
+   {
+    "condition": "q.block_state('ma:growth') >= 4 && q.block_state('ma:growth') <= 5",
+    "components": {
+     "minecraft:geometry": "geometry.ma_bonsai_med"
+    }
+   },
+   {
+    "condition": "q.block_state('ma:growth') >= 6",
+    "components": {
+     "minecraft:geometry": "geometry.ma_bonsai_full"
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 0 && q.block_state('ma:plant_b') == 1",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_wheat",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 0 && q.block_state('ma:plant_b') == 2",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_carrot",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 0 && q.block_state('ma:plant_b') == 3",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_potato",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 0 && q.block_state('ma:plant_b') == 4",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_beetroot",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 0 && q.block_state('ma:plant_b') == 5",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_pumpkin",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 0 && q.block_state('ma:plant_b') == 6",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_melon",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 0 && q.block_state('ma:plant_b') == 7",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_oak",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 1 && q.block_state('ma:plant_b') == 0",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_birch",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 1 && q.block_state('ma:plant_b') == 1",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_spruce",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 1 && q.block_state('ma:plant_b') == 2",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_jungle",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 1 && q.block_state('ma:plant_b') == 3",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_acacia",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 1 && q.block_state('ma:plant_b') == 4",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_dark_oak",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 1 && q.block_state('ma:plant_b') == 5",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_cherry",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 1 && q.block_state('ma:plant_b') == 6",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_pale_oak",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 1 && q.block_state('ma:plant_b') == 7",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_mangrove",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 2 && q.block_state('ma:plant_b') == 0",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_azalea",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 2 && q.block_state('ma:plant_b') == 1",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_flowering_azalea",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 2 && q.block_state('ma:plant_b') == 2",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_orchard_coal",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 2 && q.block_state('ma:plant_b') == 3",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_orchard_iron",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 2 && q.block_state('ma:plant_b') == 4",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_orchard_gold",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 2 && q.block_state('ma:plant_b') == 5",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_orchard_copper",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 2 && q.block_state('ma:plant_b') == 6",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_orchard_quartz",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 2 && q.block_state('ma:plant_b') == 7",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_orchard_diamond",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 3 && q.block_state('ma:plant_b') == 0",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_armadillo",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 3 && q.block_state('ma:plant_b') == 1",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_bee",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 3 && q.block_state('ma:plant_b') == 2",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_blaze",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 3 && q.block_state('ma:plant_b') == 3",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_bogged",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 3 && q.block_state('ma:plant_b') == 4",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_bone",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 3 && q.block_state('ma:plant_b') == 5",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_breeze",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 3 && q.block_state('ma:plant_b') == 6",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_chicken",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 3 && q.block_state('ma:plant_b') == 7",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_coal",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 4 && q.block_state('ma:plant_b') == 0",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_copper",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 4 && q.block_state('ma:plant_b') == 1",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_cow",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 4 && q.block_state('ma:plant_b') == 2",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_creeper",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 4 && q.block_state('ma:plant_b') == 3",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_diamond",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 4 && q.block_state('ma:plant_b') == 4",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_drowned",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 4 && q.block_state('ma:plant_b') == 5",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_dye",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 4 && q.block_state('ma:plant_b') == 6",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_emerald",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 4 && q.block_state('ma:plant_b') == 7",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_end",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 5 && q.block_state('ma:plant_b') == 0",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_ender_dragon",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 5 && q.block_state('ma:plant_b') == 1",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_enderman",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 5 && q.block_state('ma:plant_b') == 2",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_evoker",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 5 && q.block_state('ma:plant_b') == 3",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_frog",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 5 && q.block_state('ma:plant_b') == 4",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_ghast",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 5 && q.block_state('ma:plant_b') == 5",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_glow_squid",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 5 && q.block_state('ma:plant_b') == 6",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_glowstone",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 5 && q.block_state('ma:plant_b') == 7",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_gold",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 6 && q.block_state('ma:plant_b') == 0",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_guardian",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 6 && q.block_state('ma:plant_b') == 1",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_hoglin",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 6 && q.block_state('ma:plant_b') == 2",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_husk",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 6 && q.block_state('ma:plant_b') == 3",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_inferium",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 6 && q.block_state('ma:plant_b') == 4",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_iron",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 6 && q.block_state('ma:plant_b') == 5",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_iron_golem",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 6 && q.block_state('ma:plant_b') == 6",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_lapis",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 6 && q.block_state('ma:plant_b') == 7",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_magma_cube",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 7 && q.block_state('ma:plant_b') == 0",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_mooshroom",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 7 && q.block_state('ma:plant_b') == 1",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_nature",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 7 && q.block_state('ma:plant_b') == 2",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_nether",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 7 && q.block_state('ma:plant_b') == 3",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_netherite",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 7 && q.block_state('ma:plant_b') == 4",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_ocean",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 7 && q.block_state('ma:plant_b') == 5",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_panda",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 7 && q.block_state('ma:plant_b') == 6",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_phantom",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 7 && q.block_state('ma:plant_b') == 7",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_pig",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 8 && q.block_state('ma:plant_b') == 0",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_pillager",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 8 && q.block_state('ma:plant_b') == 1",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_polar_bear",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 8 && q.block_state('ma:plant_b') == 2",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_quartz",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 8 && q.block_state('ma:plant_b') == 3",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_rabbit",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 8 && q.block_state('ma:plant_b') == 4",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_redstone",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 8 && q.block_state('ma:plant_b') == 5",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_sheep",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 8 && q.block_state('ma:plant_b') == 6",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_shulker",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 8 && q.block_state('ma:plant_b') == 7",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_skeleton",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 9 && q.block_state('ma:plant_b') == 0",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_slime",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 9 && q.block_state('ma:plant_b') == 1",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_sniffer",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 9 && q.block_state('ma:plant_b') == 2",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_snow_golem",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 9 && q.block_state('ma:plant_b') == 3",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_spider",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 9 && q.block_state('ma:plant_b') == 4",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_squid",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 9 && q.block_state('ma:plant_b') == 5",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_stone",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 9 && q.block_state('ma:plant_b') == 6",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_stray",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 9 && q.block_state('ma:plant_b') == 7",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_strider",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 10 && q.block_state('ma:plant_b') == 0",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_turtle",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 10 && q.block_state('ma:plant_b') == 1",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_vindicator",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 10 && q.block_state('ma:plant_b') == 2",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_warden",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 10 && q.block_state('ma:plant_b') == 3",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_witch",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 10 && q.block_state('ma:plant_b') == 4",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_wither",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 10 && q.block_state('ma:plant_b') == 5",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_wither_skeleton",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 10 && q.block_state('ma:plant_b') == 6",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_zombie",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 10 && q.block_state('ma:plant_b') == 7",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_zombified_piglin",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('ma:plant_a') == 11 && q.block_state('ma:plant_b') == 0",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_dirt",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   }
+  ]
+ }
+}

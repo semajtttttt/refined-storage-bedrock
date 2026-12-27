@@ -1,0 +1,39 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "rs:security_manager"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "QCQ",
+      "SMS",
+      "QCQ"
+    ],
+    "key": {
+      "Q": {
+        "item": "rs:quartz_enriched_iron"
+      },
+      "C": {
+        "item": "minecraft:chest"
+      },
+      "S": {
+        "item": "rs:silicon"
+      },
+      "M": {
+        "item": "rs:machine_casing"
+      }
+    },
+    "unlock": [
+      {
+        "item": "rs:machine_casing"
+      }
+    ],
+    "result": {
+      "item": "rs:security_manager",
+      "count": 1
+    }
+  }
+}

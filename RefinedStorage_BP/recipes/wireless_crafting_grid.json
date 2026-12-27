@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "rs:wireless_crafting_grid"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "rs:wireless_grid"
+      },
+      {
+        "item": "minecraft:crafting_table"
+      },
+      {
+        "item": "rs:advanced_processor"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "rs:wireless_grid"
+      }
+    ],
+    "result": {
+      "item": "rs:wireless_crafting_grid",
+      "count": 1
+    }
+  }
+}

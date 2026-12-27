@@ -1,0 +1,36 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "rs:network_card"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "QQQ",
+      "PIP",
+      "QQQ"
+    ],
+    "key": {
+      "Q": {
+        "item": "rs:quartz_enriched_iron"
+      },
+      "P": {
+        "item": "minecraft:paper"
+      },
+      "I": {
+        "item": "rs:improved_processor"
+      }
+    },
+    "unlock": [
+      {
+        "item": "rs:improved_processor"
+      }
+    ],
+    "result": {
+      "item": "rs:network_card",
+      "count": 1
+    }
+  }
+}

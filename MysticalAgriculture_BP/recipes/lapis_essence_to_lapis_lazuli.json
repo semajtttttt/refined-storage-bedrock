@@ -1,0 +1,31 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "ma:lapis_essence_to_lapis_lazuli"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "ma:lapis_essence"
+   },
+   {
+    "item": "ma:lapis_essence"
+   },
+   {
+    "item": "ma:lapis_essence"
+   }
+  ],
+  "result": {
+   "item": "minecraft:lapis_lazuli",
+   "count": 8
+  },
+  "unlock": [
+   {
+    "item": "ma:lapis_essence"
+   }
+  ]
+ }
+}

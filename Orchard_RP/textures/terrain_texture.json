@@ -1,0 +1,40 @@
+{
+  "texture_data": {
+    "orchard_sapling_coal": {
+      "textures": "textures/blocks/orchard_sapling_coal"
+    },
+    "orchard_leaves_coal": {
+      "textures": "textures/blocks/orchard_leaves_coal"
+    },
+    "orchard_sapling_iron": {
+      "textures": "textures/blocks/orchard_sapling_iron"
+    },
+    "orchard_leaves_iron": {
+      "textures": "textures/blocks/orchard_leaves_iron"
+    },
+    "orchard_sapling_gold": {
+      "textures": "textures/blocks/orchard_sapling_gold"
+    },
+    "orchard_leaves_gold": {
+      "textures": "textures/blocks/orchard_leaves_gold"
+    },
+    "orchard_sapling_copper": {
+      "textures": "textures/blocks/orchard_sapling_copper"
+    },
+    "orchard_leaves_copper": {
+      "textures": "textures/blocks/orchard_leaves_copper"
+    },
+    "orchard_sapling_quartz": {
+      "textures": "textures/blocks/orchard_sapling_quartz"
+    },
+    "orchard_leaves_quartz": {
+      "textures": "textures/blocks/orchard_leaves_quartz"
+    },
+    "orchard_sapling_diamond": {
+      "textures": "textures/blocks/orchard_sapling_diamond"
+    },
+    "orchard_leaves_diamond": {
+      "textures": "textures/blocks/orchard_leaves_diamond"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "item",
+          "name": "rs:lunar_panel_2",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "ma:drowned_essence_to_rotten_flesh"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "ma:drowned_essence"
+   },
+   {
+    "item": "ma:drowned_essence"
+   },
+   {
+    "item": "ma:drowned_essence"
+   }
+  ],
+  "result": {
+   "item": "minecraft:rotten_flesh",
+   "count": 4
+  },
+  "unlock": [
+   {
+    "item": "ma:drowned_essence"
+   }
+  ]
+ }
+}

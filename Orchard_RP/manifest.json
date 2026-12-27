@@ -1,0 +1,36 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Orchard Bedrock (RP)",
+    "description": "Textures for Orchard Bedrock.",
+    "uuid": "ca31b92b-e69a-47f7-a70c-9d1c26ddfd95",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      50
+    ]
+  },
+  "modules": [
+    {
+      "description": "Orchard Bedrock (RP) data",
+      "type": "resources",
+      "uuid": "f5db74ac-2be1-4c4e-a30f-3ecffae50ff7",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "metadata": {
+    "authors": [
+      "Devin for James"
+    ],
+    "license": "MIT"
+  }
+}

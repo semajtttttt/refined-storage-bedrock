@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "rs:regulator_upgrade"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "rs:upgrade"
+      },
+      {
+        "item": "minecraft:comparator"
+      },
+      {
+        "item": "rs:improved_processor"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "rs:upgrade"
+      }
+    ],
+    "result": {
+      "item": "rs:regulator_upgrade",
+      "count": 1
+    }
+  }
+}

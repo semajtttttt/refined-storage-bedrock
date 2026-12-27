@@ -1,0 +1,31 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "ma:husk_essence_to_iron_ingot"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "ma:husk_essence"
+   },
+   {
+    "item": "ma:husk_essence"
+   },
+   {
+    "item": "ma:iron_essence"
+   }
+  ],
+  "result": {
+   "item": "minecraft:iron_ingot",
+   "count": 2
+  },
+  "unlock": [
+   {
+    "item": "ma:husk_essence"
+   }
+  ]
+ }
+}

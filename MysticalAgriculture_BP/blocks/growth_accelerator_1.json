@@ -1,0 +1,40 @@
+{
+ "format_version": "1.21.50",
+ "minecraft:block": {
+  "description": {
+   "identifier": "ma:growth_accelerator_1",
+   "menu_category": {
+    "category": "construction"
+   }
+  },
+  "components": {
+   "minecraft:display_name": "tile.ma:growth_accelerator_1.name",
+   "minecraft:geometry": "minecraft:geometry.full_block",
+   "minecraft:material_instances": {
+    "*": {
+     "texture": "ma_machine_casing",
+     "render_method": "opaque"
+    },
+    "north": {
+     "texture": "ma_accel1_front",
+     "render_method": "opaque"
+    },
+    "up": {
+     "texture": "ma_accel1_front",
+     "render_method": "opaque"
+    },
+    "south": {
+     "texture": "ma_accel1_front",
+     "render_method": "opaque"
+    }
+   },
+   "minecraft:destructible_by_mining": {
+    "seconds_to_destroy": 1.2
+   },
+   "minecraft:destructible_by_explosion": {
+    "explosion_resistance": 3600.0
+   },
+   "minecraft:loot": "loot_tables/blocks/growth_accelerator_1.json"
+  }
+ }
+}

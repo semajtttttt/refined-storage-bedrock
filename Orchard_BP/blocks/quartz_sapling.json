@@ -1,0 +1,70 @@
+{
+ "format_version": "1.21.50",
+ "minecraft:block": {
+  "description": {
+   "identifier": "orchard:quartz_sapling",
+   "menu_category": {
+    "category": "none"
+   },
+   "states": {
+    "orchard:growth": [
+     0,
+     1,
+     2,
+     3
+    ]
+   }
+  },
+  "components": {
+   "minecraft:display_name": "tile.orchard:quartz_sapling.name",
+   "minecraft:geometry": "geometry.ma_crop_cross",
+   "minecraft:material_instances": {
+    "*": {
+     "texture": "orchard_sapling_quartz",
+     "render_method": "alpha_test"
+    }
+   },
+   "minecraft:collision_box": false,
+   "minecraft:selection_box": {
+    "origin": [
+     -4,
+     0,
+     -4
+    ],
+    "size": [
+     8,
+     12,
+     8
+    ]
+   },
+   "minecraft:destructible_by_mining": {
+    "seconds_to_destroy": 0.05
+   },
+   "minecraft:loot": "loot_tables/blocks/quartz_sapling.json",
+   "minecraft:placement_filter": {
+    "conditions": [
+     {
+      "allowed_faces": [
+       "up"
+      ],
+      "block_filter": [
+       "minecraft:dirt",
+       "minecraft:grass_block",
+       "minecraft:podzol",
+       "minecraft:mud",
+       "minecraft:muddy_mangrove_roots",
+       "minecraft:farmland",
+       "minecraft:coarse_dirt",
+       "minecraft:moss_block",
+       "minecraft:mycelium",
+       "minecraft:dirt_with_roots"
+      ]
+     }
+    ]
+   },
+   "minecraft:destructible_by_explosion": {
+    "explosion_resistance": 3600.0
+   }
+  }
+ }
+}

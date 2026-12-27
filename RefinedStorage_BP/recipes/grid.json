@@ -1,0 +1,45 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "rs:grid"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "IPG",
+      "CMG",
+      "IDG"
+    ],
+    "key": {
+      "I": {
+        "item": "rs:improved_processor"
+      },
+      "P": {
+        "item": "rs:construction_core"
+      },
+      "D": {
+        "item": "rs:destruction_core"
+      },
+      "C": {
+        "item": "rs:quartz_enriched_iron"
+      },
+      "M": {
+        "item": "rs:machine_casing"
+      },
+      "G": {
+        "item": "minecraft:glass"
+      }
+    },
+    "unlock": [
+      {
+        "item": "rs:machine_casing"
+      }
+    ],
+    "result": {
+      "item": "rs:grid",
+      "count": 1
+    }
+  }
+}

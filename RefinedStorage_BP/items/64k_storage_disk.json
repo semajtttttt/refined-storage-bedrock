@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:item": {
+    "description": {
+      "identifier": "rs:64k_storage_disk",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "rs_64k_storage_disk",
+      "minecraft:display_name": {
+        "value": "item.rs:64k_storage_disk.name"
+      },
+      "minecraft:max_stack_size": 1
+    }
+  }
+}

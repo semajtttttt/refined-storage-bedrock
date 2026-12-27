@@ -1,0 +1,37 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "orchard:coal_sapling_craft"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "minecraft:oak_sapling"
+   },
+   {
+    "item": "minecraft:coal"
+   },
+   {
+    "item": "minecraft:coal"
+   },
+   {
+    "item": "minecraft:coal"
+   },
+   {
+    "item": "minecraft:coal"
+   }
+  ],
+  "result": {
+   "item": "orchard:coal_sapling",
+   "count": 1
+  },
+  "unlock": [
+   {
+    "item": "minecraft:oak_sapling"
+   }
+  ]
+ }
+}

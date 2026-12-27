@@ -1,0 +1,31 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "rs:lunar_panel_2"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "rs:lunar_panel"
+   },
+   {
+    "item": "rs:advanced_processor"
+   },
+   {
+    "item": "rs:quartz_enriched_iron"
+   }
+  ],
+  "result": {
+   "item": "rs:lunar_panel_2",
+   "count": 1
+  },
+  "unlock": [
+   {
+    "item": "rs:lunar_panel"
+   }
+  ]
+ }
+}

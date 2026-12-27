@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:item": {
+    "description": {
+      "identifier": "orchard:copper_resin",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "orchard_copper_resin",
+      "minecraft:display_name": {
+        "value": "item.orchard:copper_resin.name"
+      },
+      "minecraft:max_stack_size": 64
+    }
+  }
+}

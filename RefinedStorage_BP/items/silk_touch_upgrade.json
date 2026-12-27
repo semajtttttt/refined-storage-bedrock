@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:item": {
+    "description": {
+      "identifier": "rs:silk_touch_upgrade",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "rs_silk_touch_upgrade",
+      "minecraft:display_name": {
+        "value": "item.rs:silk_touch_upgrade.name"
+      },
+      "minecraft:max_stack_size": 64
+    }
+  }
+}

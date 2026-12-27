@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "rs:256k_fluid_storage_block"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "QQQ",
+      "QPQ",
+      "QQQ"
+    ],
+    "key": {
+      "Q": {
+        "item": "rs:quartz_enriched_iron"
+      },
+      "P": {
+        "item": "rs:256k_fluid_storage_part"
+      }
+    },
+    "unlock": [
+      {
+        "item": "rs:256k_fluid_storage_part"
+      }
+    ],
+    "result": {
+      "item": "rs:256k_fluid_storage_block",
+      "count": 1
+    }
+  }
+}

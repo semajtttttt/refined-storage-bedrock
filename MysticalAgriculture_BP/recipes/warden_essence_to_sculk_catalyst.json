@@ -1,0 +1,31 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "ma:warden_essence_to_sculk_catalyst"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "ma:warden_essence"
+   },
+   {
+    "item": "ma:warden_essence"
+   },
+   {
+    "item": "ma:warden_essence"
+   }
+  ],
+  "result": {
+   "item": "minecraft:sculk_catalyst",
+   "count": 1
+  },
+  "unlock": [
+   {
+    "item": "ma:warden_essence"
+   }
+  ]
+ }
+}

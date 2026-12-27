@@ -1,0 +1,39 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "rs:64k_storage_part"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "PQP",
+      "RSR",
+      "PRP"
+    ],
+    "key": {
+      "P": {
+        "item": "rs:advanced_processor"
+      },
+      "Q": {
+        "item": "rs:quartz_enriched_iron"
+      },
+      "R": {
+        "item": "rs:16k_storage_part"
+      },
+      "S": {
+        "item": "minecraft:redstone"
+      }
+    },
+    "unlock": [
+      {
+        "item": "rs:16k_storage_part"
+      }
+    ],
+    "result": {
+      "item": "rs:64k_storage_part",
+      "count": 1
+    }
+  }
+}

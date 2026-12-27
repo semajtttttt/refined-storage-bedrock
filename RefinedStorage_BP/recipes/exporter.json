@@ -1,0 +1,39 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "rs:exporter"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " C ",
+      "QKQ",
+      " P "
+    ],
+    "key": {
+      "C": {
+        "item": "rs:cable"
+      },
+      "Q": {
+        "item": "rs:quartz_enriched_iron"
+      },
+      "K": {
+        "item": "rs:construction_core"
+      },
+      "P": {
+        "item": "rs:improved_processor"
+      }
+    },
+    "unlock": [
+      {
+        "item": "rs:cable"
+      }
+    ],
+    "result": {
+      "item": "rs:exporter",
+      "count": 1
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "ma:nether_essence_to_nether_wart"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "ma:nether_essence"
+   },
+   {
+    "item": "ma:nether_essence"
+   },
+   {
+    "item": "ma:nether_essence"
+   }
+  ],
+  "result": {
+   "item": "minecraft:nether_wart",
+   "count": 4
+  },
+  "unlock": [
+   {
+    "item": "ma:nether_essence"
+   }
+  ]
+ }
+}

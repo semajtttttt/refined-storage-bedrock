@@ -1,0 +1,21 @@
+{
+ "format_version": "1.21.50",
+ "minecraft:item": {
+  "description": {
+   "identifier": "ma:breeze_seeds",
+   "menu_category": {
+    "category": "items"
+   }
+  },
+  "components": {
+   "minecraft:icon": "ma_breeze_seeds",
+   "minecraft:display_name": {
+    "value": "item.ma:breeze_seeds.name"
+   },
+   "minecraft:max_stack_size": 64,
+   "minecraft:block_placer": {
+    "block": "ma:breeze_crop"
+   }
+  }
+ }
+}
