@@ -1,36 +1,36 @@
 {
-  "format_version": 2,
-  "header": {
-    "name": "Mystical Agriculture Bedrock (RP)",
-    "description": "Textures for Mystical Agriculture Bedrock.",
-    "uuid": "4bde952a-0319-4ee4-9eff-d552bf50727c",
-    "version": [
-      1,
-      0,
-      0
+    "format_version": 2,
+    "header": {
+        "name": "Mystical Agriculture Bedrock (RP)",
+        "description": "Textures for Mystical Agriculture Bedrock.",
+        "uuid": "4bde952a-0319-4ee4-9eff-d552bf50727c",
+        "version": [
+            1,
+            1,
+            0
+        ],
+        "min_engine_version": [
+            1,
+            21,
+            50
+        ]
+    },
+    "modules": [
+        {
+            "description": "Mystical Agriculture Bedrock (RP) data",
+            "type": "resources",
+            "uuid": "e8544132-ecc7-4c0c-9825-ad6d2612b2fc",
+            "version": [
+                1,
+                1,
+                0
+            ]
+        }
     ],
-    "min_engine_version": [
-      1,
-      21,
-      50
-    ]
-  },
-  "modules": [
-    {
-      "description": "Mystical Agriculture Bedrock (RP) data",
-      "type": "resources",
-      "uuid": "e8544132-ecc7-4c0c-9825-ad6d2612b2fc",
-      "version": [
-        1,
-        0,
-        0
-      ]
+    "metadata": {
+        "authors": [
+            "Devin for James"
+        ],
+        "license": "MIT"
     }
-  ],
-  "metadata": {
-    "authors": [
-      "Devin for James"
-    ],
-    "license": "MIT"
-  }
 }
