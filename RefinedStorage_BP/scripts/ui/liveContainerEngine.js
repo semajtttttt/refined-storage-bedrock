@@ -871,7 +871,7 @@ export class LiveContainerEngine {
         try {
           container.setItem(layout.patternSlot, undefined);
         } catch (e) {}
-      } else if (patItem) {
+      } else if (patItem && this._isDisplayItem(patItem)) {
         this._returnDisplay(container, layout.patternSlot, patItem, network, dim, entity, active, rt);
       }
     }
