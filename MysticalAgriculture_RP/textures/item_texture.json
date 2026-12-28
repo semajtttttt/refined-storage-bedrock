@@ -416,6 +416,18 @@
   },
   "ma_wood_essence": {
    "textures": "textures/items/ma_wood_essence"
+  },
+  "ma_amethyst_seeds": {
+   "textures": "textures/items/ma_amethyst_seeds"
+  },
+  "ma_amethyst_essence": {
+   "textures": "textures/items/ma_amethyst_essence"
+  },
+  "ma_experience_seeds": {
+   "textures": "textures/items/ma_experience_seeds"
+  },
+  "ma_experience_essence": {
+   "textures": "textures/items/ma_experience_essence"
   }
  }
 }

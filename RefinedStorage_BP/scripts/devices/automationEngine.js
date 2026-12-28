@@ -81,6 +81,8 @@ const FARM_CROPS = Object.freeze({
   "ma:fire_crop":     { seed: "ma:fire_seeds",     state: "ma:growth", mature: 7, host: "minecraft:farmland",  drops: [["ma:fire_essence", 1, 2]] },
   "ma:water_crop":     { seed: "ma:water_seeds",     state: "ma:growth", mature: 7, host: "minecraft:farmland",  drops: [["ma:water_essence", 1, 2]] },
   "ma:wood_crop":      { seed: "ma:wood_seeds",      state: "ma:growth", mature: 7, host: "minecraft:farmland",  drops: [["ma:wood_essence", 1, 2]] },
+  "ma:amethyst_crop": { seed: "ma:amethyst_seeds", state: "ma:growth", mature: 7, host: "minecraft:farmland",  drops: [["ma:amethyst_essence", 1, 2]] },
+  "ma:experience_crop": { seed: "ma:experience_seeds", state: "ma:growth", mature: 7, host: "minecraft:farmland",  drops: [["ma:experience_essence", 1, 2]] },
   "ma:netherite_crop":{ seed: "ma:netherite_seeds",state: "ma:growth", mature: 7, host: "minecraft:soul_sand", drops: [["ma:netherite_essence", 1, 2]] },
   "ma:witch_crop":             { seed: "ma:witch_seeds",         state: "ma:growth", mature: 7, host: "minecraft:farmland",       drops: [["ma:witch_essence", 1, 2]] },
   "ma:drowned_crop":           { seed: "ma:drowned_seeds",       state: "ma:growth", mature: 7, host: "minecraft:farmland",       drops: [["ma:drowned_essence", 1, 2]] },

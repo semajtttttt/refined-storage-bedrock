@@ -2153,6 +2153,66 @@
   },
   "ma_crop3d_wood": {
    "textures": "textures/blocks/ma_crop3d_wood"
+  },
+  "ma_crop_amethyst_0": {
+   "textures": "textures/blocks/ma_crop_amethyst_0"
+  },
+  "ma_crop_amethyst_1": {
+   "textures": "textures/blocks/ma_crop_amethyst_1"
+  },
+  "ma_crop_amethyst_2": {
+   "textures": "textures/blocks/ma_crop_amethyst_2"
+  },
+  "ma_crop_amethyst_3": {
+   "textures": "textures/blocks/ma_crop_amethyst_3"
+  },
+  "ma_crop_amethyst_4": {
+   "textures": "textures/blocks/ma_crop_amethyst_4"
+  },
+  "ma_crop_amethyst_5": {
+   "textures": "textures/blocks/ma_crop_amethyst_5"
+  },
+  "ma_crop_amethyst_6": {
+   "textures": "textures/blocks/ma_crop_amethyst_6"
+  },
+  "ma_crop_amethyst_7": {
+   "textures": "textures/blocks/ma_crop_amethyst_7"
+  },
+  "ma_bonsai_ma_amethyst": {
+   "textures": "textures/blocks/ma_bonsai_ma_amethyst"
+  },
+  "ma_crop3d_amethyst": {
+   "textures": "textures/blocks/ma_crop3d_amethyst"
+  },
+  "ma_crop_experience_0": {
+   "textures": "textures/blocks/ma_crop_experience_0"
+  },
+  "ma_crop_experience_1": {
+   "textures": "textures/blocks/ma_crop_experience_1"
+  },
+  "ma_crop_experience_2": {
+   "textures": "textures/blocks/ma_crop_experience_2"
+  },
+  "ma_crop_experience_3": {
+   "textures": "textures/blocks/ma_crop_experience_3"
+  },
+  "ma_crop_experience_4": {
+   "textures": "textures/blocks/ma_crop_experience_4"
+  },
+  "ma_crop_experience_5": {
+   "textures": "textures/blocks/ma_crop_experience_5"
+  },
+  "ma_crop_experience_6": {
+   "textures": "textures/blocks/ma_crop_experience_6"
+  },
+  "ma_crop_experience_7": {
+   "textures": "textures/blocks/ma_crop_experience_7"
+  },
+  "ma_bonsai_ma_experience": {
+   "textures": "textures/blocks/ma_bonsai_ma_experience"
+  },
+  "ma_crop3d_experience": {
+   "textures": "textures/blocks/ma_crop3d_experience"
   }
  }
 }

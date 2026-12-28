@@ -1,62 +1,62 @@
 {
-    "format_version": 2,
-    "header": {
-        "name": "Mystical Agriculture Bedrock (BP)",
-        "description": "Essence crops, soul essence, and growth accelerators.",
-        "uuid": "5d142ffa-6bbf-460d-bc6f-158a0e9825f0",
-        "version": [
-            1,
-            2,
-            0
-        ],
-        "min_engine_version": [
-            1,
-            21,
-            50
-        ]
-    },
-    "modules": [
-        {
-            "description": "Mystical Agriculture Bedrock (BP) data",
-            "type": "data",
-            "uuid": "de555c24-2e1f-4e50-ae73-6349368492cf",
-            "version": [
-                1,
-                2,
-                0
-            ]
-        },
-        {
-            "description": "Mystical Agriculture Bedrock (BP) script",
-            "type": "script",
-            "language": "javascript",
-            "uuid": "5efbd46d-30c5-4204-a294-e62339716f2f",
-            "version": [
-                1,
-                2,
-                0
-            ],
-            "entry": "scripts/main.js"
-        }
+  "format_version": 2,
+  "header": {
+    "name": "Mystical Agriculture Bedrock (BP)",
+    "description": "Essence crops, soul essence, and growth accelerators.",
+    "uuid": "5d142ffa-6bbf-460d-bc6f-158a0e9825f0",
+    "version": [
+      1,
+      3,
+      0
     ],
-    "metadata": {
-        "authors": [
-            "Devin for James"
-        ],
-        "license": "MIT"
-    },
-    "dependencies": [
-        {
-            "uuid": "4bde952a-0319-4ee4-9eff-d552bf50727c",
-            "version": [
-                1,
-                0,
-                0
-            ]
-        },
-        {
-            "module_name": "@minecraft/server",
-            "version": "2.0.0"
-        }
+    "min_engine_version": [
+      1,
+      21,
+      50
     ]
+  },
+  "modules": [
+    {
+      "description": "Mystical Agriculture Bedrock (BP) data",
+      "type": "data",
+      "uuid": "de555c24-2e1f-4e50-ae73-6349368492cf",
+      "version": [
+        1,
+        3,
+        0
+      ]
+    },
+    {
+      "description": "Mystical Agriculture Bedrock (BP) script",
+      "type": "script",
+      "language": "javascript",
+      "uuid": "5efbd46d-30c5-4204-a294-e62339716f2f",
+      "version": [
+        1,
+        3,
+        0
+      ],
+      "entry": "scripts/main.js"
+    }
+  ],
+  "metadata": {
+    "authors": [
+      "Devin for James"
+    ],
+    "license": "MIT"
+  },
+  "dependencies": [
+    {
+      "uuid": "4bde952a-0319-4ee4-9eff-d552bf50727c",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.0.0"
+    }
+  ]
 }

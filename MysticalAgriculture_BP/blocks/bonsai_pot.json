@@ -1103,6 +1103,30 @@
      }
     }
    }
+,
+   {
+    "condition": "q.block_state('ma:plant_a') == 11 && q.block_state('ma:plant_b') == 5",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_amethyst",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   }
+,
+   {
+    "condition": "q.block_state('ma:plant_a') == 11 && q.block_state('ma:plant_b') == 6",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_experience",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   }
   ]
  }
 }

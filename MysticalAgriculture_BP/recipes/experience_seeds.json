@@ -1,0 +1,43 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "ma:experience_seeds"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "minecraft:wheat_seeds"
+   },
+   {
+    "item": "ma:inferium_essence"
+   },
+   {
+    "item": "ma:inferium_essence"
+   },
+   {
+    "item": "minecraft:lapis_lazuli"
+   },
+   {
+    "item": "minecraft:lapis_lazuli"
+   },
+   {
+    "item": "minecraft:lapis_lazuli"
+   },
+   {
+    "item": "minecraft:lapis_lazuli"
+   }
+  ],
+  "result": {
+   "item": "ma:experience_seeds",
+   "count": 1
+  },
+  "unlock": [
+   {
+    "item": "ma:inferium_essence"
+   }
+  ]
+ }
+}

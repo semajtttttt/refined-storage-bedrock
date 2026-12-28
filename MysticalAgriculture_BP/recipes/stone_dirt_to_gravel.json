@@ -1,0 +1,31 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "ma:stone_dirt_to_gravel"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "ma:stone_essence"
+   },
+   {
+    "item": "ma:stone_essence"
+   },
+   {
+    "item": "ma:dirt_essence"
+   }
+  ],
+  "result": {
+   "item": "minecraft:gravel",
+   "count": 8
+  },
+  "unlock": [
+   {
+    "item": "ma:inferium_essence"
+   }
+  ]
+ }
+}
