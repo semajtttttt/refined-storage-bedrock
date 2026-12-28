@@ -572,6 +572,51 @@ export class LiveContainerEngine {
           }
         } catch (e) {}
       }
+      // A fresh crafter entity has an empty container but its patterns and
+      // upgrades are persisted in the device config — rebuild the physical
+      // items so a recreated entity doesn't lose them.
+      if (entityType === RS_CRAFTER_ENTITY && this.deviceRegistry && this.ItemStack) {
+        try {
+          const key = posKey(dimension.id, blockPos);
+          const cfg = this.deviceRegistry.getConfig(key, "rs:crafter");
+          const inv = entity.getComponent("minecraft:inventory")?.container;
+          if (inv) {
+            let restored = 0;
+            const pats = Array.isArray(cfg.patterns) ? cfg.patterns : [];
+            for (let i = 0; i < pats.length && i < 9; i++) {
+              const p = pats[i];
+              if (!p || !p.out) continue;
+              try {
+                const count = Math.max(1, p.count || 1);
+                const amt = Math.max(1, Math.min(64, Math.round((p.target || count) / count) || 1));
+                const it = new this.ItemStack("rs:pattern", amt);
+                const counts = new Map();
+                for (const t of p.inputs || []) {
+                  if (t) counts.set(t, (counts.get(t) || 0) + 1);
+                }
+                const inputs = [...counts.entries()].map(([typeId, c]) => ({ typeId, count: c }));
+                const data = { out: p.out, count, inputs };
+                if (p.processing) data.processing = true;
+                it.setDynamicProperty("rs:pattern_data", JSON.stringify(data));
+                it.nameTag = `§bPattern: ${prettyId(p.out)}`;
+                inv.setItem(i, it);
+                restored += 1;
+              } catch (e) {}
+            }
+            let slot = 9;
+            for (const [typeId, count] of Object.entries(cfg.upgrades || {})) {
+              if (slot > 12) break;
+              try {
+                inv.setItem(slot, new this.ItemStack(typeId, Math.max(1, Math.min(64, count || 1))));
+                slot += 1;
+              } catch (e) {}
+            }
+            if (restored || slot > 9) {
+              this._log(`crafter ${key}: restored ${restored} pattern(s), ${slot - 9} upgrade stack(s)`);
+            }
+          }
+        } catch (e) {}
+      }
       return entity;
     } catch (e) {
       this._log(`spawn failed for ${entityType}: ${e?.message || e}`, true);
