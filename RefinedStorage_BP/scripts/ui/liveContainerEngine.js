@@ -836,7 +836,7 @@ export class LiveContainerEngine {
       const s = new Set(layout.storage);
       for (const v of Object.values(layout.controls)) s.add(v);
       for (const v of layout.matrix) s.add(v);
-      for (const v of [layout.output, layout.clear, layout.arrow]) if (v >= 0) s.add(v);
+      for (const v of [layout.output, layout.clear, layout.arrow, layout.patternSlot]) if (v != null && v >= 0) s.add(v);
       rt.handledSlots = s;
       rt.handledSlotsBlock = block.typeId;
     }

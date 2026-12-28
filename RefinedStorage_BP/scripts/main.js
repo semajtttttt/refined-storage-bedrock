@@ -1091,6 +1091,24 @@ system.run(() => {
     const { source: player, itemStack } = event;
     if (!itemStack) return;
 
+    // Blank Pattern: sneak + use wipes an encoded pattern back to blank.
+    if (itemStack.typeId === "rs:pattern" && player.isSneaking) {
+      if (!itemStack.getDynamicProperty("rs:pattern_data")) {
+        player.sendMessage("§7[RS] Pattern is already blank.");
+        return;
+      }
+      const inv = player.getComponent("minecraft:inventory")?.container;
+      const slot = player.selectedSlotIndex ?? 0;
+      try {
+        itemStack.setDynamicProperty("rs:pattern_data", undefined);
+        itemStack.nameTag = undefined;
+        itemStack.setLore([]);
+        inv.setItem(slot, itemStack);
+      } catch {}
+      player.sendMessage("§a[RS] Pattern cleared — ready to encode again.");
+      return;
+    }
+
     // Security Card: right-click in air binds it to yourself.
     if (itemStack.typeId === "rs:security_card") {
       const inv = player.getComponent("minecraft:inventory")?.container;
