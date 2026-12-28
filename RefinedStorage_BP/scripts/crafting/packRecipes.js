@@ -359,6 +359,7 @@ export const PACK_SHAPELESS = [
   { inputs: ["minecraft:wheat_seeds", "ma:soul_essence", "ma:soul_essence", "minecraft:emerald", "minecraft:emerald", "minecraft:emerald", "minecraft:emerald"], out: "ma:vindicator_seeds", count: 1 },
   { inputs: ["ma:warden_essence", "ma:warden_essence", "ma:warden_essence"], out: "minecraft:sculk_catalyst", count: 1 },
   { inputs: ["minecraft:wheat_seeds", "ma:soul_essence", "ma:soul_essence", "minecraft:echo_shard", "minecraft:echo_shard", "minecraft:echo_shard", "minecraft:echo_shard"], out: "ma:warden_seeds", count: 1 },
+  { inputs: ["ma:water_essence", "ma:water_essence", "ma:dirt_essence"], out: "minecraft:clay", count: 8 },
   { inputs: ["ma:water_essence", "ma:water_essence", "ma:water_essence"], out: "minecraft:ice", count: 8 },
   { inputs: ["ma:water_essence", "ma:water_essence", "ma:dirt_essence", "ma:dirt_essence"], out: "minecraft:mud", count: 8 },
   { inputs: ["ma:water_essence", "ma:water_essence", "ma:water_essence", "minecraft:bucket"], out: "minecraft:water_bucket", count: 1 },
