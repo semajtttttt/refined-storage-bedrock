@@ -1,0 +1,31 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "ma:fire_essence_to_flint"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "ma:fire_essence"
+   },
+   {
+    "item": "ma:stone_essence"
+   },
+   {
+    "item": "ma:stone_essence"
+   }
+  ],
+  "result": {
+   "item": "minecraft:flint",
+   "count": 8
+  },
+  "unlock": [
+   {
+    "item": "ma:inferium_essence"
+   }
+  ]
+ }
+}

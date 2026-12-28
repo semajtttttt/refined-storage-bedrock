@@ -202,6 +202,7 @@ export const PACK_SHAPELESS = [
   { inputs: ["minecraft:stone", "minecraft:stone", "minecraft:stone", "minecraft:stone", "minecraft:stone", "minecraft:stone", "minecraft:stone", "minecraft:stone", "ma:fire_essence"], out: "minecraft:smooth_stone", count: 8 },
   { inputs: ["minecraft:stone_bricks", "minecraft:stone_bricks", "minecraft:stone_bricks", "minecraft:stone_bricks", "minecraft:stone_bricks", "minecraft:stone_bricks", "minecraft:stone_bricks", "minecraft:stone_bricks", "ma:fire_essence"], out: "minecraft:cracked_stone_bricks", count: 8 },
   { inputs: ["minecraft:wet_sponge", "minecraft:wet_sponge", "minecraft:wet_sponge", "minecraft:wet_sponge", "minecraft:wet_sponge", "minecraft:wet_sponge", "minecraft:wet_sponge", "minecraft:wet_sponge", "ma:fire_essence"], out: "minecraft:sponge", count: 8 },
+  { inputs: ["ma:fire_essence", "ma:stone_essence", "ma:stone_essence"], out: "minecraft:flint", count: 8 },
   { inputs: ["ma:fire_essence", "ma:sand_essence", "ma:sand_essence", "ma:sand_essence"], out: "minecraft:glass", count: 16 },
   { inputs: ["ma:fire_essence", "ma:fire_essence", "ma:fire_essence", "minecraft:bucket"], out: "minecraft:lava_bucket", count: 1 },
   { inputs: ["ma:fire_essence", "ma:fire_essence", "ma:water_essence", "ma:water_essence"], out: "minecraft:obsidian", count: 4 },
