@@ -534,9 +534,50 @@ export class LiveContainerEngine {
     }
   }
 
+  /** The entity that OWNS this block: an entity tagged rs:home for this
+      block's key, or a legacy untagged entity physically inside the block
+      (adopted on sight). Never another device's entity — adjacent blocks get
+      their own entity no matter how close they are. */
+  findEntityFor(dimension, blockPos, entityType) {
+    const center = { x: blockPos.x + 0.5, y: blockPos.y + 0.5, z: blockPos.z + 0.5 };
+    const key = posKey(dimension.id, blockPos);
+    let found = [];
+    try {
+      found = dimension.getEntities({ type: entityType, location: center, maxDistance: 1.6 }) || [];
+    } catch (e) {
+      return null;
+    }
+    const owned = found.find((e) => {
+      try {
+        return e.getDynamicProperty("rs:home") === key;
+      } catch (e) {
+        return false;
+      }
+    });
+    if (owned) return owned;
+    const stray = found.find((e) => {
+      try {
+        if (e.getDynamicProperty("rs:home")) return false;
+        const l = e.location;
+        const dx = l.x - center.x, dy = l.y - center.y, dz = l.z - center.z;
+        return dx * dx + dy * dy + dz * dz < 0.55 * 0.55;
+      } catch (e) {
+        return false;
+      }
+    });
+    if (stray) {
+      try {
+        stray.setDynamicProperty("rs:home", key);
+      } catch (e) {}
+      return stray;
+    }
+    return null;
+  }
+
   ensureEntity(dimension, blockPos, entityType, blockTypeId) {
     const center = { x: blockPos.x + 0.5, y: blockPos.y + 0.5, z: blockPos.z + 0.5 };
-    const existing = this.findEntityAt(dimension, center, entityType);
+    const homeKey = posKey(dimension.id, blockPos);
+    const existing = this.findEntityFor(dimension, blockPos, entityType);
     if (existing) return existing;
     try {
       // Spawn at the block's bottom-center (like ASN) so the collision box
@@ -547,6 +588,9 @@ export class LiveContainerEngine {
         z: center.z,
       });
       entity.nameTag = titleForBlock(blockTypeId);
+      try {
+        entity.setDynamicProperty("rs:home", homeKey);
+      } catch (e) {}
       this._log(`spawned ${entityType} at ${blockPos.x},${blockPos.y},${blockPos.z}`);
       // A fresh drive entity has an empty container but the drive's slots are
       // persisted in world storage — rebuild the disk items so a recreated
@@ -736,7 +780,35 @@ export class LiveContainerEngine {
     } catch (e) {}
 
     const loc = entity.location;
-    const blockPos = { x: Math.floor(loc.x), y: Math.floor(loc.y), z: Math.floor(loc.z) };
+    // Ownership is by rs:home tag, not position — a displaced entity still
+    // belongs to its own block and can never be claimed by a neighbor's.
+    let blockPos;
+    const home = (() => {
+      try {
+        return entity.getDynamicProperty("rs:home");
+      } catch (e) {
+        return null;
+      }
+    })();
+    if (typeof home === "string" && home) {
+      const parsed = parsePosKey(home);
+      blockPos = parsed ? parsed.location : { x: Math.floor(loc.x), y: Math.floor(loc.y), z: Math.floor(loc.z) };
+      // Self-heal: a non-wireless UI entity belongs inside its block. If it
+      // ended up displaced (returned teleport, knockback edge cases), snap
+      // it back so interaction and the dedup check keep working.
+      const cx = blockPos.x + 0.5, cz = blockPos.z + 0.5;
+      const dx = loc.x - cx, dy = loc.y - blockPos.y, dz = loc.z - cz;
+      if (dx * dx + dy * dy + dz * dz > 1.5 * 1.5) {
+        try {
+          entity.teleport({ x: cx, y: blockPos.y, z: cz });
+        } catch (e) {}
+      }
+    } else {
+      blockPos = { x: Math.floor(loc.x), y: Math.floor(loc.y), z: Math.floor(loc.z) };
+      try {
+        entity.setDynamicProperty("rs:home", posKey(dim.id, blockPos));
+      } catch (e) {}
+    }
     const key = posKey(dim.id, blockPos);
     let block;
     try {
@@ -766,12 +838,20 @@ export class LiveContainerEngine {
     rt.tick += 1;
     rt.posTag = `${blockPos.x},${blockPos.y},${blockPos.z}`;
 
-    // Dedup: if multiple same-type entities overlap here, keep only one.
+    // Dedup: if multiple same-type entities are OWNED BY THIS BLOCK, keep one.
+    // An entity tagged for a different block is never a dupe here, no matter
+    // how close it sits — adjacent devices each own their entity.
     try {
       const center = { x: blockPos.x + 0.5, y: blockPos.y + 0.5, z: blockPos.z + 0.5 };
-      // Same-block dupes only: adjacent devices (io buses 1 block apart) must
-      // not see each other's entity as a duplicate.
-      const dupes = dim.getEntities({ type: entity.typeId, location: center, maxDistance: 0.55 }) || [];
+      const dupes = (dim.getEntities({ type: entity.typeId, location: center, maxDistance: 0.55 }) || [])
+        .filter((e) => {
+          try {
+            const h = e.getDynamicProperty("rs:home");
+            return !h || h === key;
+          } catch (e) {
+            return true;
+          }
+        });
       if (dupes.length > 1) {
         dupes.sort((a, b) => (a.id < b.id ? -1 : 1));
         const keeper = dupes[0];
@@ -3643,7 +3723,7 @@ export class LiveContainerEngine {
   onBlockBreak(dim, blockPos, blockTypeId) {
     const entityType = entityTypeForBlock(blockTypeId);
     const center = { x: blockPos.x + 0.5, y: blockPos.y + 0.5, z: blockPos.z + 0.5 };
-    const entity = this.findEntityAt(dim, center, entityType);
+    const entity = this.findEntityFor(dim, blockPos, entityType);
     const key = posKey(dim.id, blockPos);
     if (!entity) {
       this.deleteState(key);
