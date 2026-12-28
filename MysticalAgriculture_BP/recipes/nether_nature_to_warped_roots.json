@@ -1,0 +1,34 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "ma:nether_nature_to_warped_roots"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "ma:nether_essence"
+   },
+   {
+    "item": "ma:nature_essence"
+   },
+   {
+    "item": "ma:nature_essence"
+   },
+   {
+    "item": "ma:nature_essence"
+   }
+  ],
+  "result": {
+   "item": "minecraft:warped_roots",
+   "count": 8
+  },
+  "unlock": [
+   {
+    "item": "ma:inferium_essence"
+   }
+  ]
+ }
+}

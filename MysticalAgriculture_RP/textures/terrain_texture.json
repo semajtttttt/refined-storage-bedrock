@@ -2123,6 +2123,36 @@
   },
   "ma_crop3d_water": {
    "textures": "textures/blocks/ma_crop3d_water"
+  },
+  "ma_crop_wood_0": {
+   "textures": "textures/blocks/ma_crop_wood_0"
+  },
+  "ma_crop_wood_1": {
+   "textures": "textures/blocks/ma_crop_wood_1"
+  },
+  "ma_crop_wood_2": {
+   "textures": "textures/blocks/ma_crop_wood_2"
+  },
+  "ma_crop_wood_3": {
+   "textures": "textures/blocks/ma_crop_wood_3"
+  },
+  "ma_crop_wood_4": {
+   "textures": "textures/blocks/ma_crop_wood_4"
+  },
+  "ma_crop_wood_5": {
+   "textures": "textures/blocks/ma_crop_wood_5"
+  },
+  "ma_crop_wood_6": {
+   "textures": "textures/blocks/ma_crop_wood_6"
+  },
+  "ma_crop_wood_7": {
+   "textures": "textures/blocks/ma_crop_wood_7"
+  },
+  "ma_bonsai_ma_wood": {
+   "textures": "textures/blocks/ma_bonsai_ma_wood"
+  },
+  "ma_crop3d_wood": {
+   "textures": "textures/blocks/ma_crop3d_wood"
   }
  }
 }

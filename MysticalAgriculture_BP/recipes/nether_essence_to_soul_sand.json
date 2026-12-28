@@ -1,0 +1,31 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "ma:nether_essence_to_soul_sand"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "ma:nether_essence"
+   },
+   {
+    "item": "ma:nether_essence"
+   },
+   {
+    "item": "ma:nether_essence"
+   }
+  ],
+  "result": {
+   "item": "minecraft:soul_sand",
+   "count": 16
+  },
+  "unlock": [
+   {
+    "item": "ma:inferium_essence"
+   }
+  ]
+ }
+}

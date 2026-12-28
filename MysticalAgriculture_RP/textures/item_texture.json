@@ -410,6 +410,12 @@
   },
   "ma_water_essence": {
    "textures": "textures/items/ma_water_essence"
+  },
+  "ma_wood_seeds": {
+   "textures": "textures/items/ma_wood_seeds"
+  },
+  "ma_wood_essence": {
+   "textures": "textures/items/ma_wood_essence"
   }
  }
 }

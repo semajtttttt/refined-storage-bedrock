@@ -1091,6 +1091,18 @@
      }
     }
    }
+,
+   {
+    "condition": "q.block_state('ma:plant_a') == 11 && q.block_state('ma:plant_b') == 4",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "ma_bonsai_ma_wood",
+       "render_method": "alpha_test"
+      }
+     }
+    }
+   }
   ]
  }
 }

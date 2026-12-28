@@ -208,3 +208,6 @@ item.ma:fire_essence.name=Fire Essence
 tile.ma:water_crop.name=Water Crop
 item.ma:water_seeds.name=Water Seeds
 item.ma:water_essence.name=Water Essence
+tile.ma:wood_crop.name=Wood Crop
+item.ma:wood_seeds.name=Wood Seeds
+item.ma:wood_essence.name=Wood Essence
