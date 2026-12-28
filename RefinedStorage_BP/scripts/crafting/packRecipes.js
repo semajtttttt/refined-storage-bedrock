@@ -349,6 +349,8 @@ export const PACK_SHAPELESS = [
   { inputs: ["minecraft:wheat_seeds", "ma:soul_essence", "ma:soul_essence", "minecraft:mutton", "minecraft:mutton", "minecraft:mutton", "minecraft:mutton"], out: "ma:sheep_seeds", count: 1 },
   { inputs: ["ma:shulker_essence", "ma:shulker_essence", "ma:shulker_essence"], out: "minecraft:shulker_shell", count: 1 },
   { inputs: ["minecraft:wheat_seeds", "ma:soul_essence", "ma:soul_essence", "minecraft:shulker_shell", "minecraft:shulker_shell", "minecraft:shulker_shell", "minecraft:shulker_shell"], out: "ma:shulker_seeds", count: 1 },
+  { inputs: ["ma:silicon_essence", "ma:silicon_essence", "ma:silicon_essence"], out: "rs:silicon", count: 4 },
+  { inputs: ["minecraft:wheat_seeds", "ma:inferium_essence", "ma:inferium_essence", "rs:silicon", "rs:silicon", "rs:silicon", "rs:silicon"], out: "ma:silicon_seeds", count: 1 },
   { inputs: ["ma:skeleton_essence", "ma:skeleton_essence", "ma:skeleton_essence"], out: "minecraft:bone", count: 4 },
   { inputs: ["minecraft:wheat_seeds", "ma:soul_essence", "ma:soul_essence", "minecraft:bone", "minecraft:bone", "minecraft:bone", "minecraft:bone"], out: "ma:skeleton_seeds", count: 1 },
   { inputs: ["ma:slime_essence", "ma:slime_essence", "ma:slime_essence"], out: "minecraft:slime_ball", count: 4 },

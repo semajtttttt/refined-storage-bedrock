@@ -2213,6 +2213,36 @@
   },
   "ma_crop3d_experience": {
    "textures": "textures/blocks/ma_crop3d_experience"
+  },
+  "ma_crop_silicon_0": {
+   "textures": "textures/blocks/ma_crop_silicon_0"
+  },
+  "ma_crop_silicon_1": {
+   "textures": "textures/blocks/ma_crop_silicon_1"
+  },
+  "ma_crop_silicon_2": {
+   "textures": "textures/blocks/ma_crop_silicon_2"
+  },
+  "ma_crop_silicon_3": {
+   "textures": "textures/blocks/ma_crop_silicon_3"
+  },
+  "ma_crop_silicon_4": {
+   "textures": "textures/blocks/ma_crop_silicon_4"
+  },
+  "ma_crop_silicon_5": {
+   "textures": "textures/blocks/ma_crop_silicon_5"
+  },
+  "ma_crop_silicon_6": {
+   "textures": "textures/blocks/ma_crop_silicon_6"
+  },
+  "ma_crop_silicon_7": {
+   "textures": "textures/blocks/ma_crop_silicon_7"
+  },
+  "ma_bonsai_ma_silicon": {
+   "textures": "textures/blocks/ma_bonsai_ma_silicon"
+  },
+  "ma_crop3d_silicon": {
+   "textures": "textures/blocks/ma_crop3d_silicon"
   }
  }
 }

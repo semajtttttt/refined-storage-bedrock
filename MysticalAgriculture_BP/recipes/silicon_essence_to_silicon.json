@@ -1,0 +1,31 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "ma:silicon_essence_to_silicon"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "ma:silicon_essence"
+   },
+   {
+    "item": "ma:silicon_essence"
+   },
+   {
+    "item": "ma:silicon_essence"
+   }
+  ],
+  "result": {
+   "item": "rs:silicon",
+   "count": 4
+  },
+  "unlock": [
+   {
+    "item": "ma:inferium_essence"
+   }
+  ]
+ }
+}

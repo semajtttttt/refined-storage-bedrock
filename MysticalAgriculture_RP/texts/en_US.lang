@@ -217,3 +217,6 @@ item.ma:amethyst_essence.name=Amethyst Essence
 tile.ma:experience_crop.name=Experience Crop
 item.ma:experience_seeds.name=Experience Seeds
 item.ma:experience_essence.name=Experience Essence
+tile.ma:silicon_crop.name=Silicon Crop
+item.ma:silicon_seeds.name=Silicon Seeds
+item.ma:silicon_essence.name=Silicon Essence

@@ -428,6 +428,12 @@
   },
   "ma_experience_essence": {
    "textures": "textures/items/ma_experience_essence"
+  },
+  "ma_silicon_seeds": {
+   "textures": "textures/items/ma_silicon_seeds"
+  },
+  "ma_silicon_essence": {
+   "textures": "textures/items/ma_silicon_essence"
   }
  }
 }

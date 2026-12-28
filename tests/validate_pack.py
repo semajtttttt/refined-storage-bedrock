@@ -14,6 +14,25 @@ PACK_PAIRS = [
 
 errors = []
 
+# Pack-defined block/item ids across all packs — recipe inputs/outputs may
+# legitimately reference another pack's items (e.g. ma recipes -> rs:silicon).
+def _all_defined_ids():
+    ids = set()
+    for BP, _ in PACK_PAIRS:
+        for folder in ("blocks", "items"):
+            for f in sorted((BP / folder).glob("*.json")):
+                try:
+                    data = json.loads(f.read_text(encoding="utf-8"))
+                except Exception:
+                    continue
+                key = "minecraft:block" if folder == "blocks" else "minecraft:item"
+                if key in data:
+                    ids.add(data[key]["description"]["identifier"])
+    return ids
+
+
+ALL_DEFINED_IDS = _all_defined_ids()
+
 
 def check(cond, msg):
     if not cond:
@@ -110,7 +129,7 @@ def validate(BP, RP, core):
                 body = data[kind]
                 out = body.get("output") if kind == "minecraft:recipe_furnace" else body["result"]["item"]
                 if out.startswith(("rs:", "ma:", "orchard:")):
-                    check(out in defined_ids, f"Recipe {rec_file.name} outputs undefined pack item '{out}'")
+                    check(out in ALL_DEFINED_IDS, f"Recipe {rec_file.name} outputs undefined pack item '{out}'")
 
     # 6. Script entry & JSON UI validation (core pack only)
     if not core:
