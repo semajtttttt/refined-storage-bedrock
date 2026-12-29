@@ -1608,6 +1608,14 @@ export class LiveContainerEngine {
       );
       const toCraft = (c.plan.steps || []).reduce((a, s) => a + s.outCount * s.crafts, 0);
       const short = [...c.plan.missing.values()].reduce((a, b) => a + b, 0);
+      // Action row FIRST — Start/Cancel/batch controls must sit at the top of
+      // the grid where they're always visible; the informational entries
+      // (steps, materials) can spill below.
+      ents.push({ kind: "start" });
+      ents.push({ kind: "cancel" });
+      ents.push({ kind: "adj", delta: -1 }, { kind: "adj", delta: 1 }, { kind: "adj", delta: 8 });
+      ents.push({ kind: "keep" });
+      ents.push({ kind: "output", recipe: { outputTypeId: c.out, outputCount: Math.min(64, c.outCount) }, count: c.outCount });
       ents.push({
         kind: "summary",
         text:
@@ -1631,11 +1639,6 @@ export class LiveContainerEngine {
           missing: c.plan.missing.get(t) || 0,
         });
       }
-      ents.push({ kind: "output", recipe: { outputTypeId: c.out, outputCount: Math.min(64, c.outCount) }, count: c.outCount });
-      ents.push({ kind: "adj", delta: -1 }, { kind: "adj", delta: 1 }, { kind: "adj", delta: 8 });
-      ents.push({ kind: "keep" });
-      ents.push({ kind: "start" });
-      ents.push({ kind: "cancel" });
       return ents;
     }
     // requests: craftable patterns first, then the rest by name.
@@ -1670,6 +1673,7 @@ export class LiveContainerEngine {
     this._setPageLabels(container, layout, curPage, pageCount);
     const windowEntries = entries.slice(state.scroll, state.scroll + layout.storage.length);
 
+    let rendered = 0, skipped = 0;
     for (let i = 0; i < layout.storage.length; i++) {
       const slot = layout.storage[i];
       const entry = windowEntries[i] || null;
@@ -1733,7 +1737,10 @@ export class LiveContainerEngine {
         this._isDisplayItem(phys) &&
         this._markerSig(phys) === targetSig &&
         phys.amount === expected.amount;
-      if (already) continue;
+      if (already) {
+        rendered += 1;
+        continue;
+      }
 
       const targetAmount = stack.amount;
       const hint =
@@ -1768,6 +1775,7 @@ export class LiveContainerEngine {
         ]);
         container.setItem(slot, stack);
         rt.view.set(slot, { sig: targetSig, amount: targetAmount, selIndex: state.scroll + i });
+        rendered += 1;
       } catch (e) {
         // Clear the slot physically too — a stale icon left behind would be
         // purged as a stray on the next scan ("there for a moment, then gone").
@@ -1775,7 +1783,12 @@ export class LiveContainerEngine {
           container.setItem(slot, undefined);
         } catch (e2) {}
         rt.view.delete(slot);
+        skipped += 1;
+        this._log(`renderSelect: skipped ${entry.kind} ${r.outputTypeId || ""} @${slot}: ${e?.message || e}`, true);
       }
+    }
+    if (skipped > 0 || state.view === "confirm") {
+      this._log(`renderSelect: view=${state.view} entries=${entries.length} rendered=${rendered} skipped=${skipped}`);
     }
   }
 
