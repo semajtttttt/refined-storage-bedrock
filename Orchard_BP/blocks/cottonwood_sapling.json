@@ -41,6 +41,14 @@
         "seconds_to_destroy": 0.05
       },
       "minecraft:loot": "loot_tables/blocks/cottonwood_sapling.json",
+      "ma:orchard_sapling": {},
+      "minecraft:tick": {
+        "looping": true,
+        "interval_range": [
+          240,
+          480
+        ]
+      },
       "minecraft:placement_filter": {
         "conditions": [
           {

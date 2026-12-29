@@ -499,11 +499,54 @@ const TIER_NAMES = ["", "Inferium", "Prudentium", "Tertium", "Imperium", "Suprem
 world.beforeEvents.playerInteractWithBlock.subscribe((e) => {
   const held = e.itemStack;
   if (!held) return;
+  const b = e.block;
+  // Bone meal on a resource sapling: ~55% chance to advance a growth stage
+  // (or finish the tree at stage 3). Consumes 1 bone meal.
+  if (held.typeId === "minecraft:bone_meal") {
+    if (!(b.typeId.startsWith("orchard:") && b.typeId.endsWith("_sapling"))) return;
+    e.cancel = true;
+    system.run(() => {
+      try {
+        const inv = e.player.getComponent("minecraft:inventory")?.container;
+        const slot = e.player.selectedSlotIndex ?? 0;
+        const stack = inv?.getItem(slot);
+        if (!stack || stack.typeId !== "minecraft:bone_meal") return;
+        if (stack.amount === 1) inv.setItem(slot, undefined);
+        else { stack.amount -= 1; inv.setItem(slot, stack); }
+        if (Math.random() > 0.55) return;
+        let g = -1;
+        try { g = Number(b.permutation.getState("orchard:growth")); } catch (err) {}
+        if (g >= 3 || g < 0) {
+          growTree(b.dimension, b, {
+            log: "minecraft:oak_log",
+            leaves: b.typeId.replace(/_sapling$/, "_leaves"),
+            h: [5, 7],
+          });
+        } else {
+          const perm = b.permutation.withState("orchard:growth", g + 1);
+          if (perm.getState("orchard:growth") === g + 1) b.setPermutation(perm);
+        }
+      } catch (err) {}
+    });
+    return;
+  }
   const heldTier = TIER_ESSENCE.indexOf(held.typeId);
   if (heldTier < 0) return;
-  const b = e.block;
   const curTier = b.typeId === "minecraft:farmland" ? 0 : FARMLAND_TIER_OF[b.typeId];
-  if (curTier === undefined || heldTier !== curTier + 1) return;
+  if (curTier === undefined) return;
+  if (heldTier !== curTier + 1) {
+    // Wrong essence for this soil's next step — say what it actually needs.
+    e.cancel = true;
+    system.run(() => {
+      try {
+        const cur = TIER_NAMES[curTier] || "Normal";
+        if (curTier >= 5) e.player.sendMessage(`§e[MA] This soil is already ${cur} Farmland — fully upgraded.`);
+        else if (heldTier <= curTier) e.player.sendMessage(`§e[MA] This soil is already ${cur} Farmland — use ${TIER_NAMES[curTier + 1]} Essence (x4) to upgrade.`);
+        else e.player.sendMessage(`§e[MA] Soil upgrades one tier at a time — this soil needs 4 ${TIER_NAMES[curTier + 1]} Essence first.`);
+      } catch (err) {}
+    });
+    return;
+  }
   e.cancel = true;
   system.run(() => {
     try {
@@ -611,13 +654,40 @@ const BONSAI_COMPONENT = {
   },
 };
 
+// Orchard resource saplings carry `minecraft:tick` (12-24s) + this component:
+// each tick has a 60% chance to age orchard:growth; at stage 3 a ~45% chance
+// grows the full tree (oak log trunk + that type's tinted leaves).
+const ORCHARD_SAPLING_COMPONENT = {
+  onTick(e) {
+    try {
+      const b = e.block;
+      let g = -1;
+      try { g = Number(b.permutation.getState("orchard:growth")); } catch (err) {}
+      if (g < 0) return;
+      if (g < 3) {
+        if (Math.random() > 0.6) return;
+        const perm = b.permutation.withState("orchard:growth", g + 1);
+        if (perm.getState("orchard:growth") === g + 1) b.setPermutation(perm);
+        return;
+      }
+      if (Math.random() < 0.45) growTree(b.dimension, b, {
+        log: "minecraft:oak_log",
+        leaves: b.typeId.replace(/_sapling$/, "_leaves"),
+        h: [5, 7],
+      });
+    } catch (err) {}
+  },
+};
+
 // Custom block components register at startup (@minecraft/server 2.x).
 if (system.beforeEvents && system.beforeEvents.startup) {
   system.beforeEvents.startup.subscribe((event) => {
     try { event.blockComponentRegistry.registerCustomComponent("ma:bonsai", BONSAI_COMPONENT); } catch (e) {}
+    try { event.blockComponentRegistry.registerCustomComponent("ma:orchard_sapling", ORCHARD_SAPLING_COMPONENT); } catch (e) {}
   });
 } else if (world.beforeEvents && world.beforeEvents.worldInitialize) {
   world.beforeEvents.worldInitialize.subscribe((event) => {
     try { event.blockComponentRegistry.registerCustomComponent("ma:bonsai", BONSAI_COMPONENT); } catch (e) {}
+    try { event.blockComponentRegistry.registerCustomComponent("ma:orchard_sapling", ORCHARD_SAPLING_COMPONENT); } catch (e) {}
   });
 }

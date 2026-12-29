@@ -7,7 +7,7 @@
     "version": [
       1,
       5,
-      1
+      2
     ],
     "min_engine_version": [
       1,
@@ -23,7 +23,7 @@
       "version": [
         1,
         5,
-        1
+        2
       ]
     },
     {
@@ -34,7 +34,7 @@
       "version": [
         1,
         5,
-        1
+        2
       ],
       "entry": "scripts/main.js"
     }
@@ -50,8 +50,8 @@
       "uuid": "4bde952a-0319-4ee4-9eff-d552bf50727c",
       "version": [
         1,
-        0,
-        0
+        5,
+        2
       ]
     },
     {

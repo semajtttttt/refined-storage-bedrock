@@ -207,6 +207,8 @@ def sapling_json(t):
                 "minecraft:selection_box": {"origin": [-4, 0, -4], "size": [8, 12, 8]},
                 "minecraft:destructible_by_mining": {"seconds_to_destroy": 0.05},
                 "minecraft:loot": f"loot_tables/blocks/{t}_sapling.json",
+                "ma:orchard_sapling": {},
+                "minecraft:tick": {"looping": True, "interval_range": [240, 480]},
                 "minecraft:placement_filter": {
                     "conditions": [{"allowed_faces": ["up"], "block_filter": SAPLING_HOSTS}]
                 },
