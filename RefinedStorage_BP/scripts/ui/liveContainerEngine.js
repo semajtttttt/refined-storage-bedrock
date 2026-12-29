@@ -1954,22 +1954,48 @@ export class LiveContainerEngine {
       return null;
     };
 
+    // Returns "ok" | "missing" | a typeId — a returned typeId means a
+    // descendant recipe needed that still-visiting item (a compress-style
+    // recipe cycle); the ancestor that owns it converts it to missing.
     const expand = (t, need, record) => {
       if (record) bump(materials, t, need);
       const have = poolAvail(t);
       const use = Math.min(have, need);
       if (use > 0) poolConsume(t, use);
       const short = need - use;
-      if (short <= 0) return;
+      if (short <= 0) return "ok";
+      if (visiting.has(t)) return t;
       const rec = recipeFor(t);
-      if (!rec || visiting.has(t)) {
+      if (!rec) {
         bump(missing, t, short);
-        return;
+        return "missing";
       }
       const crafts = Math.ceil(short / rec.outputCount);
+      // Tentatively expand the recipe — if any input leads back to a
+      // visiting item the recipe is cyclic and useless: roll everything
+      // back and let that item report itself missing instead.
+      const stepIndex = steps.length;
+      const snap = (m) => new Map(m);
+      const usedSnap = snap(used), stockSnap = snap(stock), matSnap = snap(materials), missSnap = snap(missing);
       visiting.add(t);
-      for (const ing of rec.inputs) expand(ing.typeId, (ing.count || 1) * crafts, true);
+      let cyclic = null;
+      for (const ing of rec.inputs) {
+        const r = expand(ing.typeId, (ing.count || 1) * crafts, true);
+        if (r !== "ok" && r !== "missing") cyclic = cyclic || r;
+      }
       visiting.delete(t);
+      if (cyclic) {
+        steps.length = stepIndex;
+        used.clear(); for (const [k, v] of usedSnap) used.set(k, v);
+        stock.clear(); for (const [k, v] of stockSnap) stock.set(k, v);
+        materials.clear(); for (const [k, v] of matSnap) materials.set(k, v);
+        missing.clear(); for (const [k, v] of missSnap) missing.set(k, v);
+        if (cyclic === t) {
+          bump(missing, t, short);
+          return "missing";
+        }
+        return cyclic;
+      }
       steps.push({
         kind: rec.machine ? "process" : "craft",
         machine: rec.machine || null,
@@ -1979,8 +2005,11 @@ export class LiveContainerEngine {
         inputs: rec.inputs,
         enchants: rec.enchants || null,
       });
-      // Surplus production becomes virtual stock for later siblings.
-      stock.set(t, (stock.get(t) || 0) + crafts * rec.outputCount);
+      // Surplus production becomes virtual stock for later siblings —
+      // minus what this step itself consumes (short), or later expands
+      // will over-count availability and under-plan.
+      stock.set(t, (stock.get(t) || 0) + crafts * rec.outputCount - short);
+      return "ok";
     };
 
     expand(outTypeId, wanted, false);

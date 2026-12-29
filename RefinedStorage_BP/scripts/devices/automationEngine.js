@@ -2151,8 +2151,10 @@ export class AutomationEngine {
           ? this._jobProcessStep(job, step, network, dim, getDimension)
           : this._jobCraftStep(job, step, network, dim);
       job.age = (job.age || 0) + 1;
-      if (progressed) job.stall = 0;
-      else job.stall = (job.stall || 0) + 1;
+      // "wait" (paced) is neutral — only real progress resets the stall
+      // counter and only a blocked attempt grows it.
+      if (progressed === true) job.stall = 0;
+      else if (progressed === false) job.stall = (job.stall || 0) + 1;
       if (job.stall > 120) this._failJob(job, dim, "timed out waiting for materials or a free machine");
       else if (job.age > 900) this._failJob(job, dim, "timed out");
     }
@@ -2212,7 +2214,7 @@ export class AutomationEngine {
     }
 
     step.tickAcc = (step.tickAcc || 0) + DEVICE_TICK_INTERVAL;
-    if (step.tickAcc < interval) return true; // pacing — not stalled
+    if (step.tickAcc < interval) return "wait"; // paced — neither progress nor stall
     step.tickAcc = 0;
 
     // One craft's worth of inputs (ing.count is per-craft).

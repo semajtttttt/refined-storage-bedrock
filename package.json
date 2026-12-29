@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "generate": "python3 tools/generate_textures.py && python3 tools/generate_definitions.py",
-    "test": "node --test tests/unit.test.js tests/liveEngine.test.js && python3 tests/validate_pack.py",
+    "test": "node --test tests/unit.test.js tests/liveEngine.test.js tests/autocrafting.test.js && python3 tests/validate_pack.py",
     "build": "python3 tools/build_mcaddon.py"
   }
 }
