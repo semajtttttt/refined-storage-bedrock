@@ -1,2248 +1,2410 @@
 {
- "texture_data": {
-  "ma_crop_inferium_0": {
-   "textures": "textures/blocks/ma_crop_inferium_0"
-  },
-  "ma_crop_inferium_1": {
-   "textures": "textures/blocks/ma_crop_inferium_1"
-  },
-  "ma_crop_inferium_2": {
-   "textures": "textures/blocks/ma_crop_inferium_2"
-  },
-  "ma_crop_inferium_3": {
-   "textures": "textures/blocks/ma_crop_inferium_3"
-  },
-  "ma_crop_nature_0": {
-   "textures": "textures/blocks/ma_crop_nature_0"
-  },
-  "ma_crop_nature_1": {
-   "textures": "textures/blocks/ma_crop_nature_1"
-  },
-  "ma_crop_nature_2": {
-   "textures": "textures/blocks/ma_crop_nature_2"
-  },
-  "ma_crop_nature_3": {
-   "textures": "textures/blocks/ma_crop_nature_3"
-  },
-  "ma_crop_coal_0": {
-   "textures": "textures/blocks/ma_crop_coal_0"
-  },
-  "ma_crop_coal_1": {
-   "textures": "textures/blocks/ma_crop_coal_1"
-  },
-  "ma_crop_coal_2": {
-   "textures": "textures/blocks/ma_crop_coal_2"
-  },
-  "ma_crop_coal_3": {
-   "textures": "textures/blocks/ma_crop_coal_3"
-  },
-  "ma_crop_iron_0": {
-   "textures": "textures/blocks/ma_crop_iron_0"
-  },
-  "ma_crop_iron_1": {
-   "textures": "textures/blocks/ma_crop_iron_1"
-  },
-  "ma_crop_iron_2": {
-   "textures": "textures/blocks/ma_crop_iron_2"
-  },
-  "ma_crop_iron_3": {
-   "textures": "textures/blocks/ma_crop_iron_3"
-  },
-  "ma_crop_gold_0": {
-   "textures": "textures/blocks/ma_crop_gold_0"
-  },
-  "ma_crop_gold_1": {
-   "textures": "textures/blocks/ma_crop_gold_1"
-  },
-  "ma_crop_gold_2": {
-   "textures": "textures/blocks/ma_crop_gold_2"
-  },
-  "ma_crop_gold_3": {
-   "textures": "textures/blocks/ma_crop_gold_3"
-  },
-  "ma_crop_copper_0": {
-   "textures": "textures/blocks/ma_crop_copper_0"
-  },
-  "ma_crop_copper_1": {
-   "textures": "textures/blocks/ma_crop_copper_1"
-  },
-  "ma_crop_copper_2": {
-   "textures": "textures/blocks/ma_crop_copper_2"
-  },
-  "ma_crop_copper_3": {
-   "textures": "textures/blocks/ma_crop_copper_3"
-  },
-  "ma_crop_quartz_0": {
-   "textures": "textures/blocks/ma_crop_quartz_0"
-  },
-  "ma_crop_quartz_1": {
-   "textures": "textures/blocks/ma_crop_quartz_1"
-  },
-  "ma_crop_quartz_2": {
-   "textures": "textures/blocks/ma_crop_quartz_2"
-  },
-  "ma_crop_quartz_3": {
-   "textures": "textures/blocks/ma_crop_quartz_3"
-  },
-  "ma_crop_diamond_0": {
-   "textures": "textures/blocks/ma_crop_diamond_0"
-  },
-  "ma_crop_diamond_1": {
-   "textures": "textures/blocks/ma_crop_diamond_1"
-  },
-  "ma_crop_diamond_2": {
-   "textures": "textures/blocks/ma_crop_diamond_2"
-  },
-  "ma_crop_diamond_3": {
-   "textures": "textures/blocks/ma_crop_diamond_3"
-  },
-  "ma_crop_nether_0": {
-   "textures": "textures/blocks/ma_crop_nether_0"
-  },
-  "ma_crop_nether_1": {
-   "textures": "textures/blocks/ma_crop_nether_1"
-  },
-  "ma_crop_nether_2": {
-   "textures": "textures/blocks/ma_crop_nether_2"
-  },
-  "ma_crop_nether_3": {
-   "textures": "textures/blocks/ma_crop_nether_3"
-  },
-  "ma_crop_end_0": {
-   "textures": "textures/blocks/ma_crop_end_0"
-  },
-  "ma_crop_end_1": {
-   "textures": "textures/blocks/ma_crop_end_1"
-  },
-  "ma_crop_end_2": {
-   "textures": "textures/blocks/ma_crop_end_2"
-  },
-  "ma_crop_end_3": {
-   "textures": "textures/blocks/ma_crop_end_3"
-  },
-  "ma_crop_zombie_0": {
-   "textures": "textures/blocks/ma_crop_zombie_0"
-  },
-  "ma_crop_zombie_1": {
-   "textures": "textures/blocks/ma_crop_zombie_1"
-  },
-  "ma_crop_zombie_2": {
-   "textures": "textures/blocks/ma_crop_zombie_2"
-  },
-  "ma_crop_zombie_3": {
-   "textures": "textures/blocks/ma_crop_zombie_3"
-  },
-  "ma_crop_skeleton_0": {
-   "textures": "textures/blocks/ma_crop_skeleton_0"
-  },
-  "ma_crop_skeleton_1": {
-   "textures": "textures/blocks/ma_crop_skeleton_1"
-  },
-  "ma_crop_skeleton_2": {
-   "textures": "textures/blocks/ma_crop_skeleton_2"
-  },
-  "ma_crop_skeleton_3": {
-   "textures": "textures/blocks/ma_crop_skeleton_3"
-  },
-  "ma_crop_spider_0": {
-   "textures": "textures/blocks/ma_crop_spider_0"
-  },
-  "ma_crop_spider_1": {
-   "textures": "textures/blocks/ma_crop_spider_1"
-  },
-  "ma_crop_spider_2": {
-   "textures": "textures/blocks/ma_crop_spider_2"
-  },
-  "ma_crop_spider_3": {
-   "textures": "textures/blocks/ma_crop_spider_3"
-  },
-  "ma_crop_creeper_0": {
-   "textures": "textures/blocks/ma_crop_creeper_0"
-  },
-  "ma_crop_creeper_1": {
-   "textures": "textures/blocks/ma_crop_creeper_1"
-  },
-  "ma_crop_creeper_2": {
-   "textures": "textures/blocks/ma_crop_creeper_2"
-  },
-  "ma_crop_creeper_3": {
-   "textures": "textures/blocks/ma_crop_creeper_3"
-  },
-  "ma_crop_slime_0": {
-   "textures": "textures/blocks/ma_crop_slime_0"
-  },
-  "ma_crop_slime_1": {
-   "textures": "textures/blocks/ma_crop_slime_1"
-  },
-  "ma_crop_slime_2": {
-   "textures": "textures/blocks/ma_crop_slime_2"
-  },
-  "ma_crop_slime_3": {
-   "textures": "textures/blocks/ma_crop_slime_3"
-  },
-  "ma_crop_enderman_0": {
-   "textures": "textures/blocks/ma_crop_enderman_0"
-  },
-  "ma_crop_enderman_1": {
-   "textures": "textures/blocks/ma_crop_enderman_1"
-  },
-  "ma_crop_enderman_2": {
-   "textures": "textures/blocks/ma_crop_enderman_2"
-  },
-  "ma_crop_enderman_3": {
-   "textures": "textures/blocks/ma_crop_enderman_3"
-  },
-  "ma_crop_blaze_0": {
-   "textures": "textures/blocks/ma_crop_blaze_0"
-  },
-  "ma_crop_blaze_1": {
-   "textures": "textures/blocks/ma_crop_blaze_1"
-  },
-  "ma_crop_blaze_2": {
-   "textures": "textures/blocks/ma_crop_blaze_2"
-  },
-  "ma_crop_blaze_3": {
-   "textures": "textures/blocks/ma_crop_blaze_3"
-  },
-  "ma_crop_ghast_0": {
-   "textures": "textures/blocks/ma_crop_ghast_0"
-  },
-  "ma_crop_ghast_1": {
-   "textures": "textures/blocks/ma_crop_ghast_1"
-  },
-  "ma_crop_ghast_2": {
-   "textures": "textures/blocks/ma_crop_ghast_2"
-  },
-  "ma_crop_ghast_3": {
-   "textures": "textures/blocks/ma_crop_ghast_3"
-  },
-  "ma_accel1_front": {
-   "textures": "textures/blocks/ma_accel1_front"
-  },
-  "ma_accel2_front": {
-   "textures": "textures/blocks/ma_accel2_front"
-  },
-  "ma_accel3_front": {
-   "textures": "textures/blocks/ma_accel3_front"
-  },
-  "ma_machine_casing": {
-   "textures": "textures/blocks/ma_machine_casing"
-  },
-  "ma_crop_stone_0": {
-   "textures": "textures/blocks/ma_crop_stone_0"
-  },
-  "ma_crop_stone_1": {
-   "textures": "textures/blocks/ma_crop_stone_1"
-  },
-  "ma_crop_stone_2": {
-   "textures": "textures/blocks/ma_crop_stone_2"
-  },
-  "ma_crop_stone_3": {
-   "textures": "textures/blocks/ma_crop_stone_3"
-  },
-  "ma_crop_redstone_0": {
-   "textures": "textures/blocks/ma_crop_redstone_0"
-  },
-  "ma_crop_redstone_1": {
-   "textures": "textures/blocks/ma_crop_redstone_1"
-  },
-  "ma_crop_redstone_2": {
-   "textures": "textures/blocks/ma_crop_redstone_2"
-  },
-  "ma_crop_redstone_3": {
-   "textures": "textures/blocks/ma_crop_redstone_3"
-  },
-  "ma_crop_emerald_0": {
-   "textures": "textures/blocks/ma_crop_emerald_0"
-  },
-  "ma_crop_emerald_1": {
-   "textures": "textures/blocks/ma_crop_emerald_1"
-  },
-  "ma_crop_emerald_2": {
-   "textures": "textures/blocks/ma_crop_emerald_2"
-  },
-  "ma_crop_emerald_3": {
-   "textures": "textures/blocks/ma_crop_emerald_3"
-  },
-  "ma_crop_lapis_0": {
-   "textures": "textures/blocks/ma_crop_lapis_0"
-  },
-  "ma_crop_lapis_1": {
-   "textures": "textures/blocks/ma_crop_lapis_1"
-  },
-  "ma_crop_lapis_2": {
-   "textures": "textures/blocks/ma_crop_lapis_2"
-  },
-  "ma_crop_lapis_3": {
-   "textures": "textures/blocks/ma_crop_lapis_3"
-  },
-  "ma_crop_ocean_0": {
-   "textures": "textures/blocks/ma_crop_ocean_0"
-  },
-  "ma_crop_ocean_1": {
-   "textures": "textures/blocks/ma_crop_ocean_1"
-  },
-  "ma_crop_ocean_2": {
-   "textures": "textures/blocks/ma_crop_ocean_2"
-  },
-  "ma_crop_ocean_3": {
-   "textures": "textures/blocks/ma_crop_ocean_3"
-  },
-  "ma_crop_glowstone_0": {
-   "textures": "textures/blocks/ma_crop_glowstone_0"
-  },
-  "ma_crop_glowstone_1": {
-   "textures": "textures/blocks/ma_crop_glowstone_1"
-  },
-  "ma_crop_glowstone_2": {
-   "textures": "textures/blocks/ma_crop_glowstone_2"
-  },
-  "ma_crop_glowstone_3": {
-   "textures": "textures/blocks/ma_crop_glowstone_3"
-  },
-  "ma_crop_bone_0": {
-   "textures": "textures/blocks/ma_crop_bone_0"
-  },
-  "ma_crop_bone_1": {
-   "textures": "textures/blocks/ma_crop_bone_1"
-  },
-  "ma_crop_bone_2": {
-   "textures": "textures/blocks/ma_crop_bone_2"
-  },
-  "ma_crop_bone_3": {
-   "textures": "textures/blocks/ma_crop_bone_3"
-  },
-  "ma_crop_dye_0": {
-   "textures": "textures/blocks/ma_crop_dye_0"
-  },
-  "ma_crop_dye_1": {
-   "textures": "textures/blocks/ma_crop_dye_1"
-  },
-  "ma_crop_dye_2": {
-   "textures": "textures/blocks/ma_crop_dye_2"
-  },
-  "ma_crop_dye_3": {
-   "textures": "textures/blocks/ma_crop_dye_3"
-  },
-  "ma_crop_netherite_0": {
-   "textures": "textures/blocks/ma_crop_netherite_0"
-  },
-  "ma_crop_netherite_1": {
-   "textures": "textures/blocks/ma_crop_netherite_1"
-  },
-  "ma_crop_netherite_2": {
-   "textures": "textures/blocks/ma_crop_netherite_2"
-  },
-  "ma_crop_netherite_3": {
-   "textures": "textures/blocks/ma_crop_netherite_3"
-  },
-  "ma_crop_witch_0": {
-   "textures": "textures/blocks/ma_crop_witch_0"
-  },
-  "ma_crop_witch_1": {
-   "textures": "textures/blocks/ma_crop_witch_1"
-  },
-  "ma_crop_witch_2": {
-   "textures": "textures/blocks/ma_crop_witch_2"
-  },
-  "ma_crop_witch_3": {
-   "textures": "textures/blocks/ma_crop_witch_3"
-  },
-  "ma_crop_drowned_0": {
-   "textures": "textures/blocks/ma_crop_drowned_0"
-  },
-  "ma_crop_drowned_1": {
-   "textures": "textures/blocks/ma_crop_drowned_1"
-  },
-  "ma_crop_drowned_2": {
-   "textures": "textures/blocks/ma_crop_drowned_2"
-  },
-  "ma_crop_drowned_3": {
-   "textures": "textures/blocks/ma_crop_drowned_3"
-  },
-  "ma_crop_husk_0": {
-   "textures": "textures/blocks/ma_crop_husk_0"
-  },
-  "ma_crop_husk_1": {
-   "textures": "textures/blocks/ma_crop_husk_1"
-  },
-  "ma_crop_husk_2": {
-   "textures": "textures/blocks/ma_crop_husk_2"
-  },
-  "ma_crop_husk_3": {
-   "textures": "textures/blocks/ma_crop_husk_3"
-  },
-  "ma_crop_stray_0": {
-   "textures": "textures/blocks/ma_crop_stray_0"
-  },
-  "ma_crop_stray_1": {
-   "textures": "textures/blocks/ma_crop_stray_1"
-  },
-  "ma_crop_stray_2": {
-   "textures": "textures/blocks/ma_crop_stray_2"
-  },
-  "ma_crop_stray_3": {
-   "textures": "textures/blocks/ma_crop_stray_3"
-  },
-  "ma_crop_wither_skeleton_0": {
-   "textures": "textures/blocks/ma_crop_wither_skeleton_0"
-  },
-  "ma_crop_wither_skeleton_1": {
-   "textures": "textures/blocks/ma_crop_wither_skeleton_1"
-  },
-  "ma_crop_wither_skeleton_2": {
-   "textures": "textures/blocks/ma_crop_wither_skeleton_2"
-  },
-  "ma_crop_wither_skeleton_3": {
-   "textures": "textures/blocks/ma_crop_wither_skeleton_3"
-  },
-  "ma_crop_magma_cube_0": {
-   "textures": "textures/blocks/ma_crop_magma_cube_0"
-  },
-  "ma_crop_magma_cube_1": {
-   "textures": "textures/blocks/ma_crop_magma_cube_1"
-  },
-  "ma_crop_magma_cube_2": {
-   "textures": "textures/blocks/ma_crop_magma_cube_2"
-  },
-  "ma_crop_magma_cube_3": {
-   "textures": "textures/blocks/ma_crop_magma_cube_3"
-  },
-  "ma_crop_phantom_0": {
-   "textures": "textures/blocks/ma_crop_phantom_0"
-  },
-  "ma_crop_phantom_1": {
-   "textures": "textures/blocks/ma_crop_phantom_1"
-  },
-  "ma_crop_phantom_2": {
-   "textures": "textures/blocks/ma_crop_phantom_2"
-  },
-  "ma_crop_phantom_3": {
-   "textures": "textures/blocks/ma_crop_phantom_3"
-  },
-  "ma_crop_shulker_0": {
-   "textures": "textures/blocks/ma_crop_shulker_0"
-  },
-  "ma_crop_shulker_1": {
-   "textures": "textures/blocks/ma_crop_shulker_1"
-  },
-  "ma_crop_shulker_2": {
-   "textures": "textures/blocks/ma_crop_shulker_2"
-  },
-  "ma_crop_shulker_3": {
-   "textures": "textures/blocks/ma_crop_shulker_3"
-  },
-  "ma_crop_guardian_0": {
-   "textures": "textures/blocks/ma_crop_guardian_0"
-  },
-  "ma_crop_guardian_1": {
-   "textures": "textures/blocks/ma_crop_guardian_1"
-  },
-  "ma_crop_guardian_2": {
-   "textures": "textures/blocks/ma_crop_guardian_2"
-  },
-  "ma_crop_guardian_3": {
-   "textures": "textures/blocks/ma_crop_guardian_3"
-  },
-  "ma_crop_breeze_0": {
-   "textures": "textures/blocks/ma_crop_breeze_0"
-  },
-  "ma_crop_breeze_1": {
-   "textures": "textures/blocks/ma_crop_breeze_1"
-  },
-  "ma_crop_breeze_2": {
-   "textures": "textures/blocks/ma_crop_breeze_2"
-  },
-  "ma_crop_breeze_3": {
-   "textures": "textures/blocks/ma_crop_breeze_3"
-  },
-  "ma_crop_bogged_0": {
-   "textures": "textures/blocks/ma_crop_bogged_0"
-  },
-  "ma_crop_bogged_1": {
-   "textures": "textures/blocks/ma_crop_bogged_1"
-  },
-  "ma_crop_bogged_2": {
-   "textures": "textures/blocks/ma_crop_bogged_2"
-  },
-  "ma_crop_bogged_3": {
-   "textures": "textures/blocks/ma_crop_bogged_3"
-  },
-  "ma_crop_warden_0": {
-   "textures": "textures/blocks/ma_crop_warden_0"
-  },
-  "ma_crop_warden_1": {
-   "textures": "textures/blocks/ma_crop_warden_1"
-  },
-  "ma_crop_warden_2": {
-   "textures": "textures/blocks/ma_crop_warden_2"
-  },
-  "ma_crop_warden_3": {
-   "textures": "textures/blocks/ma_crop_warden_3"
-  },
-  "ma_crop_hoglin_0": {
-   "textures": "textures/blocks/ma_crop_hoglin_0"
-  },
-  "ma_crop_hoglin_1": {
-   "textures": "textures/blocks/ma_crop_hoglin_1"
-  },
-  "ma_crop_hoglin_2": {
-   "textures": "textures/blocks/ma_crop_hoglin_2"
-  },
-  "ma_crop_hoglin_3": {
-   "textures": "textures/blocks/ma_crop_hoglin_3"
-  },
-  "ma_crop_zombified_piglin_0": {
-   "textures": "textures/blocks/ma_crop_zombified_piglin_0"
-  },
-  "ma_crop_zombified_piglin_1": {
-   "textures": "textures/blocks/ma_crop_zombified_piglin_1"
-  },
-  "ma_crop_zombified_piglin_2": {
-   "textures": "textures/blocks/ma_crop_zombified_piglin_2"
-  },
-  "ma_crop_zombified_piglin_3": {
-   "textures": "textures/blocks/ma_crop_zombified_piglin_3"
-  },
-  "ma_crop_wither_0": {
-   "textures": "textures/blocks/ma_crop_wither_0"
-  },
-  "ma_crop_wither_1": {
-   "textures": "textures/blocks/ma_crop_wither_1"
-  },
-  "ma_crop_wither_2": {
-   "textures": "textures/blocks/ma_crop_wither_2"
-  },
-  "ma_crop_wither_3": {
-   "textures": "textures/blocks/ma_crop_wither_3"
-  },
-  "ma_crop_ender_dragon_0": {
-   "textures": "textures/blocks/ma_crop_ender_dragon_0"
-  },
-  "ma_crop_ender_dragon_1": {
-   "textures": "textures/blocks/ma_crop_ender_dragon_1"
-  },
-  "ma_crop_ender_dragon_2": {
-   "textures": "textures/blocks/ma_crop_ender_dragon_2"
-  },
-  "ma_crop_ender_dragon_3": {
-   "textures": "textures/blocks/ma_crop_ender_dragon_3"
-  },
-  "ma_crop_cow_0": {
-   "textures": "textures/blocks/ma_crop_cow_0"
-  },
-  "ma_crop_cow_1": {
-   "textures": "textures/blocks/ma_crop_cow_1"
-  },
-  "ma_crop_cow_2": {
-   "textures": "textures/blocks/ma_crop_cow_2"
-  },
-  "ma_crop_cow_3": {
-   "textures": "textures/blocks/ma_crop_cow_3"
-  },
-  "ma_crop_pig_0": {
-   "textures": "textures/blocks/ma_crop_pig_0"
-  },
-  "ma_crop_pig_1": {
-   "textures": "textures/blocks/ma_crop_pig_1"
-  },
-  "ma_crop_pig_2": {
-   "textures": "textures/blocks/ma_crop_pig_2"
-  },
-  "ma_crop_pig_3": {
-   "textures": "textures/blocks/ma_crop_pig_3"
-  },
-  "ma_crop_sheep_0": {
-   "textures": "textures/blocks/ma_crop_sheep_0"
-  },
-  "ma_crop_sheep_1": {
-   "textures": "textures/blocks/ma_crop_sheep_1"
-  },
-  "ma_crop_sheep_2": {
-   "textures": "textures/blocks/ma_crop_sheep_2"
-  },
-  "ma_crop_sheep_3": {
-   "textures": "textures/blocks/ma_crop_sheep_3"
-  },
-  "ma_crop_chicken_0": {
-   "textures": "textures/blocks/ma_crop_chicken_0"
-  },
-  "ma_crop_chicken_1": {
-   "textures": "textures/blocks/ma_crop_chicken_1"
-  },
-  "ma_crop_chicken_2": {
-   "textures": "textures/blocks/ma_crop_chicken_2"
-  },
-  "ma_crop_chicken_3": {
-   "textures": "textures/blocks/ma_crop_chicken_3"
-  },
-  "ma_crop_rabbit_0": {
-   "textures": "textures/blocks/ma_crop_rabbit_0"
-  },
-  "ma_crop_rabbit_1": {
-   "textures": "textures/blocks/ma_crop_rabbit_1"
-  },
-  "ma_crop_rabbit_2": {
-   "textures": "textures/blocks/ma_crop_rabbit_2"
-  },
-  "ma_crop_rabbit_3": {
-   "textures": "textures/blocks/ma_crop_rabbit_3"
-  },
-  "ma_crop_squid_0": {
-   "textures": "textures/blocks/ma_crop_squid_0"
-  },
-  "ma_crop_squid_1": {
-   "textures": "textures/blocks/ma_crop_squid_1"
-  },
-  "ma_crop_squid_2": {
-   "textures": "textures/blocks/ma_crop_squid_2"
-  },
-  "ma_crop_squid_3": {
-   "textures": "textures/blocks/ma_crop_squid_3"
-  },
-  "ma_crop_glow_squid_0": {
-   "textures": "textures/blocks/ma_crop_glow_squid_0"
-  },
-  "ma_crop_glow_squid_1": {
-   "textures": "textures/blocks/ma_crop_glow_squid_1"
-  },
-  "ma_crop_glow_squid_2": {
-   "textures": "textures/blocks/ma_crop_glow_squid_2"
-  },
-  "ma_crop_glow_squid_3": {
-   "textures": "textures/blocks/ma_crop_glow_squid_3"
-  },
-  "ma_crop_turtle_0": {
-   "textures": "textures/blocks/ma_crop_turtle_0"
-  },
-  "ma_crop_turtle_1": {
-   "textures": "textures/blocks/ma_crop_turtle_1"
-  },
-  "ma_crop_turtle_2": {
-   "textures": "textures/blocks/ma_crop_turtle_2"
-  },
-  "ma_crop_turtle_3": {
-   "textures": "textures/blocks/ma_crop_turtle_3"
-  },
-  "ma_crop_bee_0": {
-   "textures": "textures/blocks/ma_crop_bee_0"
-  },
-  "ma_crop_bee_1": {
-   "textures": "textures/blocks/ma_crop_bee_1"
-  },
-  "ma_crop_bee_2": {
-   "textures": "textures/blocks/ma_crop_bee_2"
-  },
-  "ma_crop_bee_3": {
-   "textures": "textures/blocks/ma_crop_bee_3"
-  },
-  "ma_crop_frog_0": {
-   "textures": "textures/blocks/ma_crop_frog_0"
-  },
-  "ma_crop_frog_1": {
-   "textures": "textures/blocks/ma_crop_frog_1"
-  },
-  "ma_crop_frog_2": {
-   "textures": "textures/blocks/ma_crop_frog_2"
-  },
-  "ma_crop_frog_3": {
-   "textures": "textures/blocks/ma_crop_frog_3"
-  },
-  "ma_crop_panda_0": {
-   "textures": "textures/blocks/ma_crop_panda_0"
-  },
-  "ma_crop_panda_1": {
-   "textures": "textures/blocks/ma_crop_panda_1"
-  },
-  "ma_crop_panda_2": {
-   "textures": "textures/blocks/ma_crop_panda_2"
-  },
-  "ma_crop_panda_3": {
-   "textures": "textures/blocks/ma_crop_panda_3"
-  },
-  "ma_crop_polar_bear_0": {
-   "textures": "textures/blocks/ma_crop_polar_bear_0"
-  },
-  "ma_crop_polar_bear_1": {
-   "textures": "textures/blocks/ma_crop_polar_bear_1"
-  },
-  "ma_crop_polar_bear_2": {
-   "textures": "textures/blocks/ma_crop_polar_bear_2"
-  },
-  "ma_crop_polar_bear_3": {
-   "textures": "textures/blocks/ma_crop_polar_bear_3"
-  },
-  "ma_crop_iron_golem_0": {
-   "textures": "textures/blocks/ma_crop_iron_golem_0"
-  },
-  "ma_crop_iron_golem_1": {
-   "textures": "textures/blocks/ma_crop_iron_golem_1"
-  },
-  "ma_crop_iron_golem_2": {
-   "textures": "textures/blocks/ma_crop_iron_golem_2"
-  },
-  "ma_crop_iron_golem_3": {
-   "textures": "textures/blocks/ma_crop_iron_golem_3"
-  },
-  "ma_crop_snow_golem_0": {
-   "textures": "textures/blocks/ma_crop_snow_golem_0"
-  },
-  "ma_crop_snow_golem_1": {
-   "textures": "textures/blocks/ma_crop_snow_golem_1"
-  },
-  "ma_crop_snow_golem_2": {
-   "textures": "textures/blocks/ma_crop_snow_golem_2"
-  },
-  "ma_crop_snow_golem_3": {
-   "textures": "textures/blocks/ma_crop_snow_golem_3"
-  },
-  "ma_crop_sniffer_0": {
-   "textures": "textures/blocks/ma_crop_sniffer_0"
-  },
-  "ma_crop_sniffer_1": {
-   "textures": "textures/blocks/ma_crop_sniffer_1"
-  },
-  "ma_crop_sniffer_2": {
-   "textures": "textures/blocks/ma_crop_sniffer_2"
-  },
-  "ma_crop_sniffer_3": {
-   "textures": "textures/blocks/ma_crop_sniffer_3"
-  },
-  "ma_crop_armadillo_0": {
-   "textures": "textures/blocks/ma_crop_armadillo_0"
-  },
-  "ma_crop_armadillo_1": {
-   "textures": "textures/blocks/ma_crop_armadillo_1"
-  },
-  "ma_crop_armadillo_2": {
-   "textures": "textures/blocks/ma_crop_armadillo_2"
-  },
-  "ma_crop_armadillo_3": {
-   "textures": "textures/blocks/ma_crop_armadillo_3"
-  },
-  "ma_crop_strider_0": {
-   "textures": "textures/blocks/ma_crop_strider_0"
-  },
-  "ma_crop_strider_1": {
-   "textures": "textures/blocks/ma_crop_strider_1"
-  },
-  "ma_crop_strider_2": {
-   "textures": "textures/blocks/ma_crop_strider_2"
-  },
-  "ma_crop_strider_3": {
-   "textures": "textures/blocks/ma_crop_strider_3"
-  },
-  "ma_crop_mooshroom_0": {
-   "textures": "textures/blocks/ma_crop_mooshroom_0"
-  },
-  "ma_crop_mooshroom_1": {
-   "textures": "textures/blocks/ma_crop_mooshroom_1"
-  },
-  "ma_crop_mooshroom_2": {
-   "textures": "textures/blocks/ma_crop_mooshroom_2"
-  },
-  "ma_crop_mooshroom_3": {
-   "textures": "textures/blocks/ma_crop_mooshroom_3"
-  },
-  "ma_crop_vindicator_0": {
-   "textures": "textures/blocks/ma_crop_vindicator_0"
-  },
-  "ma_crop_vindicator_1": {
-   "textures": "textures/blocks/ma_crop_vindicator_1"
-  },
-  "ma_crop_vindicator_2": {
-   "textures": "textures/blocks/ma_crop_vindicator_2"
-  },
-  "ma_crop_vindicator_3": {
-   "textures": "textures/blocks/ma_crop_vindicator_3"
-  },
-  "ma_crop_evoker_0": {
-   "textures": "textures/blocks/ma_crop_evoker_0"
-  },
-  "ma_crop_evoker_1": {
-   "textures": "textures/blocks/ma_crop_evoker_1"
-  },
-  "ma_crop_evoker_2": {
-   "textures": "textures/blocks/ma_crop_evoker_2"
-  },
-  "ma_crop_evoker_3": {
-   "textures": "textures/blocks/ma_crop_evoker_3"
-  },
-  "ma_crop_pillager_0": {
-   "textures": "textures/blocks/ma_crop_pillager_0"
-  },
-  "ma_crop_pillager_1": {
-   "textures": "textures/blocks/ma_crop_pillager_1"
-  },
-  "ma_crop_pillager_2": {
-   "textures": "textures/blocks/ma_crop_pillager_2"
-  },
-  "ma_crop_pillager_3": {
-   "textures": "textures/blocks/ma_crop_pillager_3"
-  },
-  "ma_bonsai": {
-   "textures": "textures/blocks/ma_bonsai"
-  },
-  "ma_bonsai_wheat": {
-   "textures": "textures/blocks/ma_bonsai_wheat"
-  },
-  "ma_bonsai_carrot": {
-   "textures": "textures/blocks/ma_bonsai_carrot"
-  },
-  "ma_bonsai_potato": {
-   "textures": "textures/blocks/ma_bonsai_potato"
-  },
-  "ma_bonsai_beetroot": {
-   "textures": "textures/blocks/ma_bonsai_beetroot"
-  },
-  "ma_bonsai_pumpkin": {
-   "textures": "textures/blocks/ma_bonsai_pumpkin"
-  },
-  "ma_bonsai_melon": {
-   "textures": "textures/blocks/ma_bonsai_melon"
-  },
-  "ma_bonsai_oak": {
-   "textures": "textures/blocks/ma_bonsai_oak"
-  },
-  "ma_bonsai_birch": {
-   "textures": "textures/blocks/ma_bonsai_birch"
-  },
-  "ma_bonsai_spruce": {
-   "textures": "textures/blocks/ma_bonsai_spruce"
-  },
-  "ma_bonsai_jungle": {
-   "textures": "textures/blocks/ma_bonsai_jungle"
-  },
-  "ma_bonsai_acacia": {
-   "textures": "textures/blocks/ma_bonsai_acacia"
-  },
-  "ma_bonsai_dark_oak": {
-   "textures": "textures/blocks/ma_bonsai_dark_oak"
-  },
-  "ma_bonsai_cherry": {
-   "textures": "textures/blocks/ma_bonsai_cherry"
-  },
-  "ma_bonsai_pale_oak": {
-   "textures": "textures/blocks/ma_bonsai_pale_oak"
-  },
-  "ma_bonsai_mangrove": {
-   "textures": "textures/blocks/ma_bonsai_mangrove"
-  },
-  "ma_bonsai_azalea": {
-   "textures": "textures/blocks/ma_bonsai_azalea"
-  },
-  "ma_bonsai_flowering_azalea": {
-   "textures": "textures/blocks/ma_bonsai_flowering_azalea"
-  },
-  "ma_bonsai_orchard_coal": {
-   "textures": "textures/blocks/ma_bonsai_orchard_coal"
-  },
-  "ma_bonsai_orchard_iron": {
-   "textures": "textures/blocks/ma_bonsai_orchard_iron"
-  },
-  "ma_bonsai_orchard_gold": {
-   "textures": "textures/blocks/ma_bonsai_orchard_gold"
-  },
-  "ma_bonsai_orchard_copper": {
-   "textures": "textures/blocks/ma_bonsai_orchard_copper"
-  },
-  "ma_bonsai_orchard_quartz": {
-   "textures": "textures/blocks/ma_bonsai_orchard_quartz"
-  },
-  "ma_bonsai_orchard_diamond": {
-   "textures": "textures/blocks/ma_bonsai_orchard_diamond"
-  },
-  "ma_bonsai_ma_armadillo": {
-   "textures": "textures/blocks/ma_bonsai_ma_armadillo"
-  },
-  "ma_bonsai_ma_bee": {
-   "textures": "textures/blocks/ma_bonsai_ma_bee"
-  },
-  "ma_bonsai_ma_blaze": {
-   "textures": "textures/blocks/ma_bonsai_ma_blaze"
-  },
-  "ma_bonsai_ma_bogged": {
-   "textures": "textures/blocks/ma_bonsai_ma_bogged"
-  },
-  "ma_bonsai_ma_bone": {
-   "textures": "textures/blocks/ma_bonsai_ma_bone"
-  },
-  "ma_bonsai_ma_breeze": {
-   "textures": "textures/blocks/ma_bonsai_ma_breeze"
-  },
-  "ma_bonsai_ma_chicken": {
-   "textures": "textures/blocks/ma_bonsai_ma_chicken"
-  },
-  "ma_bonsai_ma_coal": {
-   "textures": "textures/blocks/ma_bonsai_ma_coal"
-  },
-  "ma_bonsai_ma_copper": {
-   "textures": "textures/blocks/ma_bonsai_ma_copper"
-  },
-  "ma_bonsai_ma_cow": {
-   "textures": "textures/blocks/ma_bonsai_ma_cow"
-  },
-  "ma_bonsai_ma_creeper": {
-   "textures": "textures/blocks/ma_bonsai_ma_creeper"
-  },
-  "ma_bonsai_ma_diamond": {
-   "textures": "textures/blocks/ma_bonsai_ma_diamond"
-  },
-  "ma_bonsai_ma_drowned": {
-   "textures": "textures/blocks/ma_bonsai_ma_drowned"
-  },
-  "ma_bonsai_ma_dye": {
-   "textures": "textures/blocks/ma_bonsai_ma_dye"
-  },
-  "ma_bonsai_ma_emerald": {
-   "textures": "textures/blocks/ma_bonsai_ma_emerald"
-  },
-  "ma_bonsai_ma_end": {
-   "textures": "textures/blocks/ma_bonsai_ma_end"
-  },
-  "ma_bonsai_ma_ender_dragon": {
-   "textures": "textures/blocks/ma_bonsai_ma_ender_dragon"
-  },
-  "ma_bonsai_ma_enderman": {
-   "textures": "textures/blocks/ma_bonsai_ma_enderman"
-  },
-  "ma_bonsai_ma_evoker": {
-   "textures": "textures/blocks/ma_bonsai_ma_evoker"
-  },
-  "ma_bonsai_ma_frog": {
-   "textures": "textures/blocks/ma_bonsai_ma_frog"
-  },
-  "ma_bonsai_ma_ghast": {
-   "textures": "textures/blocks/ma_bonsai_ma_ghast"
-  },
-  "ma_bonsai_ma_glow_squid": {
-   "textures": "textures/blocks/ma_bonsai_ma_glow_squid"
-  },
-  "ma_bonsai_ma_glowstone": {
-   "textures": "textures/blocks/ma_bonsai_ma_glowstone"
-  },
-  "ma_bonsai_ma_gold": {
-   "textures": "textures/blocks/ma_bonsai_ma_gold"
-  },
-  "ma_bonsai_ma_guardian": {
-   "textures": "textures/blocks/ma_bonsai_ma_guardian"
-  },
-  "ma_bonsai_ma_hoglin": {
-   "textures": "textures/blocks/ma_bonsai_ma_hoglin"
-  },
-  "ma_bonsai_ma_husk": {
-   "textures": "textures/blocks/ma_bonsai_ma_husk"
-  },
-  "ma_bonsai_ma_inferium": {
-   "textures": "textures/blocks/ma_bonsai_ma_inferium"
-  },
-  "ma_bonsai_ma_iron": {
-   "textures": "textures/blocks/ma_bonsai_ma_iron"
-  },
-  "ma_bonsai_ma_iron_golem": {
-   "textures": "textures/blocks/ma_bonsai_ma_iron_golem"
-  },
-  "ma_bonsai_ma_lapis": {
-   "textures": "textures/blocks/ma_bonsai_ma_lapis"
-  },
-  "ma_bonsai_ma_magma_cube": {
-   "textures": "textures/blocks/ma_bonsai_ma_magma_cube"
-  },
-  "ma_bonsai_ma_mooshroom": {
-   "textures": "textures/blocks/ma_bonsai_ma_mooshroom"
-  },
-  "ma_bonsai_ma_nature": {
-   "textures": "textures/blocks/ma_bonsai_ma_nature"
-  },
-  "ma_bonsai_ma_nether": {
-   "textures": "textures/blocks/ma_bonsai_ma_nether"
-  },
-  "ma_bonsai_ma_netherite": {
-   "textures": "textures/blocks/ma_bonsai_ma_netherite"
-  },
-  "ma_bonsai_ma_ocean": {
-   "textures": "textures/blocks/ma_bonsai_ma_ocean"
-  },
-  "ma_bonsai_ma_panda": {
-   "textures": "textures/blocks/ma_bonsai_ma_panda"
-  },
-  "ma_bonsai_ma_phantom": {
-   "textures": "textures/blocks/ma_bonsai_ma_phantom"
-  },
-  "ma_bonsai_ma_pig": {
-   "textures": "textures/blocks/ma_bonsai_ma_pig"
-  },
-  "ma_bonsai_ma_pillager": {
-   "textures": "textures/blocks/ma_bonsai_ma_pillager"
-  },
-  "ma_bonsai_ma_polar_bear": {
-   "textures": "textures/blocks/ma_bonsai_ma_polar_bear"
-  },
-  "ma_bonsai_ma_quartz": {
-   "textures": "textures/blocks/ma_bonsai_ma_quartz"
-  },
-  "ma_bonsai_ma_rabbit": {
-   "textures": "textures/blocks/ma_bonsai_ma_rabbit"
-  },
-  "ma_bonsai_ma_redstone": {
-   "textures": "textures/blocks/ma_bonsai_ma_redstone"
-  },
-  "ma_bonsai_ma_sheep": {
-   "textures": "textures/blocks/ma_bonsai_ma_sheep"
-  },
-  "ma_bonsai_ma_shulker": {
-   "textures": "textures/blocks/ma_bonsai_ma_shulker"
-  },
-  "ma_bonsai_ma_skeleton": {
-   "textures": "textures/blocks/ma_bonsai_ma_skeleton"
-  },
-  "ma_bonsai_ma_slime": {
-   "textures": "textures/blocks/ma_bonsai_ma_slime"
-  },
-  "ma_bonsai_ma_sniffer": {
-   "textures": "textures/blocks/ma_bonsai_ma_sniffer"
-  },
-  "ma_bonsai_ma_snow_golem": {
-   "textures": "textures/blocks/ma_bonsai_ma_snow_golem"
-  },
-  "ma_bonsai_ma_spider": {
-   "textures": "textures/blocks/ma_bonsai_ma_spider"
-  },
-  "ma_bonsai_ma_squid": {
-   "textures": "textures/blocks/ma_bonsai_ma_squid"
-  },
-  "ma_bonsai_ma_stone": {
-   "textures": "textures/blocks/ma_bonsai_ma_stone"
-  },
-  "ma_bonsai_ma_stray": {
-   "textures": "textures/blocks/ma_bonsai_ma_stray"
-  },
-  "ma_bonsai_ma_strider": {
-   "textures": "textures/blocks/ma_bonsai_ma_strider"
-  },
-  "ma_bonsai_ma_turtle": {
-   "textures": "textures/blocks/ma_bonsai_ma_turtle"
-  },
-  "ma_bonsai_ma_vindicator": {
-   "textures": "textures/blocks/ma_bonsai_ma_vindicator"
-  },
-  "ma_bonsai_ma_warden": {
-   "textures": "textures/blocks/ma_bonsai_ma_warden"
-  },
-  "ma_bonsai_ma_witch": {
-   "textures": "textures/blocks/ma_bonsai_ma_witch"
-  },
-  "ma_bonsai_ma_wither": {
-   "textures": "textures/blocks/ma_bonsai_ma_wither"
-  },
-  "ma_bonsai_ma_wither_skeleton": {
-   "textures": "textures/blocks/ma_bonsai_ma_wither_skeleton"
-  },
-  "ma_bonsai_ma_zombie": {
-   "textures": "textures/blocks/ma_bonsai_ma_zombie"
-  },
-  "ma_bonsai_ma_zombified_piglin": {
-   "textures": "textures/blocks/ma_bonsai_ma_zombified_piglin"
-  },
-  "ma_crop3d_inferium": {
-   "textures": "textures/blocks/ma_crop3d_inferium"
-  },
-  "ma_crop3d_nature": {
-   "textures": "textures/blocks/ma_crop3d_nature"
-  },
-  "ma_crop3d_coal": {
-   "textures": "textures/blocks/ma_crop3d_coal"
-  },
-  "ma_crop3d_iron": {
-   "textures": "textures/blocks/ma_crop3d_iron"
-  },
-  "ma_crop3d_gold": {
-   "textures": "textures/blocks/ma_crop3d_gold"
-  },
-  "ma_crop3d_copper": {
-   "textures": "textures/blocks/ma_crop3d_copper"
-  },
-  "ma_crop3d_quartz": {
-   "textures": "textures/blocks/ma_crop3d_quartz"
-  },
-  "ma_crop3d_diamond": {
-   "textures": "textures/blocks/ma_crop3d_diamond"
-  },
-  "ma_crop3d_nether": {
-   "textures": "textures/blocks/ma_crop3d_nether"
-  },
-  "ma_crop3d_end": {
-   "textures": "textures/blocks/ma_crop3d_end"
-  },
-  "ma_crop3d_zombie": {
-   "textures": "textures/blocks/ma_crop3d_zombie"
-  },
-  "ma_crop3d_skeleton": {
-   "textures": "textures/blocks/ma_crop3d_skeleton"
-  },
-  "ma_crop3d_spider": {
-   "textures": "textures/blocks/ma_crop3d_spider"
-  },
-  "ma_crop3d_creeper": {
-   "textures": "textures/blocks/ma_crop3d_creeper"
-  },
-  "ma_crop3d_slime": {
-   "textures": "textures/blocks/ma_crop3d_slime"
-  },
-  "ma_crop3d_enderman": {
-   "textures": "textures/blocks/ma_crop3d_enderman"
-  },
-  "ma_crop3d_blaze": {
-   "textures": "textures/blocks/ma_crop3d_blaze"
-  },
-  "ma_crop3d_ghast": {
-   "textures": "textures/blocks/ma_crop3d_ghast"
-  },
-  "ma_crop3d_stone": {
-   "textures": "textures/blocks/ma_crop3d_stone"
-  },
-  "ma_crop3d_redstone": {
-   "textures": "textures/blocks/ma_crop3d_redstone"
-  },
-  "ma_crop3d_emerald": {
-   "textures": "textures/blocks/ma_crop3d_emerald"
-  },
-  "ma_crop3d_lapis": {
-   "textures": "textures/blocks/ma_crop3d_lapis"
-  },
-  "ma_crop3d_ocean": {
-   "textures": "textures/blocks/ma_crop3d_ocean"
-  },
-  "ma_crop3d_glowstone": {
-   "textures": "textures/blocks/ma_crop3d_glowstone"
-  },
-  "ma_crop3d_bone": {
-   "textures": "textures/blocks/ma_crop3d_bone"
-  },
-  "ma_crop3d_dye": {
-   "textures": "textures/blocks/ma_crop3d_dye"
-  },
-  "ma_crop3d_netherite": {
-   "textures": "textures/blocks/ma_crop3d_netherite"
-  },
-  "ma_crop3d_witch": {
-   "textures": "textures/blocks/ma_crop3d_witch"
-  },
-  "ma_crop3d_drowned": {
-   "textures": "textures/blocks/ma_crop3d_drowned"
-  },
-  "ma_crop3d_husk": {
-   "textures": "textures/blocks/ma_crop3d_husk"
-  },
-  "ma_crop3d_stray": {
-   "textures": "textures/blocks/ma_crop3d_stray"
-  },
-  "ma_crop3d_wither_skeleton": {
-   "textures": "textures/blocks/ma_crop3d_wither_skeleton"
-  },
-  "ma_crop3d_magma_cube": {
-   "textures": "textures/blocks/ma_crop3d_magma_cube"
-  },
-  "ma_crop3d_phantom": {
-   "textures": "textures/blocks/ma_crop3d_phantom"
-  },
-  "ma_crop3d_shulker": {
-   "textures": "textures/blocks/ma_crop3d_shulker"
-  },
-  "ma_crop3d_guardian": {
-   "textures": "textures/blocks/ma_crop3d_guardian"
-  },
-  "ma_crop3d_breeze": {
-   "textures": "textures/blocks/ma_crop3d_breeze"
-  },
-  "ma_crop3d_bogged": {
-   "textures": "textures/blocks/ma_crop3d_bogged"
-  },
-  "ma_crop3d_warden": {
-   "textures": "textures/blocks/ma_crop3d_warden"
-  },
-  "ma_crop3d_hoglin": {
-   "textures": "textures/blocks/ma_crop3d_hoglin"
-  },
-  "ma_crop3d_zombified_piglin": {
-   "textures": "textures/blocks/ma_crop3d_zombified_piglin"
-  },
-  "ma_crop3d_wither": {
-   "textures": "textures/blocks/ma_crop3d_wither"
-  },
-  "ma_crop3d_ender_dragon": {
-   "textures": "textures/blocks/ma_crop3d_ender_dragon"
-  },
-  "ma_crop3d_cow": {
-   "textures": "textures/blocks/ma_crop3d_cow"
-  },
-  "ma_crop3d_pig": {
-   "textures": "textures/blocks/ma_crop3d_pig"
-  },
-  "ma_crop3d_sheep": {
-   "textures": "textures/blocks/ma_crop3d_sheep"
-  },
-  "ma_crop3d_chicken": {
-   "textures": "textures/blocks/ma_crop3d_chicken"
-  },
-  "ma_crop3d_rabbit": {
-   "textures": "textures/blocks/ma_crop3d_rabbit"
-  },
-  "ma_crop3d_squid": {
-   "textures": "textures/blocks/ma_crop3d_squid"
-  },
-  "ma_crop3d_glow_squid": {
-   "textures": "textures/blocks/ma_crop3d_glow_squid"
-  },
-  "ma_crop3d_turtle": {
-   "textures": "textures/blocks/ma_crop3d_turtle"
-  },
-  "ma_crop3d_bee": {
-   "textures": "textures/blocks/ma_crop3d_bee"
-  },
-  "ma_crop3d_frog": {
-   "textures": "textures/blocks/ma_crop3d_frog"
-  },
-  "ma_crop3d_panda": {
-   "textures": "textures/blocks/ma_crop3d_panda"
-  },
-  "ma_crop3d_polar_bear": {
-   "textures": "textures/blocks/ma_crop3d_polar_bear"
-  },
-  "ma_crop3d_iron_golem": {
-   "textures": "textures/blocks/ma_crop3d_iron_golem"
-  },
-  "ma_crop3d_snow_golem": {
-   "textures": "textures/blocks/ma_crop3d_snow_golem"
-  },
-  "ma_crop3d_sniffer": {
-   "textures": "textures/blocks/ma_crop3d_sniffer"
-  },
-  "ma_crop3d_armadillo": {
-   "textures": "textures/blocks/ma_crop3d_armadillo"
-  },
-  "ma_crop3d_strider": {
-   "textures": "textures/blocks/ma_crop3d_strider"
-  },
-  "ma_crop3d_mooshroom": {
-   "textures": "textures/blocks/ma_crop3d_mooshroom"
-  },
-  "ma_crop3d_vindicator": {
-   "textures": "textures/blocks/ma_crop3d_vindicator"
-  },
-  "ma_crop3d_evoker": {
-   "textures": "textures/blocks/ma_crop3d_evoker"
-  },
-  "ma_crop3d_pillager": {
-   "textures": "textures/blocks/ma_crop3d_pillager"
-  },
-  "ma_crop_nether_4": {
-   "textures": "textures/blocks/ma_crop_nether_4"
-  },
-  "ma_crop_nether_5": {
-   "textures": "textures/blocks/ma_crop_nether_5"
-  },
-  "ma_crop_nether_6": {
-   "textures": "textures/blocks/ma_crop_nether_6"
-  },
-  "ma_crop_nether_7": {
-   "textures": "textures/blocks/ma_crop_nether_7"
-  },
-  "ma_crop_end_4": {
-   "textures": "textures/blocks/ma_crop_end_4"
-  },
-  "ma_crop_end_5": {
-   "textures": "textures/blocks/ma_crop_end_5"
-  },
-  "ma_crop_end_6": {
-   "textures": "textures/blocks/ma_crop_end_6"
-  },
-  "ma_crop_end_7": {
-   "textures": "textures/blocks/ma_crop_end_7"
-  },
-  "ma_crop_bone_4": {
-   "textures": "textures/blocks/ma_crop_bone_4"
-  },
-  "ma_crop_bone_5": {
-   "textures": "textures/blocks/ma_crop_bone_5"
-  },
-  "ma_crop_bone_6": {
-   "textures": "textures/blocks/ma_crop_bone_6"
-  },
-  "ma_crop_bone_7": {
-   "textures": "textures/blocks/ma_crop_bone_7"
-  },
-  "ma_crop_dye_4": {
-   "textures": "textures/blocks/ma_crop_dye_4"
-  },
-  "ma_crop_dye_5": {
-   "textures": "textures/blocks/ma_crop_dye_5"
-  },
-  "ma_crop_dye_6": {
-   "textures": "textures/blocks/ma_crop_dye_6"
-  },
-  "ma_crop_dye_7": {
-   "textures": "textures/blocks/ma_crop_dye_7"
-  },
-  "ma_crop_ocean_4": {
-   "textures": "textures/blocks/ma_crop_ocean_4"
-  },
-  "ma_crop_ocean_5": {
-   "textures": "textures/blocks/ma_crop_ocean_5"
-  },
-  "ma_crop_ocean_6": {
-   "textures": "textures/blocks/ma_crop_ocean_6"
-  },
-  "ma_crop_ocean_7": {
-   "textures": "textures/blocks/ma_crop_ocean_7"
-  },
-  "ma_crop_stone_4": {
-   "textures": "textures/blocks/ma_crop_stone_4"
-  },
-  "ma_crop_stone_5": {
-   "textures": "textures/blocks/ma_crop_stone_5"
-  },
-  "ma_crop_stone_6": {
-   "textures": "textures/blocks/ma_crop_stone_6"
-  },
-  "ma_crop_stone_7": {
-   "textures": "textures/blocks/ma_crop_stone_7"
-  },
-  "ma_crop_netherite_4": {
-   "textures": "textures/blocks/ma_crop_netherite_4"
-  },
-  "ma_crop_netherite_5": {
-   "textures": "textures/blocks/ma_crop_netherite_5"
-  },
-  "ma_crop_netherite_6": {
-   "textures": "textures/blocks/ma_crop_netherite_6"
-  },
-  "ma_crop_netherite_7": {
-   "textures": "textures/blocks/ma_crop_netherite_7"
-  },
-  "ma_crop_glowstone_4": {
-   "textures": "textures/blocks/ma_crop_glowstone_4"
-  },
-  "ma_crop_glowstone_5": {
-   "textures": "textures/blocks/ma_crop_glowstone_5"
-  },
-  "ma_crop_glowstone_6": {
-   "textures": "textures/blocks/ma_crop_glowstone_6"
-  },
-  "ma_crop_glowstone_7": {
-   "textures": "textures/blocks/ma_crop_glowstone_7"
-  },
-  "ma_crop_redstone_4": {
-   "textures": "textures/blocks/ma_crop_redstone_4"
-  },
-  "ma_crop_redstone_5": {
-   "textures": "textures/blocks/ma_crop_redstone_5"
-  },
-  "ma_crop_redstone_6": {
-   "textures": "textures/blocks/ma_crop_redstone_6"
-  },
-  "ma_crop_redstone_7": {
-   "textures": "textures/blocks/ma_crop_redstone_7"
-  },
-  "ma_crop_quartz_4": {
-   "textures": "textures/blocks/ma_crop_quartz_4"
-  },
-  "ma_crop_quartz_5": {
-   "textures": "textures/blocks/ma_crop_quartz_5"
-  },
-  "ma_crop_quartz_6": {
-   "textures": "textures/blocks/ma_crop_quartz_6"
-  },
-  "ma_crop_quartz_7": {
-   "textures": "textures/blocks/ma_crop_quartz_7"
-  },
-  "ma_crop_lapis_4": {
-   "textures": "textures/blocks/ma_crop_lapis_4"
-  },
-  "ma_crop_lapis_5": {
-   "textures": "textures/blocks/ma_crop_lapis_5"
-  },
-  "ma_crop_lapis_6": {
-   "textures": "textures/blocks/ma_crop_lapis_6"
-  },
-  "ma_crop_lapis_7": {
-   "textures": "textures/blocks/ma_crop_lapis_7"
-  },
-  "ma_crop_emerald_4": {
-   "textures": "textures/blocks/ma_crop_emerald_4"
-  },
-  "ma_crop_emerald_5": {
-   "textures": "textures/blocks/ma_crop_emerald_5"
-  },
-  "ma_crop_emerald_6": {
-   "textures": "textures/blocks/ma_crop_emerald_6"
-  },
-  "ma_crop_emerald_7": {
-   "textures": "textures/blocks/ma_crop_emerald_7"
-  },
-  "ma_crop_diamond_4": {
-   "textures": "textures/blocks/ma_crop_diamond_4"
-  },
-  "ma_crop_diamond_5": {
-   "textures": "textures/blocks/ma_crop_diamond_5"
-  },
-  "ma_crop_diamond_6": {
-   "textures": "textures/blocks/ma_crop_diamond_6"
-  },
-  "ma_crop_diamond_7": {
-   "textures": "textures/blocks/ma_crop_diamond_7"
-  },
-  "ma_crop_copper_4": {
-   "textures": "textures/blocks/ma_crop_copper_4"
-  },
-  "ma_crop_copper_5": {
-   "textures": "textures/blocks/ma_crop_copper_5"
-  },
-  "ma_crop_copper_6": {
-   "textures": "textures/blocks/ma_crop_copper_6"
-  },
-  "ma_crop_copper_7": {
-   "textures": "textures/blocks/ma_crop_copper_7"
-  },
-  "ma_crop_gold_4": {
-   "textures": "textures/blocks/ma_crop_gold_4"
-  },
-  "ma_crop_gold_5": {
-   "textures": "textures/blocks/ma_crop_gold_5"
-  },
-  "ma_crop_gold_6": {
-   "textures": "textures/blocks/ma_crop_gold_6"
-  },
-  "ma_crop_gold_7": {
-   "textures": "textures/blocks/ma_crop_gold_7"
-  },
-  "ma_crop_iron_4": {
-   "textures": "textures/blocks/ma_crop_iron_4"
-  },
-  "ma_crop_iron_5": {
-   "textures": "textures/blocks/ma_crop_iron_5"
-  },
-  "ma_crop_iron_6": {
-   "textures": "textures/blocks/ma_crop_iron_6"
-  },
-  "ma_crop_iron_7": {
-   "textures": "textures/blocks/ma_crop_iron_7"
-  },
-  "ma_crop_coal_4": {
-   "textures": "textures/blocks/ma_crop_coal_4"
-  },
-  "ma_crop_coal_5": {
-   "textures": "textures/blocks/ma_crop_coal_5"
-  },
-  "ma_crop_coal_6": {
-   "textures": "textures/blocks/ma_crop_coal_6"
-  },
-  "ma_crop_coal_7": {
-   "textures": "textures/blocks/ma_crop_coal_7"
-  },
-  "ma_crop_nature_4": {
-   "textures": "textures/blocks/ma_crop_nature_4"
-  },
-  "ma_crop_nature_5": {
-   "textures": "textures/blocks/ma_crop_nature_5"
-  },
-  "ma_crop_nature_6": {
-   "textures": "textures/blocks/ma_crop_nature_6"
-  },
-  "ma_crop_nature_7": {
-   "textures": "textures/blocks/ma_crop_nature_7"
-  },
-  "ma_crop_inferium_4": {
-   "textures": "textures/blocks/ma_crop_inferium_4"
-  },
-  "ma_crop_inferium_5": {
-   "textures": "textures/blocks/ma_crop_inferium_5"
-  },
-  "ma_crop_inferium_6": {
-   "textures": "textures/blocks/ma_crop_inferium_6"
-  },
-  "ma_crop_inferium_7": {
-   "textures": "textures/blocks/ma_crop_inferium_7"
-  },
-  "ma_crop_zombified_piglin_4": {
-   "textures": "textures/blocks/ma_crop_zombified_piglin_4"
-  },
-  "ma_crop_zombified_piglin_5": {
-   "textures": "textures/blocks/ma_crop_zombified_piglin_5"
-  },
-  "ma_crop_zombified_piglin_6": {
-   "textures": "textures/blocks/ma_crop_zombified_piglin_6"
-  },
-  "ma_crop_zombified_piglin_7": {
-   "textures": "textures/blocks/ma_crop_zombified_piglin_7"
-  },
-  "ma_crop_zombie_4": {
-   "textures": "textures/blocks/ma_crop_zombie_4"
-  },
-  "ma_crop_zombie_5": {
-   "textures": "textures/blocks/ma_crop_zombie_5"
-  },
-  "ma_crop_zombie_6": {
-   "textures": "textures/blocks/ma_crop_zombie_6"
-  },
-  "ma_crop_zombie_7": {
-   "textures": "textures/blocks/ma_crop_zombie_7"
-  },
-  "ma_crop_wither_skeleton_4": {
-   "textures": "textures/blocks/ma_crop_wither_skeleton_4"
-  },
-  "ma_crop_wither_skeleton_5": {
-   "textures": "textures/blocks/ma_crop_wither_skeleton_5"
-  },
-  "ma_crop_wither_skeleton_6": {
-   "textures": "textures/blocks/ma_crop_wither_skeleton_6"
-  },
-  "ma_crop_wither_skeleton_7": {
-   "textures": "textures/blocks/ma_crop_wither_skeleton_7"
-  },
-  "ma_crop_wither_4": {
-   "textures": "textures/blocks/ma_crop_wither_4"
-  },
-  "ma_crop_wither_5": {
-   "textures": "textures/blocks/ma_crop_wither_5"
-  },
-  "ma_crop_wither_6": {
-   "textures": "textures/blocks/ma_crop_wither_6"
-  },
-  "ma_crop_wither_7": {
-   "textures": "textures/blocks/ma_crop_wither_7"
-  },
-  "ma_crop_witch_4": {
-   "textures": "textures/blocks/ma_crop_witch_4"
-  },
-  "ma_crop_witch_5": {
-   "textures": "textures/blocks/ma_crop_witch_5"
-  },
-  "ma_crop_witch_6": {
-   "textures": "textures/blocks/ma_crop_witch_6"
-  },
-  "ma_crop_witch_7": {
-   "textures": "textures/blocks/ma_crop_witch_7"
-  },
-  "ma_crop_warden_4": {
-   "textures": "textures/blocks/ma_crop_warden_4"
-  },
-  "ma_crop_warden_5": {
-   "textures": "textures/blocks/ma_crop_warden_5"
-  },
-  "ma_crop_warden_6": {
-   "textures": "textures/blocks/ma_crop_warden_6"
-  },
-  "ma_crop_warden_7": {
-   "textures": "textures/blocks/ma_crop_warden_7"
-  },
-  "ma_crop_vindicator_4": {
-   "textures": "textures/blocks/ma_crop_vindicator_4"
-  },
-  "ma_crop_vindicator_5": {
-   "textures": "textures/blocks/ma_crop_vindicator_5"
-  },
-  "ma_crop_vindicator_6": {
-   "textures": "textures/blocks/ma_crop_vindicator_6"
-  },
-  "ma_crop_vindicator_7": {
-   "textures": "textures/blocks/ma_crop_vindicator_7"
-  },
-  "ma_crop_strider_4": {
-   "textures": "textures/blocks/ma_crop_strider_4"
-  },
-  "ma_crop_strider_5": {
-   "textures": "textures/blocks/ma_crop_strider_5"
-  },
-  "ma_crop_strider_6": {
-   "textures": "textures/blocks/ma_crop_strider_6"
-  },
-  "ma_crop_strider_7": {
-   "textures": "textures/blocks/ma_crop_strider_7"
-  },
-  "ma_crop_stray_4": {
-   "textures": "textures/blocks/ma_crop_stray_4"
-  },
-  "ma_crop_stray_5": {
-   "textures": "textures/blocks/ma_crop_stray_5"
-  },
-  "ma_crop_stray_6": {
-   "textures": "textures/blocks/ma_crop_stray_6"
-  },
-  "ma_crop_stray_7": {
-   "textures": "textures/blocks/ma_crop_stray_7"
-  },
-  "ma_crop_spider_4": {
-   "textures": "textures/blocks/ma_crop_spider_4"
-  },
-  "ma_crop_spider_5": {
-   "textures": "textures/blocks/ma_crop_spider_5"
-  },
-  "ma_crop_spider_6": {
-   "textures": "textures/blocks/ma_crop_spider_6"
-  },
-  "ma_crop_spider_7": {
-   "textures": "textures/blocks/ma_crop_spider_7"
-  },
-  "ma_crop_slime_4": {
-   "textures": "textures/blocks/ma_crop_slime_4"
-  },
-  "ma_crop_slime_5": {
-   "textures": "textures/blocks/ma_crop_slime_5"
-  },
-  "ma_crop_slime_6": {
-   "textures": "textures/blocks/ma_crop_slime_6"
-  },
-  "ma_crop_slime_7": {
-   "textures": "textures/blocks/ma_crop_slime_7"
-  },
-  "ma_crop_skeleton_4": {
-   "textures": "textures/blocks/ma_crop_skeleton_4"
-  },
-  "ma_crop_skeleton_5": {
-   "textures": "textures/blocks/ma_crop_skeleton_5"
-  },
-  "ma_crop_skeleton_6": {
-   "textures": "textures/blocks/ma_crop_skeleton_6"
-  },
-  "ma_crop_skeleton_7": {
-   "textures": "textures/blocks/ma_crop_skeleton_7"
-  },
-  "ma_crop_shulker_4": {
-   "textures": "textures/blocks/ma_crop_shulker_4"
-  },
-  "ma_crop_shulker_5": {
-   "textures": "textures/blocks/ma_crop_shulker_5"
-  },
-  "ma_crop_shulker_6": {
-   "textures": "textures/blocks/ma_crop_shulker_6"
-  },
-  "ma_crop_shulker_7": {
-   "textures": "textures/blocks/ma_crop_shulker_7"
-  },
-  "ma_crop_pillager_4": {
-   "textures": "textures/blocks/ma_crop_pillager_4"
-  },
-  "ma_crop_pillager_5": {
-   "textures": "textures/blocks/ma_crop_pillager_5"
-  },
-  "ma_crop_pillager_6": {
-   "textures": "textures/blocks/ma_crop_pillager_6"
-  },
-  "ma_crop_pillager_7": {
-   "textures": "textures/blocks/ma_crop_pillager_7"
-  },
-  "ma_crop_phantom_4": {
-   "textures": "textures/blocks/ma_crop_phantom_4"
-  },
-  "ma_crop_phantom_5": {
-   "textures": "textures/blocks/ma_crop_phantom_5"
-  },
-  "ma_crop_phantom_6": {
-   "textures": "textures/blocks/ma_crop_phantom_6"
-  },
-  "ma_crop_phantom_7": {
-   "textures": "textures/blocks/ma_crop_phantom_7"
-  },
-  "ma_crop_magma_cube_4": {
-   "textures": "textures/blocks/ma_crop_magma_cube_4"
-  },
-  "ma_crop_magma_cube_5": {
-   "textures": "textures/blocks/ma_crop_magma_cube_5"
-  },
-  "ma_crop_magma_cube_6": {
-   "textures": "textures/blocks/ma_crop_magma_cube_6"
-  },
-  "ma_crop_magma_cube_7": {
-   "textures": "textures/blocks/ma_crop_magma_cube_7"
-  },
-  "ma_crop_husk_4": {
-   "textures": "textures/blocks/ma_crop_husk_4"
-  },
-  "ma_crop_husk_5": {
-   "textures": "textures/blocks/ma_crop_husk_5"
-  },
-  "ma_crop_husk_6": {
-   "textures": "textures/blocks/ma_crop_husk_6"
-  },
-  "ma_crop_husk_7": {
-   "textures": "textures/blocks/ma_crop_husk_7"
-  },
-  "ma_crop_hoglin_4": {
-   "textures": "textures/blocks/ma_crop_hoglin_4"
-  },
-  "ma_crop_hoglin_5": {
-   "textures": "textures/blocks/ma_crop_hoglin_5"
-  },
-  "ma_crop_hoglin_6": {
-   "textures": "textures/blocks/ma_crop_hoglin_6"
-  },
-  "ma_crop_hoglin_7": {
-   "textures": "textures/blocks/ma_crop_hoglin_7"
-  },
-  "ma_crop_guardian_4": {
-   "textures": "textures/blocks/ma_crop_guardian_4"
-  },
-  "ma_crop_guardian_5": {
-   "textures": "textures/blocks/ma_crop_guardian_5"
-  },
-  "ma_crop_guardian_6": {
-   "textures": "textures/blocks/ma_crop_guardian_6"
-  },
-  "ma_crop_guardian_7": {
-   "textures": "textures/blocks/ma_crop_guardian_7"
-  },
-  "ma_crop_ghast_4": {
-   "textures": "textures/blocks/ma_crop_ghast_4"
-  },
-  "ma_crop_ghast_5": {
-   "textures": "textures/blocks/ma_crop_ghast_5"
-  },
-  "ma_crop_ghast_6": {
-   "textures": "textures/blocks/ma_crop_ghast_6"
-  },
-  "ma_crop_ghast_7": {
-   "textures": "textures/blocks/ma_crop_ghast_7"
-  },
-  "ma_crop_evoker_4": {
-   "textures": "textures/blocks/ma_crop_evoker_4"
-  },
-  "ma_crop_evoker_5": {
-   "textures": "textures/blocks/ma_crop_evoker_5"
-  },
-  "ma_crop_evoker_6": {
-   "textures": "textures/blocks/ma_crop_evoker_6"
-  },
-  "ma_crop_evoker_7": {
-   "textures": "textures/blocks/ma_crop_evoker_7"
-  },
-  "ma_crop_enderman_4": {
-   "textures": "textures/blocks/ma_crop_enderman_4"
-  },
-  "ma_crop_enderman_5": {
-   "textures": "textures/blocks/ma_crop_enderman_5"
-  },
-  "ma_crop_enderman_6": {
-   "textures": "textures/blocks/ma_crop_enderman_6"
-  },
-  "ma_crop_enderman_7": {
-   "textures": "textures/blocks/ma_crop_enderman_7"
-  },
-  "ma_crop_ender_dragon_4": {
-   "textures": "textures/blocks/ma_crop_ender_dragon_4"
-  },
-  "ma_crop_ender_dragon_5": {
-   "textures": "textures/blocks/ma_crop_ender_dragon_5"
-  },
-  "ma_crop_ender_dragon_6": {
-   "textures": "textures/blocks/ma_crop_ender_dragon_6"
-  },
-  "ma_crop_ender_dragon_7": {
-   "textures": "textures/blocks/ma_crop_ender_dragon_7"
-  },
-  "ma_crop_drowned_4": {
-   "textures": "textures/blocks/ma_crop_drowned_4"
-  },
-  "ma_crop_drowned_5": {
-   "textures": "textures/blocks/ma_crop_drowned_5"
-  },
-  "ma_crop_drowned_6": {
-   "textures": "textures/blocks/ma_crop_drowned_6"
-  },
-  "ma_crop_drowned_7": {
-   "textures": "textures/blocks/ma_crop_drowned_7"
-  },
-  "ma_crop_creeper_4": {
-   "textures": "textures/blocks/ma_crop_creeper_4"
-  },
-  "ma_crop_creeper_5": {
-   "textures": "textures/blocks/ma_crop_creeper_5"
-  },
-  "ma_crop_creeper_6": {
-   "textures": "textures/blocks/ma_crop_creeper_6"
-  },
-  "ma_crop_creeper_7": {
-   "textures": "textures/blocks/ma_crop_creeper_7"
-  },
-  "ma_crop_breeze_4": {
-   "textures": "textures/blocks/ma_crop_breeze_4"
-  },
-  "ma_crop_breeze_5": {
-   "textures": "textures/blocks/ma_crop_breeze_5"
-  },
-  "ma_crop_breeze_6": {
-   "textures": "textures/blocks/ma_crop_breeze_6"
-  },
-  "ma_crop_breeze_7": {
-   "textures": "textures/blocks/ma_crop_breeze_7"
-  },
-  "ma_crop_bogged_4": {
-   "textures": "textures/blocks/ma_crop_bogged_4"
-  },
-  "ma_crop_bogged_5": {
-   "textures": "textures/blocks/ma_crop_bogged_5"
-  },
-  "ma_crop_bogged_6": {
-   "textures": "textures/blocks/ma_crop_bogged_6"
-  },
-  "ma_crop_bogged_7": {
-   "textures": "textures/blocks/ma_crop_bogged_7"
-  },
-  "ma_crop_blaze_4": {
-   "textures": "textures/blocks/ma_crop_blaze_4"
-  },
-  "ma_crop_blaze_5": {
-   "textures": "textures/blocks/ma_crop_blaze_5"
-  },
-  "ma_crop_blaze_6": {
-   "textures": "textures/blocks/ma_crop_blaze_6"
-  },
-  "ma_crop_blaze_7": {
-   "textures": "textures/blocks/ma_crop_blaze_7"
-  },
-  "ma_crop_turtle_4": {
-   "textures": "textures/blocks/ma_crop_turtle_4"
-  },
-  "ma_crop_turtle_5": {
-   "textures": "textures/blocks/ma_crop_turtle_5"
-  },
-  "ma_crop_turtle_6": {
-   "textures": "textures/blocks/ma_crop_turtle_6"
-  },
-  "ma_crop_turtle_7": {
-   "textures": "textures/blocks/ma_crop_turtle_7"
-  },
-  "ma_crop_squid_4": {
-   "textures": "textures/blocks/ma_crop_squid_4"
-  },
-  "ma_crop_squid_5": {
-   "textures": "textures/blocks/ma_crop_squid_5"
-  },
-  "ma_crop_squid_6": {
-   "textures": "textures/blocks/ma_crop_squid_6"
-  },
-  "ma_crop_squid_7": {
-   "textures": "textures/blocks/ma_crop_squid_7"
-  },
-  "ma_crop_snow_golem_4": {
-   "textures": "textures/blocks/ma_crop_snow_golem_4"
-  },
-  "ma_crop_snow_golem_5": {
-   "textures": "textures/blocks/ma_crop_snow_golem_5"
-  },
-  "ma_crop_snow_golem_6": {
-   "textures": "textures/blocks/ma_crop_snow_golem_6"
-  },
-  "ma_crop_snow_golem_7": {
-   "textures": "textures/blocks/ma_crop_snow_golem_7"
-  },
-  "ma_crop_sniffer_4": {
-   "textures": "textures/blocks/ma_crop_sniffer_4"
-  },
-  "ma_crop_sniffer_5": {
-   "textures": "textures/blocks/ma_crop_sniffer_5"
-  },
-  "ma_crop_sniffer_6": {
-   "textures": "textures/blocks/ma_crop_sniffer_6"
-  },
-  "ma_crop_sniffer_7": {
-   "textures": "textures/blocks/ma_crop_sniffer_7"
-  },
-  "ma_crop_sheep_4": {
-   "textures": "textures/blocks/ma_crop_sheep_4"
-  },
-  "ma_crop_sheep_5": {
-   "textures": "textures/blocks/ma_crop_sheep_5"
-  },
-  "ma_crop_sheep_6": {
-   "textures": "textures/blocks/ma_crop_sheep_6"
-  },
-  "ma_crop_sheep_7": {
-   "textures": "textures/blocks/ma_crop_sheep_7"
-  },
-  "ma_crop_rabbit_4": {
-   "textures": "textures/blocks/ma_crop_rabbit_4"
-  },
-  "ma_crop_rabbit_5": {
-   "textures": "textures/blocks/ma_crop_rabbit_5"
-  },
-  "ma_crop_rabbit_6": {
-   "textures": "textures/blocks/ma_crop_rabbit_6"
-  },
-  "ma_crop_rabbit_7": {
-   "textures": "textures/blocks/ma_crop_rabbit_7"
-  },
-  "ma_crop_polar_bear_4": {
-   "textures": "textures/blocks/ma_crop_polar_bear_4"
-  },
-  "ma_crop_polar_bear_5": {
-   "textures": "textures/blocks/ma_crop_polar_bear_5"
-  },
-  "ma_crop_polar_bear_6": {
-   "textures": "textures/blocks/ma_crop_polar_bear_6"
-  },
-  "ma_crop_polar_bear_7": {
-   "textures": "textures/blocks/ma_crop_polar_bear_7"
-  },
-  "ma_crop_pig_4": {
-   "textures": "textures/blocks/ma_crop_pig_4"
-  },
-  "ma_crop_pig_5": {
-   "textures": "textures/blocks/ma_crop_pig_5"
-  },
-  "ma_crop_pig_6": {
-   "textures": "textures/blocks/ma_crop_pig_6"
-  },
-  "ma_crop_pig_7": {
-   "textures": "textures/blocks/ma_crop_pig_7"
-  },
-  "ma_crop_panda_4": {
-   "textures": "textures/blocks/ma_crop_panda_4"
-  },
-  "ma_crop_panda_5": {
-   "textures": "textures/blocks/ma_crop_panda_5"
-  },
-  "ma_crop_panda_6": {
-   "textures": "textures/blocks/ma_crop_panda_6"
-  },
-  "ma_crop_panda_7": {
-   "textures": "textures/blocks/ma_crop_panda_7"
-  },
-  "ma_crop_mooshroom_4": {
-   "textures": "textures/blocks/ma_crop_mooshroom_4"
-  },
-  "ma_crop_mooshroom_5": {
-   "textures": "textures/blocks/ma_crop_mooshroom_5"
-  },
-  "ma_crop_mooshroom_6": {
-   "textures": "textures/blocks/ma_crop_mooshroom_6"
-  },
-  "ma_crop_mooshroom_7": {
-   "textures": "textures/blocks/ma_crop_mooshroom_7"
-  },
-  "ma_crop_iron_golem_4": {
-   "textures": "textures/blocks/ma_crop_iron_golem_4"
-  },
-  "ma_crop_iron_golem_5": {
-   "textures": "textures/blocks/ma_crop_iron_golem_5"
-  },
-  "ma_crop_iron_golem_6": {
-   "textures": "textures/blocks/ma_crop_iron_golem_6"
-  },
-  "ma_crop_iron_golem_7": {
-   "textures": "textures/blocks/ma_crop_iron_golem_7"
-  },
-  "ma_crop_glow_squid_4": {
-   "textures": "textures/blocks/ma_crop_glow_squid_4"
-  },
-  "ma_crop_glow_squid_5": {
-   "textures": "textures/blocks/ma_crop_glow_squid_5"
-  },
-  "ma_crop_glow_squid_6": {
-   "textures": "textures/blocks/ma_crop_glow_squid_6"
-  },
-  "ma_crop_glow_squid_7": {
-   "textures": "textures/blocks/ma_crop_glow_squid_7"
-  },
-  "ma_crop_frog_4": {
-   "textures": "textures/blocks/ma_crop_frog_4"
-  },
-  "ma_crop_frog_5": {
-   "textures": "textures/blocks/ma_crop_frog_5"
-  },
-  "ma_crop_frog_6": {
-   "textures": "textures/blocks/ma_crop_frog_6"
-  },
-  "ma_crop_frog_7": {
-   "textures": "textures/blocks/ma_crop_frog_7"
-  },
-  "ma_crop_cow_4": {
-   "textures": "textures/blocks/ma_crop_cow_4"
-  },
-  "ma_crop_cow_5": {
-   "textures": "textures/blocks/ma_crop_cow_5"
-  },
-  "ma_crop_cow_6": {
-   "textures": "textures/blocks/ma_crop_cow_6"
-  },
-  "ma_crop_cow_7": {
-   "textures": "textures/blocks/ma_crop_cow_7"
-  },
-  "ma_crop_chicken_4": {
-   "textures": "textures/blocks/ma_crop_chicken_4"
-  },
-  "ma_crop_chicken_5": {
-   "textures": "textures/blocks/ma_crop_chicken_5"
-  },
-  "ma_crop_chicken_6": {
-   "textures": "textures/blocks/ma_crop_chicken_6"
-  },
-  "ma_crop_chicken_7": {
-   "textures": "textures/blocks/ma_crop_chicken_7"
-  },
-  "ma_crop_bee_4": {
-   "textures": "textures/blocks/ma_crop_bee_4"
-  },
-  "ma_crop_bee_5": {
-   "textures": "textures/blocks/ma_crop_bee_5"
-  },
-  "ma_crop_bee_6": {
-   "textures": "textures/blocks/ma_crop_bee_6"
-  },
-  "ma_crop_bee_7": {
-   "textures": "textures/blocks/ma_crop_bee_7"
-  },
-  "ma_crop_armadillo_4": {
-   "textures": "textures/blocks/ma_crop_armadillo_4"
-  },
-  "ma_crop_armadillo_5": {
-   "textures": "textures/blocks/ma_crop_armadillo_5"
-  },
-  "ma_crop_armadillo_6": {
-   "textures": "textures/blocks/ma_crop_armadillo_6"
-  },
-  "ma_crop_armadillo_7": {
-   "textures": "textures/blocks/ma_crop_armadillo_7"
-  },
-  "ma_crop_dirt_0": {
-   "textures": "textures/blocks/ma_crop_dirt_0"
-  },
-  "ma_crop_dirt_1": {
-   "textures": "textures/blocks/ma_crop_dirt_1"
-  },
-  "ma_crop_dirt_2": {
-   "textures": "textures/blocks/ma_crop_dirt_2"
-  },
-  "ma_crop_dirt_3": {
-   "textures": "textures/blocks/ma_crop_dirt_3"
-  },
-  "ma_crop_dirt_4": {
-   "textures": "textures/blocks/ma_crop_dirt_4"
-  },
-  "ma_crop_dirt_5": {
-   "textures": "textures/blocks/ma_crop_dirt_5"
-  },
-  "ma_crop_dirt_6": {
-   "textures": "textures/blocks/ma_crop_dirt_6"
-  },
-  "ma_crop_dirt_7": {
-   "textures": "textures/blocks/ma_crop_dirt_7"
-  },
-  "ma_bonsai_ma_dirt": {
-   "textures": "textures/blocks/ma_bonsai_ma_dirt"
-  },
-  "ma_crop3d_dirt": {
-   "textures": "textures/blocks/ma_crop3d_dirt"
-  },
-  "ma_crop_sand_0": {
-   "textures": "textures/blocks/ma_crop_sand_0"
-  },
-  "ma_crop_sand_1": {
-   "textures": "textures/blocks/ma_crop_sand_1"
-  },
-  "ma_crop_sand_2": {
-   "textures": "textures/blocks/ma_crop_sand_2"
-  },
-  "ma_crop_sand_3": {
-   "textures": "textures/blocks/ma_crop_sand_3"
-  },
-  "ma_crop_sand_4": {
-   "textures": "textures/blocks/ma_crop_sand_4"
-  },
-  "ma_crop_sand_5": {
-   "textures": "textures/blocks/ma_crop_sand_5"
-  },
-  "ma_crop_sand_6": {
-   "textures": "textures/blocks/ma_crop_sand_6"
-  },
-  "ma_crop_sand_7": {
-   "textures": "textures/blocks/ma_crop_sand_7"
-  },
-  "ma_bonsai_ma_sand": {
-   "textures": "textures/blocks/ma_bonsai_ma_sand"
-  },
-  "ma_crop3d_sand": {
-   "textures": "textures/blocks/ma_crop3d_sand"
-  },
-  "ma_crop_fire_0": {
-   "textures": "textures/blocks/ma_crop_fire_0"
-  },
-  "ma_crop_fire_1": {
-   "textures": "textures/blocks/ma_crop_fire_1"
-  },
-  "ma_crop_fire_2": {
-   "textures": "textures/blocks/ma_crop_fire_2"
-  },
-  "ma_crop_fire_3": {
-   "textures": "textures/blocks/ma_crop_fire_3"
-  },
-  "ma_crop_fire_4": {
-   "textures": "textures/blocks/ma_crop_fire_4"
-  },
-  "ma_crop_fire_5": {
-   "textures": "textures/blocks/ma_crop_fire_5"
-  },
-  "ma_crop_fire_6": {
-   "textures": "textures/blocks/ma_crop_fire_6"
-  },
-  "ma_crop_fire_7": {
-   "textures": "textures/blocks/ma_crop_fire_7"
-  },
-  "ma_bonsai_ma_fire": {
-   "textures": "textures/blocks/ma_bonsai_ma_fire"
-  },
-  "ma_crop3d_fire": {
-   "textures": "textures/blocks/ma_crop3d_fire"
-  },
-  "ma_crop_water_0": {
-   "textures": "textures/blocks/ma_crop_water_0"
-  },
-  "ma_crop_water_1": {
-   "textures": "textures/blocks/ma_crop_water_1"
-  },
-  "ma_crop_water_2": {
-   "textures": "textures/blocks/ma_crop_water_2"
-  },
-  "ma_crop_water_3": {
-   "textures": "textures/blocks/ma_crop_water_3"
-  },
-  "ma_crop_water_4": {
-   "textures": "textures/blocks/ma_crop_water_4"
-  },
-  "ma_crop_water_5": {
-   "textures": "textures/blocks/ma_crop_water_5"
-  },
-  "ma_crop_water_6": {
-   "textures": "textures/blocks/ma_crop_water_6"
-  },
-  "ma_crop_water_7": {
-   "textures": "textures/blocks/ma_crop_water_7"
-  },
-  "ma_bonsai_ma_water": {
-   "textures": "textures/blocks/ma_bonsai_ma_water"
-  },
-  "ma_crop3d_water": {
-   "textures": "textures/blocks/ma_crop3d_water"
-  },
-  "ma_crop_wood_0": {
-   "textures": "textures/blocks/ma_crop_wood_0"
-  },
-  "ma_crop_wood_1": {
-   "textures": "textures/blocks/ma_crop_wood_1"
-  },
-  "ma_crop_wood_2": {
-   "textures": "textures/blocks/ma_crop_wood_2"
-  },
-  "ma_crop_wood_3": {
-   "textures": "textures/blocks/ma_crop_wood_3"
-  },
-  "ma_crop_wood_4": {
-   "textures": "textures/blocks/ma_crop_wood_4"
-  },
-  "ma_crop_wood_5": {
-   "textures": "textures/blocks/ma_crop_wood_5"
-  },
-  "ma_crop_wood_6": {
-   "textures": "textures/blocks/ma_crop_wood_6"
-  },
-  "ma_crop_wood_7": {
-   "textures": "textures/blocks/ma_crop_wood_7"
-  },
-  "ma_bonsai_ma_wood": {
-   "textures": "textures/blocks/ma_bonsai_ma_wood"
-  },
-  "ma_crop3d_wood": {
-   "textures": "textures/blocks/ma_crop3d_wood"
-  },
-  "ma_crop_amethyst_0": {
-   "textures": "textures/blocks/ma_crop_amethyst_0"
-  },
-  "ma_crop_amethyst_1": {
-   "textures": "textures/blocks/ma_crop_amethyst_1"
-  },
-  "ma_crop_amethyst_2": {
-   "textures": "textures/blocks/ma_crop_amethyst_2"
-  },
-  "ma_crop_amethyst_3": {
-   "textures": "textures/blocks/ma_crop_amethyst_3"
-  },
-  "ma_crop_amethyst_4": {
-   "textures": "textures/blocks/ma_crop_amethyst_4"
-  },
-  "ma_crop_amethyst_5": {
-   "textures": "textures/blocks/ma_crop_amethyst_5"
-  },
-  "ma_crop_amethyst_6": {
-   "textures": "textures/blocks/ma_crop_amethyst_6"
-  },
-  "ma_crop_amethyst_7": {
-   "textures": "textures/blocks/ma_crop_amethyst_7"
-  },
-  "ma_bonsai_ma_amethyst": {
-   "textures": "textures/blocks/ma_bonsai_ma_amethyst"
-  },
-  "ma_crop3d_amethyst": {
-   "textures": "textures/blocks/ma_crop3d_amethyst"
-  },
-  "ma_crop_experience_0": {
-   "textures": "textures/blocks/ma_crop_experience_0"
-  },
-  "ma_crop_experience_1": {
-   "textures": "textures/blocks/ma_crop_experience_1"
-  },
-  "ma_crop_experience_2": {
-   "textures": "textures/blocks/ma_crop_experience_2"
-  },
-  "ma_crop_experience_3": {
-   "textures": "textures/blocks/ma_crop_experience_3"
-  },
-  "ma_crop_experience_4": {
-   "textures": "textures/blocks/ma_crop_experience_4"
-  },
-  "ma_crop_experience_5": {
-   "textures": "textures/blocks/ma_crop_experience_5"
-  },
-  "ma_crop_experience_6": {
-   "textures": "textures/blocks/ma_crop_experience_6"
-  },
-  "ma_crop_experience_7": {
-   "textures": "textures/blocks/ma_crop_experience_7"
-  },
-  "ma_bonsai_ma_experience": {
-   "textures": "textures/blocks/ma_bonsai_ma_experience"
-  },
-  "ma_crop3d_experience": {
-   "textures": "textures/blocks/ma_crop3d_experience"
-  },
-  "ma_crop_silicon_0": {
-   "textures": "textures/blocks/ma_crop_silicon_0"
-  },
-  "ma_crop_silicon_1": {
-   "textures": "textures/blocks/ma_crop_silicon_1"
-  },
-  "ma_crop_silicon_2": {
-   "textures": "textures/blocks/ma_crop_silicon_2"
-  },
-  "ma_crop_silicon_3": {
-   "textures": "textures/blocks/ma_crop_silicon_3"
-  },
-  "ma_crop_silicon_4": {
-   "textures": "textures/blocks/ma_crop_silicon_4"
-  },
-  "ma_crop_silicon_5": {
-   "textures": "textures/blocks/ma_crop_silicon_5"
-  },
-  "ma_crop_silicon_6": {
-   "textures": "textures/blocks/ma_crop_silicon_6"
-  },
-  "ma_crop_silicon_7": {
-   "textures": "textures/blocks/ma_crop_silicon_7"
-  },
-  "ma_bonsai_ma_silicon": {
-   "textures": "textures/blocks/ma_bonsai_ma_silicon"
-  },
-  "ma_crop3d_silicon": {
-   "textures": "textures/blocks/ma_crop3d_silicon"
+  "texture_data": {
+    "ma_crop_inferium_0": {
+      "textures": "textures/blocks/ma_crop_inferium_0"
+    },
+    "ma_crop_inferium_1": {
+      "textures": "textures/blocks/ma_crop_inferium_1"
+    },
+    "ma_crop_inferium_2": {
+      "textures": "textures/blocks/ma_crop_inferium_2"
+    },
+    "ma_crop_inferium_3": {
+      "textures": "textures/blocks/ma_crop_inferium_3"
+    },
+    "ma_crop_nature_0": {
+      "textures": "textures/blocks/ma_crop_nature_0"
+    },
+    "ma_crop_nature_1": {
+      "textures": "textures/blocks/ma_crop_nature_1"
+    },
+    "ma_crop_nature_2": {
+      "textures": "textures/blocks/ma_crop_nature_2"
+    },
+    "ma_crop_nature_3": {
+      "textures": "textures/blocks/ma_crop_nature_3"
+    },
+    "ma_crop_coal_0": {
+      "textures": "textures/blocks/ma_crop_coal_0"
+    },
+    "ma_crop_coal_1": {
+      "textures": "textures/blocks/ma_crop_coal_1"
+    },
+    "ma_crop_coal_2": {
+      "textures": "textures/blocks/ma_crop_coal_2"
+    },
+    "ma_crop_coal_3": {
+      "textures": "textures/blocks/ma_crop_coal_3"
+    },
+    "ma_crop_iron_0": {
+      "textures": "textures/blocks/ma_crop_iron_0"
+    },
+    "ma_crop_iron_1": {
+      "textures": "textures/blocks/ma_crop_iron_1"
+    },
+    "ma_crop_iron_2": {
+      "textures": "textures/blocks/ma_crop_iron_2"
+    },
+    "ma_crop_iron_3": {
+      "textures": "textures/blocks/ma_crop_iron_3"
+    },
+    "ma_crop_gold_0": {
+      "textures": "textures/blocks/ma_crop_gold_0"
+    },
+    "ma_crop_gold_1": {
+      "textures": "textures/blocks/ma_crop_gold_1"
+    },
+    "ma_crop_gold_2": {
+      "textures": "textures/blocks/ma_crop_gold_2"
+    },
+    "ma_crop_gold_3": {
+      "textures": "textures/blocks/ma_crop_gold_3"
+    },
+    "ma_crop_copper_0": {
+      "textures": "textures/blocks/ma_crop_copper_0"
+    },
+    "ma_crop_copper_1": {
+      "textures": "textures/blocks/ma_crop_copper_1"
+    },
+    "ma_crop_copper_2": {
+      "textures": "textures/blocks/ma_crop_copper_2"
+    },
+    "ma_crop_copper_3": {
+      "textures": "textures/blocks/ma_crop_copper_3"
+    },
+    "ma_crop_quartz_0": {
+      "textures": "textures/blocks/ma_crop_quartz_0"
+    },
+    "ma_crop_quartz_1": {
+      "textures": "textures/blocks/ma_crop_quartz_1"
+    },
+    "ma_crop_quartz_2": {
+      "textures": "textures/blocks/ma_crop_quartz_2"
+    },
+    "ma_crop_quartz_3": {
+      "textures": "textures/blocks/ma_crop_quartz_3"
+    },
+    "ma_crop_diamond_0": {
+      "textures": "textures/blocks/ma_crop_diamond_0"
+    },
+    "ma_crop_diamond_1": {
+      "textures": "textures/blocks/ma_crop_diamond_1"
+    },
+    "ma_crop_diamond_2": {
+      "textures": "textures/blocks/ma_crop_diamond_2"
+    },
+    "ma_crop_diamond_3": {
+      "textures": "textures/blocks/ma_crop_diamond_3"
+    },
+    "ma_crop_nether_0": {
+      "textures": "textures/blocks/ma_crop_nether_0"
+    },
+    "ma_crop_nether_1": {
+      "textures": "textures/blocks/ma_crop_nether_1"
+    },
+    "ma_crop_nether_2": {
+      "textures": "textures/blocks/ma_crop_nether_2"
+    },
+    "ma_crop_nether_3": {
+      "textures": "textures/blocks/ma_crop_nether_3"
+    },
+    "ma_crop_end_0": {
+      "textures": "textures/blocks/ma_crop_end_0"
+    },
+    "ma_crop_end_1": {
+      "textures": "textures/blocks/ma_crop_end_1"
+    },
+    "ma_crop_end_2": {
+      "textures": "textures/blocks/ma_crop_end_2"
+    },
+    "ma_crop_end_3": {
+      "textures": "textures/blocks/ma_crop_end_3"
+    },
+    "ma_crop_zombie_0": {
+      "textures": "textures/blocks/ma_crop_zombie_0"
+    },
+    "ma_crop_zombie_1": {
+      "textures": "textures/blocks/ma_crop_zombie_1"
+    },
+    "ma_crop_zombie_2": {
+      "textures": "textures/blocks/ma_crop_zombie_2"
+    },
+    "ma_crop_zombie_3": {
+      "textures": "textures/blocks/ma_crop_zombie_3"
+    },
+    "ma_crop_skeleton_0": {
+      "textures": "textures/blocks/ma_crop_skeleton_0"
+    },
+    "ma_crop_skeleton_1": {
+      "textures": "textures/blocks/ma_crop_skeleton_1"
+    },
+    "ma_crop_skeleton_2": {
+      "textures": "textures/blocks/ma_crop_skeleton_2"
+    },
+    "ma_crop_skeleton_3": {
+      "textures": "textures/blocks/ma_crop_skeleton_3"
+    },
+    "ma_crop_spider_0": {
+      "textures": "textures/blocks/ma_crop_spider_0"
+    },
+    "ma_crop_spider_1": {
+      "textures": "textures/blocks/ma_crop_spider_1"
+    },
+    "ma_crop_spider_2": {
+      "textures": "textures/blocks/ma_crop_spider_2"
+    },
+    "ma_crop_spider_3": {
+      "textures": "textures/blocks/ma_crop_spider_3"
+    },
+    "ma_crop_creeper_0": {
+      "textures": "textures/blocks/ma_crop_creeper_0"
+    },
+    "ma_crop_creeper_1": {
+      "textures": "textures/blocks/ma_crop_creeper_1"
+    },
+    "ma_crop_creeper_2": {
+      "textures": "textures/blocks/ma_crop_creeper_2"
+    },
+    "ma_crop_creeper_3": {
+      "textures": "textures/blocks/ma_crop_creeper_3"
+    },
+    "ma_crop_slime_0": {
+      "textures": "textures/blocks/ma_crop_slime_0"
+    },
+    "ma_crop_slime_1": {
+      "textures": "textures/blocks/ma_crop_slime_1"
+    },
+    "ma_crop_slime_2": {
+      "textures": "textures/blocks/ma_crop_slime_2"
+    },
+    "ma_crop_slime_3": {
+      "textures": "textures/blocks/ma_crop_slime_3"
+    },
+    "ma_crop_enderman_0": {
+      "textures": "textures/blocks/ma_crop_enderman_0"
+    },
+    "ma_crop_enderman_1": {
+      "textures": "textures/blocks/ma_crop_enderman_1"
+    },
+    "ma_crop_enderman_2": {
+      "textures": "textures/blocks/ma_crop_enderman_2"
+    },
+    "ma_crop_enderman_3": {
+      "textures": "textures/blocks/ma_crop_enderman_3"
+    },
+    "ma_crop_blaze_0": {
+      "textures": "textures/blocks/ma_crop_blaze_0"
+    },
+    "ma_crop_blaze_1": {
+      "textures": "textures/blocks/ma_crop_blaze_1"
+    },
+    "ma_crop_blaze_2": {
+      "textures": "textures/blocks/ma_crop_blaze_2"
+    },
+    "ma_crop_blaze_3": {
+      "textures": "textures/blocks/ma_crop_blaze_3"
+    },
+    "ma_crop_ghast_0": {
+      "textures": "textures/blocks/ma_crop_ghast_0"
+    },
+    "ma_crop_ghast_1": {
+      "textures": "textures/blocks/ma_crop_ghast_1"
+    },
+    "ma_crop_ghast_2": {
+      "textures": "textures/blocks/ma_crop_ghast_2"
+    },
+    "ma_crop_ghast_3": {
+      "textures": "textures/blocks/ma_crop_ghast_3"
+    },
+    "ma_accel1_front": {
+      "textures": "textures/blocks/ma_accel1_front"
+    },
+    "ma_accel2_front": {
+      "textures": "textures/blocks/ma_accel2_front"
+    },
+    "ma_accel3_front": {
+      "textures": "textures/blocks/ma_accel3_front"
+    },
+    "ma_machine_casing": {
+      "textures": "textures/blocks/ma_machine_casing"
+    },
+    "ma_crop_stone_0": {
+      "textures": "textures/blocks/ma_crop_stone_0"
+    },
+    "ma_crop_stone_1": {
+      "textures": "textures/blocks/ma_crop_stone_1"
+    },
+    "ma_crop_stone_2": {
+      "textures": "textures/blocks/ma_crop_stone_2"
+    },
+    "ma_crop_stone_3": {
+      "textures": "textures/blocks/ma_crop_stone_3"
+    },
+    "ma_crop_redstone_0": {
+      "textures": "textures/blocks/ma_crop_redstone_0"
+    },
+    "ma_crop_redstone_1": {
+      "textures": "textures/blocks/ma_crop_redstone_1"
+    },
+    "ma_crop_redstone_2": {
+      "textures": "textures/blocks/ma_crop_redstone_2"
+    },
+    "ma_crop_redstone_3": {
+      "textures": "textures/blocks/ma_crop_redstone_3"
+    },
+    "ma_crop_emerald_0": {
+      "textures": "textures/blocks/ma_crop_emerald_0"
+    },
+    "ma_crop_emerald_1": {
+      "textures": "textures/blocks/ma_crop_emerald_1"
+    },
+    "ma_crop_emerald_2": {
+      "textures": "textures/blocks/ma_crop_emerald_2"
+    },
+    "ma_crop_emerald_3": {
+      "textures": "textures/blocks/ma_crop_emerald_3"
+    },
+    "ma_crop_lapis_0": {
+      "textures": "textures/blocks/ma_crop_lapis_0"
+    },
+    "ma_crop_lapis_1": {
+      "textures": "textures/blocks/ma_crop_lapis_1"
+    },
+    "ma_crop_lapis_2": {
+      "textures": "textures/blocks/ma_crop_lapis_2"
+    },
+    "ma_crop_lapis_3": {
+      "textures": "textures/blocks/ma_crop_lapis_3"
+    },
+    "ma_crop_ocean_0": {
+      "textures": "textures/blocks/ma_crop_ocean_0"
+    },
+    "ma_crop_ocean_1": {
+      "textures": "textures/blocks/ma_crop_ocean_1"
+    },
+    "ma_crop_ocean_2": {
+      "textures": "textures/blocks/ma_crop_ocean_2"
+    },
+    "ma_crop_ocean_3": {
+      "textures": "textures/blocks/ma_crop_ocean_3"
+    },
+    "ma_crop_glowstone_0": {
+      "textures": "textures/blocks/ma_crop_glowstone_0"
+    },
+    "ma_crop_glowstone_1": {
+      "textures": "textures/blocks/ma_crop_glowstone_1"
+    },
+    "ma_crop_glowstone_2": {
+      "textures": "textures/blocks/ma_crop_glowstone_2"
+    },
+    "ma_crop_glowstone_3": {
+      "textures": "textures/blocks/ma_crop_glowstone_3"
+    },
+    "ma_crop_bone_0": {
+      "textures": "textures/blocks/ma_crop_bone_0"
+    },
+    "ma_crop_bone_1": {
+      "textures": "textures/blocks/ma_crop_bone_1"
+    },
+    "ma_crop_bone_2": {
+      "textures": "textures/blocks/ma_crop_bone_2"
+    },
+    "ma_crop_bone_3": {
+      "textures": "textures/blocks/ma_crop_bone_3"
+    },
+    "ma_crop_dye_0": {
+      "textures": "textures/blocks/ma_crop_dye_0"
+    },
+    "ma_crop_dye_1": {
+      "textures": "textures/blocks/ma_crop_dye_1"
+    },
+    "ma_crop_dye_2": {
+      "textures": "textures/blocks/ma_crop_dye_2"
+    },
+    "ma_crop_dye_3": {
+      "textures": "textures/blocks/ma_crop_dye_3"
+    },
+    "ma_crop_netherite_0": {
+      "textures": "textures/blocks/ma_crop_netherite_0"
+    },
+    "ma_crop_netherite_1": {
+      "textures": "textures/blocks/ma_crop_netherite_1"
+    },
+    "ma_crop_netherite_2": {
+      "textures": "textures/blocks/ma_crop_netherite_2"
+    },
+    "ma_crop_netherite_3": {
+      "textures": "textures/blocks/ma_crop_netherite_3"
+    },
+    "ma_crop_witch_0": {
+      "textures": "textures/blocks/ma_crop_witch_0"
+    },
+    "ma_crop_witch_1": {
+      "textures": "textures/blocks/ma_crop_witch_1"
+    },
+    "ma_crop_witch_2": {
+      "textures": "textures/blocks/ma_crop_witch_2"
+    },
+    "ma_crop_witch_3": {
+      "textures": "textures/blocks/ma_crop_witch_3"
+    },
+    "ma_crop_drowned_0": {
+      "textures": "textures/blocks/ma_crop_drowned_0"
+    },
+    "ma_crop_drowned_1": {
+      "textures": "textures/blocks/ma_crop_drowned_1"
+    },
+    "ma_crop_drowned_2": {
+      "textures": "textures/blocks/ma_crop_drowned_2"
+    },
+    "ma_crop_drowned_3": {
+      "textures": "textures/blocks/ma_crop_drowned_3"
+    },
+    "ma_crop_husk_0": {
+      "textures": "textures/blocks/ma_crop_husk_0"
+    },
+    "ma_crop_husk_1": {
+      "textures": "textures/blocks/ma_crop_husk_1"
+    },
+    "ma_crop_husk_2": {
+      "textures": "textures/blocks/ma_crop_husk_2"
+    },
+    "ma_crop_husk_3": {
+      "textures": "textures/blocks/ma_crop_husk_3"
+    },
+    "ma_crop_stray_0": {
+      "textures": "textures/blocks/ma_crop_stray_0"
+    },
+    "ma_crop_stray_1": {
+      "textures": "textures/blocks/ma_crop_stray_1"
+    },
+    "ma_crop_stray_2": {
+      "textures": "textures/blocks/ma_crop_stray_2"
+    },
+    "ma_crop_stray_3": {
+      "textures": "textures/blocks/ma_crop_stray_3"
+    },
+    "ma_crop_wither_skeleton_0": {
+      "textures": "textures/blocks/ma_crop_wither_skeleton_0"
+    },
+    "ma_crop_wither_skeleton_1": {
+      "textures": "textures/blocks/ma_crop_wither_skeleton_1"
+    },
+    "ma_crop_wither_skeleton_2": {
+      "textures": "textures/blocks/ma_crop_wither_skeleton_2"
+    },
+    "ma_crop_wither_skeleton_3": {
+      "textures": "textures/blocks/ma_crop_wither_skeleton_3"
+    },
+    "ma_crop_magma_cube_0": {
+      "textures": "textures/blocks/ma_crop_magma_cube_0"
+    },
+    "ma_crop_magma_cube_1": {
+      "textures": "textures/blocks/ma_crop_magma_cube_1"
+    },
+    "ma_crop_magma_cube_2": {
+      "textures": "textures/blocks/ma_crop_magma_cube_2"
+    },
+    "ma_crop_magma_cube_3": {
+      "textures": "textures/blocks/ma_crop_magma_cube_3"
+    },
+    "ma_crop_phantom_0": {
+      "textures": "textures/blocks/ma_crop_phantom_0"
+    },
+    "ma_crop_phantom_1": {
+      "textures": "textures/blocks/ma_crop_phantom_1"
+    },
+    "ma_crop_phantom_2": {
+      "textures": "textures/blocks/ma_crop_phantom_2"
+    },
+    "ma_crop_phantom_3": {
+      "textures": "textures/blocks/ma_crop_phantom_3"
+    },
+    "ma_crop_shulker_0": {
+      "textures": "textures/blocks/ma_crop_shulker_0"
+    },
+    "ma_crop_shulker_1": {
+      "textures": "textures/blocks/ma_crop_shulker_1"
+    },
+    "ma_crop_shulker_2": {
+      "textures": "textures/blocks/ma_crop_shulker_2"
+    },
+    "ma_crop_shulker_3": {
+      "textures": "textures/blocks/ma_crop_shulker_3"
+    },
+    "ma_crop_guardian_0": {
+      "textures": "textures/blocks/ma_crop_guardian_0"
+    },
+    "ma_crop_guardian_1": {
+      "textures": "textures/blocks/ma_crop_guardian_1"
+    },
+    "ma_crop_guardian_2": {
+      "textures": "textures/blocks/ma_crop_guardian_2"
+    },
+    "ma_crop_guardian_3": {
+      "textures": "textures/blocks/ma_crop_guardian_3"
+    },
+    "ma_crop_breeze_0": {
+      "textures": "textures/blocks/ma_crop_breeze_0"
+    },
+    "ma_crop_breeze_1": {
+      "textures": "textures/blocks/ma_crop_breeze_1"
+    },
+    "ma_crop_breeze_2": {
+      "textures": "textures/blocks/ma_crop_breeze_2"
+    },
+    "ma_crop_breeze_3": {
+      "textures": "textures/blocks/ma_crop_breeze_3"
+    },
+    "ma_crop_bogged_0": {
+      "textures": "textures/blocks/ma_crop_bogged_0"
+    },
+    "ma_crop_bogged_1": {
+      "textures": "textures/blocks/ma_crop_bogged_1"
+    },
+    "ma_crop_bogged_2": {
+      "textures": "textures/blocks/ma_crop_bogged_2"
+    },
+    "ma_crop_bogged_3": {
+      "textures": "textures/blocks/ma_crop_bogged_3"
+    },
+    "ma_crop_warden_0": {
+      "textures": "textures/blocks/ma_crop_warden_0"
+    },
+    "ma_crop_warden_1": {
+      "textures": "textures/blocks/ma_crop_warden_1"
+    },
+    "ma_crop_warden_2": {
+      "textures": "textures/blocks/ma_crop_warden_2"
+    },
+    "ma_crop_warden_3": {
+      "textures": "textures/blocks/ma_crop_warden_3"
+    },
+    "ma_crop_hoglin_0": {
+      "textures": "textures/blocks/ma_crop_hoglin_0"
+    },
+    "ma_crop_hoglin_1": {
+      "textures": "textures/blocks/ma_crop_hoglin_1"
+    },
+    "ma_crop_hoglin_2": {
+      "textures": "textures/blocks/ma_crop_hoglin_2"
+    },
+    "ma_crop_hoglin_3": {
+      "textures": "textures/blocks/ma_crop_hoglin_3"
+    },
+    "ma_crop_zombified_piglin_0": {
+      "textures": "textures/blocks/ma_crop_zombified_piglin_0"
+    },
+    "ma_crop_zombified_piglin_1": {
+      "textures": "textures/blocks/ma_crop_zombified_piglin_1"
+    },
+    "ma_crop_zombified_piglin_2": {
+      "textures": "textures/blocks/ma_crop_zombified_piglin_2"
+    },
+    "ma_crop_zombified_piglin_3": {
+      "textures": "textures/blocks/ma_crop_zombified_piglin_3"
+    },
+    "ma_crop_wither_0": {
+      "textures": "textures/blocks/ma_crop_wither_0"
+    },
+    "ma_crop_wither_1": {
+      "textures": "textures/blocks/ma_crop_wither_1"
+    },
+    "ma_crop_wither_2": {
+      "textures": "textures/blocks/ma_crop_wither_2"
+    },
+    "ma_crop_wither_3": {
+      "textures": "textures/blocks/ma_crop_wither_3"
+    },
+    "ma_crop_ender_dragon_0": {
+      "textures": "textures/blocks/ma_crop_ender_dragon_0"
+    },
+    "ma_crop_ender_dragon_1": {
+      "textures": "textures/blocks/ma_crop_ender_dragon_1"
+    },
+    "ma_crop_ender_dragon_2": {
+      "textures": "textures/blocks/ma_crop_ender_dragon_2"
+    },
+    "ma_crop_ender_dragon_3": {
+      "textures": "textures/blocks/ma_crop_ender_dragon_3"
+    },
+    "ma_crop_cow_0": {
+      "textures": "textures/blocks/ma_crop_cow_0"
+    },
+    "ma_crop_cow_1": {
+      "textures": "textures/blocks/ma_crop_cow_1"
+    },
+    "ma_crop_cow_2": {
+      "textures": "textures/blocks/ma_crop_cow_2"
+    },
+    "ma_crop_cow_3": {
+      "textures": "textures/blocks/ma_crop_cow_3"
+    },
+    "ma_crop_pig_0": {
+      "textures": "textures/blocks/ma_crop_pig_0"
+    },
+    "ma_crop_pig_1": {
+      "textures": "textures/blocks/ma_crop_pig_1"
+    },
+    "ma_crop_pig_2": {
+      "textures": "textures/blocks/ma_crop_pig_2"
+    },
+    "ma_crop_pig_3": {
+      "textures": "textures/blocks/ma_crop_pig_3"
+    },
+    "ma_crop_sheep_0": {
+      "textures": "textures/blocks/ma_crop_sheep_0"
+    },
+    "ma_crop_sheep_1": {
+      "textures": "textures/blocks/ma_crop_sheep_1"
+    },
+    "ma_crop_sheep_2": {
+      "textures": "textures/blocks/ma_crop_sheep_2"
+    },
+    "ma_crop_sheep_3": {
+      "textures": "textures/blocks/ma_crop_sheep_3"
+    },
+    "ma_crop_chicken_0": {
+      "textures": "textures/blocks/ma_crop_chicken_0"
+    },
+    "ma_crop_chicken_1": {
+      "textures": "textures/blocks/ma_crop_chicken_1"
+    },
+    "ma_crop_chicken_2": {
+      "textures": "textures/blocks/ma_crop_chicken_2"
+    },
+    "ma_crop_chicken_3": {
+      "textures": "textures/blocks/ma_crop_chicken_3"
+    },
+    "ma_crop_rabbit_0": {
+      "textures": "textures/blocks/ma_crop_rabbit_0"
+    },
+    "ma_crop_rabbit_1": {
+      "textures": "textures/blocks/ma_crop_rabbit_1"
+    },
+    "ma_crop_rabbit_2": {
+      "textures": "textures/blocks/ma_crop_rabbit_2"
+    },
+    "ma_crop_rabbit_3": {
+      "textures": "textures/blocks/ma_crop_rabbit_3"
+    },
+    "ma_crop_squid_0": {
+      "textures": "textures/blocks/ma_crop_squid_0"
+    },
+    "ma_crop_squid_1": {
+      "textures": "textures/blocks/ma_crop_squid_1"
+    },
+    "ma_crop_squid_2": {
+      "textures": "textures/blocks/ma_crop_squid_2"
+    },
+    "ma_crop_squid_3": {
+      "textures": "textures/blocks/ma_crop_squid_3"
+    },
+    "ma_crop_glow_squid_0": {
+      "textures": "textures/blocks/ma_crop_glow_squid_0"
+    },
+    "ma_crop_glow_squid_1": {
+      "textures": "textures/blocks/ma_crop_glow_squid_1"
+    },
+    "ma_crop_glow_squid_2": {
+      "textures": "textures/blocks/ma_crop_glow_squid_2"
+    },
+    "ma_crop_glow_squid_3": {
+      "textures": "textures/blocks/ma_crop_glow_squid_3"
+    },
+    "ma_crop_turtle_0": {
+      "textures": "textures/blocks/ma_crop_turtle_0"
+    },
+    "ma_crop_turtle_1": {
+      "textures": "textures/blocks/ma_crop_turtle_1"
+    },
+    "ma_crop_turtle_2": {
+      "textures": "textures/blocks/ma_crop_turtle_2"
+    },
+    "ma_crop_turtle_3": {
+      "textures": "textures/blocks/ma_crop_turtle_3"
+    },
+    "ma_crop_bee_0": {
+      "textures": "textures/blocks/ma_crop_bee_0"
+    },
+    "ma_crop_bee_1": {
+      "textures": "textures/blocks/ma_crop_bee_1"
+    },
+    "ma_crop_bee_2": {
+      "textures": "textures/blocks/ma_crop_bee_2"
+    },
+    "ma_crop_bee_3": {
+      "textures": "textures/blocks/ma_crop_bee_3"
+    },
+    "ma_crop_frog_0": {
+      "textures": "textures/blocks/ma_crop_frog_0"
+    },
+    "ma_crop_frog_1": {
+      "textures": "textures/blocks/ma_crop_frog_1"
+    },
+    "ma_crop_frog_2": {
+      "textures": "textures/blocks/ma_crop_frog_2"
+    },
+    "ma_crop_frog_3": {
+      "textures": "textures/blocks/ma_crop_frog_3"
+    },
+    "ma_crop_panda_0": {
+      "textures": "textures/blocks/ma_crop_panda_0"
+    },
+    "ma_crop_panda_1": {
+      "textures": "textures/blocks/ma_crop_panda_1"
+    },
+    "ma_crop_panda_2": {
+      "textures": "textures/blocks/ma_crop_panda_2"
+    },
+    "ma_crop_panda_3": {
+      "textures": "textures/blocks/ma_crop_panda_3"
+    },
+    "ma_crop_polar_bear_0": {
+      "textures": "textures/blocks/ma_crop_polar_bear_0"
+    },
+    "ma_crop_polar_bear_1": {
+      "textures": "textures/blocks/ma_crop_polar_bear_1"
+    },
+    "ma_crop_polar_bear_2": {
+      "textures": "textures/blocks/ma_crop_polar_bear_2"
+    },
+    "ma_crop_polar_bear_3": {
+      "textures": "textures/blocks/ma_crop_polar_bear_3"
+    },
+    "ma_crop_iron_golem_0": {
+      "textures": "textures/blocks/ma_crop_iron_golem_0"
+    },
+    "ma_crop_iron_golem_1": {
+      "textures": "textures/blocks/ma_crop_iron_golem_1"
+    },
+    "ma_crop_iron_golem_2": {
+      "textures": "textures/blocks/ma_crop_iron_golem_2"
+    },
+    "ma_crop_iron_golem_3": {
+      "textures": "textures/blocks/ma_crop_iron_golem_3"
+    },
+    "ma_crop_snow_golem_0": {
+      "textures": "textures/blocks/ma_crop_snow_golem_0"
+    },
+    "ma_crop_snow_golem_1": {
+      "textures": "textures/blocks/ma_crop_snow_golem_1"
+    },
+    "ma_crop_snow_golem_2": {
+      "textures": "textures/blocks/ma_crop_snow_golem_2"
+    },
+    "ma_crop_snow_golem_3": {
+      "textures": "textures/blocks/ma_crop_snow_golem_3"
+    },
+    "ma_crop_sniffer_0": {
+      "textures": "textures/blocks/ma_crop_sniffer_0"
+    },
+    "ma_crop_sniffer_1": {
+      "textures": "textures/blocks/ma_crop_sniffer_1"
+    },
+    "ma_crop_sniffer_2": {
+      "textures": "textures/blocks/ma_crop_sniffer_2"
+    },
+    "ma_crop_sniffer_3": {
+      "textures": "textures/blocks/ma_crop_sniffer_3"
+    },
+    "ma_crop_armadillo_0": {
+      "textures": "textures/blocks/ma_crop_armadillo_0"
+    },
+    "ma_crop_armadillo_1": {
+      "textures": "textures/blocks/ma_crop_armadillo_1"
+    },
+    "ma_crop_armadillo_2": {
+      "textures": "textures/blocks/ma_crop_armadillo_2"
+    },
+    "ma_crop_armadillo_3": {
+      "textures": "textures/blocks/ma_crop_armadillo_3"
+    },
+    "ma_crop_strider_0": {
+      "textures": "textures/blocks/ma_crop_strider_0"
+    },
+    "ma_crop_strider_1": {
+      "textures": "textures/blocks/ma_crop_strider_1"
+    },
+    "ma_crop_strider_2": {
+      "textures": "textures/blocks/ma_crop_strider_2"
+    },
+    "ma_crop_strider_3": {
+      "textures": "textures/blocks/ma_crop_strider_3"
+    },
+    "ma_crop_mooshroom_0": {
+      "textures": "textures/blocks/ma_crop_mooshroom_0"
+    },
+    "ma_crop_mooshroom_1": {
+      "textures": "textures/blocks/ma_crop_mooshroom_1"
+    },
+    "ma_crop_mooshroom_2": {
+      "textures": "textures/blocks/ma_crop_mooshroom_2"
+    },
+    "ma_crop_mooshroom_3": {
+      "textures": "textures/blocks/ma_crop_mooshroom_3"
+    },
+    "ma_crop_vindicator_0": {
+      "textures": "textures/blocks/ma_crop_vindicator_0"
+    },
+    "ma_crop_vindicator_1": {
+      "textures": "textures/blocks/ma_crop_vindicator_1"
+    },
+    "ma_crop_vindicator_2": {
+      "textures": "textures/blocks/ma_crop_vindicator_2"
+    },
+    "ma_crop_vindicator_3": {
+      "textures": "textures/blocks/ma_crop_vindicator_3"
+    },
+    "ma_crop_evoker_0": {
+      "textures": "textures/blocks/ma_crop_evoker_0"
+    },
+    "ma_crop_evoker_1": {
+      "textures": "textures/blocks/ma_crop_evoker_1"
+    },
+    "ma_crop_evoker_2": {
+      "textures": "textures/blocks/ma_crop_evoker_2"
+    },
+    "ma_crop_evoker_3": {
+      "textures": "textures/blocks/ma_crop_evoker_3"
+    },
+    "ma_crop_pillager_0": {
+      "textures": "textures/blocks/ma_crop_pillager_0"
+    },
+    "ma_crop_pillager_1": {
+      "textures": "textures/blocks/ma_crop_pillager_1"
+    },
+    "ma_crop_pillager_2": {
+      "textures": "textures/blocks/ma_crop_pillager_2"
+    },
+    "ma_crop_pillager_3": {
+      "textures": "textures/blocks/ma_crop_pillager_3"
+    },
+    "ma_bonsai": {
+      "textures": "textures/blocks/ma_bonsai"
+    },
+    "ma_bonsai_wheat": {
+      "textures": "textures/blocks/ma_bonsai_wheat"
+    },
+    "ma_bonsai_carrot": {
+      "textures": "textures/blocks/ma_bonsai_carrot"
+    },
+    "ma_bonsai_potato": {
+      "textures": "textures/blocks/ma_bonsai_potato"
+    },
+    "ma_bonsai_beetroot": {
+      "textures": "textures/blocks/ma_bonsai_beetroot"
+    },
+    "ma_bonsai_pumpkin": {
+      "textures": "textures/blocks/ma_bonsai_pumpkin"
+    },
+    "ma_bonsai_melon": {
+      "textures": "textures/blocks/ma_bonsai_melon"
+    },
+    "ma_bonsai_oak": {
+      "textures": "textures/blocks/ma_bonsai_oak"
+    },
+    "ma_bonsai_birch": {
+      "textures": "textures/blocks/ma_bonsai_birch"
+    },
+    "ma_bonsai_spruce": {
+      "textures": "textures/blocks/ma_bonsai_spruce"
+    },
+    "ma_bonsai_jungle": {
+      "textures": "textures/blocks/ma_bonsai_jungle"
+    },
+    "ma_bonsai_acacia": {
+      "textures": "textures/blocks/ma_bonsai_acacia"
+    },
+    "ma_bonsai_dark_oak": {
+      "textures": "textures/blocks/ma_bonsai_dark_oak"
+    },
+    "ma_bonsai_cherry": {
+      "textures": "textures/blocks/ma_bonsai_cherry"
+    },
+    "ma_bonsai_pale_oak": {
+      "textures": "textures/blocks/ma_bonsai_pale_oak"
+    },
+    "ma_bonsai_mangrove": {
+      "textures": "textures/blocks/ma_bonsai_mangrove"
+    },
+    "ma_bonsai_azalea": {
+      "textures": "textures/blocks/ma_bonsai_azalea"
+    },
+    "ma_bonsai_flowering_azalea": {
+      "textures": "textures/blocks/ma_bonsai_flowering_azalea"
+    },
+    "ma_bonsai_orchard_coal": {
+      "textures": "textures/blocks/ma_bonsai_orchard_coal"
+    },
+    "ma_bonsai_orchard_iron": {
+      "textures": "textures/blocks/ma_bonsai_orchard_iron"
+    },
+    "ma_bonsai_orchard_gold": {
+      "textures": "textures/blocks/ma_bonsai_orchard_gold"
+    },
+    "ma_bonsai_orchard_copper": {
+      "textures": "textures/blocks/ma_bonsai_orchard_copper"
+    },
+    "ma_bonsai_orchard_quartz": {
+      "textures": "textures/blocks/ma_bonsai_orchard_quartz"
+    },
+    "ma_bonsai_orchard_diamond": {
+      "textures": "textures/blocks/ma_bonsai_orchard_diamond"
+    },
+    "ma_bonsai_ma_armadillo": {
+      "textures": "textures/blocks/ma_bonsai_ma_armadillo"
+    },
+    "ma_bonsai_ma_bee": {
+      "textures": "textures/blocks/ma_bonsai_ma_bee"
+    },
+    "ma_bonsai_ma_blaze": {
+      "textures": "textures/blocks/ma_bonsai_ma_blaze"
+    },
+    "ma_bonsai_ma_bogged": {
+      "textures": "textures/blocks/ma_bonsai_ma_bogged"
+    },
+    "ma_bonsai_ma_bone": {
+      "textures": "textures/blocks/ma_bonsai_ma_bone"
+    },
+    "ma_bonsai_ma_breeze": {
+      "textures": "textures/blocks/ma_bonsai_ma_breeze"
+    },
+    "ma_bonsai_ma_chicken": {
+      "textures": "textures/blocks/ma_bonsai_ma_chicken"
+    },
+    "ma_bonsai_ma_coal": {
+      "textures": "textures/blocks/ma_bonsai_ma_coal"
+    },
+    "ma_bonsai_ma_copper": {
+      "textures": "textures/blocks/ma_bonsai_ma_copper"
+    },
+    "ma_bonsai_ma_cow": {
+      "textures": "textures/blocks/ma_bonsai_ma_cow"
+    },
+    "ma_bonsai_ma_creeper": {
+      "textures": "textures/blocks/ma_bonsai_ma_creeper"
+    },
+    "ma_bonsai_ma_diamond": {
+      "textures": "textures/blocks/ma_bonsai_ma_diamond"
+    },
+    "ma_bonsai_ma_drowned": {
+      "textures": "textures/blocks/ma_bonsai_ma_drowned"
+    },
+    "ma_bonsai_ma_dye": {
+      "textures": "textures/blocks/ma_bonsai_ma_dye"
+    },
+    "ma_bonsai_ma_emerald": {
+      "textures": "textures/blocks/ma_bonsai_ma_emerald"
+    },
+    "ma_bonsai_ma_end": {
+      "textures": "textures/blocks/ma_bonsai_ma_end"
+    },
+    "ma_bonsai_ma_ender_dragon": {
+      "textures": "textures/blocks/ma_bonsai_ma_ender_dragon"
+    },
+    "ma_bonsai_ma_enderman": {
+      "textures": "textures/blocks/ma_bonsai_ma_enderman"
+    },
+    "ma_bonsai_ma_evoker": {
+      "textures": "textures/blocks/ma_bonsai_ma_evoker"
+    },
+    "ma_bonsai_ma_frog": {
+      "textures": "textures/blocks/ma_bonsai_ma_frog"
+    },
+    "ma_bonsai_ma_ghast": {
+      "textures": "textures/blocks/ma_bonsai_ma_ghast"
+    },
+    "ma_bonsai_ma_glow_squid": {
+      "textures": "textures/blocks/ma_bonsai_ma_glow_squid"
+    },
+    "ma_bonsai_ma_glowstone": {
+      "textures": "textures/blocks/ma_bonsai_ma_glowstone"
+    },
+    "ma_bonsai_ma_gold": {
+      "textures": "textures/blocks/ma_bonsai_ma_gold"
+    },
+    "ma_bonsai_ma_guardian": {
+      "textures": "textures/blocks/ma_bonsai_ma_guardian"
+    },
+    "ma_bonsai_ma_hoglin": {
+      "textures": "textures/blocks/ma_bonsai_ma_hoglin"
+    },
+    "ma_bonsai_ma_husk": {
+      "textures": "textures/blocks/ma_bonsai_ma_husk"
+    },
+    "ma_bonsai_ma_inferium": {
+      "textures": "textures/blocks/ma_bonsai_ma_inferium"
+    },
+    "ma_bonsai_ma_iron": {
+      "textures": "textures/blocks/ma_bonsai_ma_iron"
+    },
+    "ma_bonsai_ma_iron_golem": {
+      "textures": "textures/blocks/ma_bonsai_ma_iron_golem"
+    },
+    "ma_bonsai_ma_lapis": {
+      "textures": "textures/blocks/ma_bonsai_ma_lapis"
+    },
+    "ma_bonsai_ma_magma_cube": {
+      "textures": "textures/blocks/ma_bonsai_ma_magma_cube"
+    },
+    "ma_bonsai_ma_mooshroom": {
+      "textures": "textures/blocks/ma_bonsai_ma_mooshroom"
+    },
+    "ma_bonsai_ma_nature": {
+      "textures": "textures/blocks/ma_bonsai_ma_nature"
+    },
+    "ma_bonsai_ma_nether": {
+      "textures": "textures/blocks/ma_bonsai_ma_nether"
+    },
+    "ma_bonsai_ma_netherite": {
+      "textures": "textures/blocks/ma_bonsai_ma_netherite"
+    },
+    "ma_bonsai_ma_ocean": {
+      "textures": "textures/blocks/ma_bonsai_ma_ocean"
+    },
+    "ma_bonsai_ma_panda": {
+      "textures": "textures/blocks/ma_bonsai_ma_panda"
+    },
+    "ma_bonsai_ma_phantom": {
+      "textures": "textures/blocks/ma_bonsai_ma_phantom"
+    },
+    "ma_bonsai_ma_pig": {
+      "textures": "textures/blocks/ma_bonsai_ma_pig"
+    },
+    "ma_bonsai_ma_pillager": {
+      "textures": "textures/blocks/ma_bonsai_ma_pillager"
+    },
+    "ma_bonsai_ma_polar_bear": {
+      "textures": "textures/blocks/ma_bonsai_ma_polar_bear"
+    },
+    "ma_bonsai_ma_quartz": {
+      "textures": "textures/blocks/ma_bonsai_ma_quartz"
+    },
+    "ma_bonsai_ma_rabbit": {
+      "textures": "textures/blocks/ma_bonsai_ma_rabbit"
+    },
+    "ma_bonsai_ma_redstone": {
+      "textures": "textures/blocks/ma_bonsai_ma_redstone"
+    },
+    "ma_bonsai_ma_sheep": {
+      "textures": "textures/blocks/ma_bonsai_ma_sheep"
+    },
+    "ma_bonsai_ma_shulker": {
+      "textures": "textures/blocks/ma_bonsai_ma_shulker"
+    },
+    "ma_bonsai_ma_skeleton": {
+      "textures": "textures/blocks/ma_bonsai_ma_skeleton"
+    },
+    "ma_bonsai_ma_slime": {
+      "textures": "textures/blocks/ma_bonsai_ma_slime"
+    },
+    "ma_bonsai_ma_sniffer": {
+      "textures": "textures/blocks/ma_bonsai_ma_sniffer"
+    },
+    "ma_bonsai_ma_snow_golem": {
+      "textures": "textures/blocks/ma_bonsai_ma_snow_golem"
+    },
+    "ma_bonsai_ma_spider": {
+      "textures": "textures/blocks/ma_bonsai_ma_spider"
+    },
+    "ma_bonsai_ma_squid": {
+      "textures": "textures/blocks/ma_bonsai_ma_squid"
+    },
+    "ma_bonsai_ma_stone": {
+      "textures": "textures/blocks/ma_bonsai_ma_stone"
+    },
+    "ma_bonsai_ma_stray": {
+      "textures": "textures/blocks/ma_bonsai_ma_stray"
+    },
+    "ma_bonsai_ma_strider": {
+      "textures": "textures/blocks/ma_bonsai_ma_strider"
+    },
+    "ma_bonsai_ma_turtle": {
+      "textures": "textures/blocks/ma_bonsai_ma_turtle"
+    },
+    "ma_bonsai_ma_vindicator": {
+      "textures": "textures/blocks/ma_bonsai_ma_vindicator"
+    },
+    "ma_bonsai_ma_warden": {
+      "textures": "textures/blocks/ma_bonsai_ma_warden"
+    },
+    "ma_bonsai_ma_witch": {
+      "textures": "textures/blocks/ma_bonsai_ma_witch"
+    },
+    "ma_bonsai_ma_wither": {
+      "textures": "textures/blocks/ma_bonsai_ma_wither"
+    },
+    "ma_bonsai_ma_wither_skeleton": {
+      "textures": "textures/blocks/ma_bonsai_ma_wither_skeleton"
+    },
+    "ma_bonsai_ma_zombie": {
+      "textures": "textures/blocks/ma_bonsai_ma_zombie"
+    },
+    "ma_bonsai_ma_zombified_piglin": {
+      "textures": "textures/blocks/ma_bonsai_ma_zombified_piglin"
+    },
+    "ma_crop3d_inferium": {
+      "textures": "textures/blocks/ma_crop3d_inferium"
+    },
+    "ma_crop3d_nature": {
+      "textures": "textures/blocks/ma_crop3d_nature"
+    },
+    "ma_crop3d_coal": {
+      "textures": "textures/blocks/ma_crop3d_coal"
+    },
+    "ma_crop3d_iron": {
+      "textures": "textures/blocks/ma_crop3d_iron"
+    },
+    "ma_crop3d_gold": {
+      "textures": "textures/blocks/ma_crop3d_gold"
+    },
+    "ma_crop3d_copper": {
+      "textures": "textures/blocks/ma_crop3d_copper"
+    },
+    "ma_crop3d_quartz": {
+      "textures": "textures/blocks/ma_crop3d_quartz"
+    },
+    "ma_crop3d_diamond": {
+      "textures": "textures/blocks/ma_crop3d_diamond"
+    },
+    "ma_crop3d_nether": {
+      "textures": "textures/blocks/ma_crop3d_nether"
+    },
+    "ma_crop3d_end": {
+      "textures": "textures/blocks/ma_crop3d_end"
+    },
+    "ma_crop3d_zombie": {
+      "textures": "textures/blocks/ma_crop3d_zombie"
+    },
+    "ma_crop3d_skeleton": {
+      "textures": "textures/blocks/ma_crop3d_skeleton"
+    },
+    "ma_crop3d_spider": {
+      "textures": "textures/blocks/ma_crop3d_spider"
+    },
+    "ma_crop3d_creeper": {
+      "textures": "textures/blocks/ma_crop3d_creeper"
+    },
+    "ma_crop3d_slime": {
+      "textures": "textures/blocks/ma_crop3d_slime"
+    },
+    "ma_crop3d_enderman": {
+      "textures": "textures/blocks/ma_crop3d_enderman"
+    },
+    "ma_crop3d_blaze": {
+      "textures": "textures/blocks/ma_crop3d_blaze"
+    },
+    "ma_crop3d_ghast": {
+      "textures": "textures/blocks/ma_crop3d_ghast"
+    },
+    "ma_crop3d_stone": {
+      "textures": "textures/blocks/ma_crop3d_stone"
+    },
+    "ma_crop3d_redstone": {
+      "textures": "textures/blocks/ma_crop3d_redstone"
+    },
+    "ma_crop3d_emerald": {
+      "textures": "textures/blocks/ma_crop3d_emerald"
+    },
+    "ma_crop3d_lapis": {
+      "textures": "textures/blocks/ma_crop3d_lapis"
+    },
+    "ma_crop3d_ocean": {
+      "textures": "textures/blocks/ma_crop3d_ocean"
+    },
+    "ma_crop3d_glowstone": {
+      "textures": "textures/blocks/ma_crop3d_glowstone"
+    },
+    "ma_crop3d_bone": {
+      "textures": "textures/blocks/ma_crop3d_bone"
+    },
+    "ma_crop3d_dye": {
+      "textures": "textures/blocks/ma_crop3d_dye"
+    },
+    "ma_crop3d_netherite": {
+      "textures": "textures/blocks/ma_crop3d_netherite"
+    },
+    "ma_crop3d_witch": {
+      "textures": "textures/blocks/ma_crop3d_witch"
+    },
+    "ma_crop3d_drowned": {
+      "textures": "textures/blocks/ma_crop3d_drowned"
+    },
+    "ma_crop3d_husk": {
+      "textures": "textures/blocks/ma_crop3d_husk"
+    },
+    "ma_crop3d_stray": {
+      "textures": "textures/blocks/ma_crop3d_stray"
+    },
+    "ma_crop3d_wither_skeleton": {
+      "textures": "textures/blocks/ma_crop3d_wither_skeleton"
+    },
+    "ma_crop3d_magma_cube": {
+      "textures": "textures/blocks/ma_crop3d_magma_cube"
+    },
+    "ma_crop3d_phantom": {
+      "textures": "textures/blocks/ma_crop3d_phantom"
+    },
+    "ma_crop3d_shulker": {
+      "textures": "textures/blocks/ma_crop3d_shulker"
+    },
+    "ma_crop3d_guardian": {
+      "textures": "textures/blocks/ma_crop3d_guardian"
+    },
+    "ma_crop3d_breeze": {
+      "textures": "textures/blocks/ma_crop3d_breeze"
+    },
+    "ma_crop3d_bogged": {
+      "textures": "textures/blocks/ma_crop3d_bogged"
+    },
+    "ma_crop3d_warden": {
+      "textures": "textures/blocks/ma_crop3d_warden"
+    },
+    "ma_crop3d_hoglin": {
+      "textures": "textures/blocks/ma_crop3d_hoglin"
+    },
+    "ma_crop3d_zombified_piglin": {
+      "textures": "textures/blocks/ma_crop3d_zombified_piglin"
+    },
+    "ma_crop3d_wither": {
+      "textures": "textures/blocks/ma_crop3d_wither"
+    },
+    "ma_crop3d_ender_dragon": {
+      "textures": "textures/blocks/ma_crop3d_ender_dragon"
+    },
+    "ma_crop3d_cow": {
+      "textures": "textures/blocks/ma_crop3d_cow"
+    },
+    "ma_crop3d_pig": {
+      "textures": "textures/blocks/ma_crop3d_pig"
+    },
+    "ma_crop3d_sheep": {
+      "textures": "textures/blocks/ma_crop3d_sheep"
+    },
+    "ma_crop3d_chicken": {
+      "textures": "textures/blocks/ma_crop3d_chicken"
+    },
+    "ma_crop3d_rabbit": {
+      "textures": "textures/blocks/ma_crop3d_rabbit"
+    },
+    "ma_crop3d_squid": {
+      "textures": "textures/blocks/ma_crop3d_squid"
+    },
+    "ma_crop3d_glow_squid": {
+      "textures": "textures/blocks/ma_crop3d_glow_squid"
+    },
+    "ma_crop3d_turtle": {
+      "textures": "textures/blocks/ma_crop3d_turtle"
+    },
+    "ma_crop3d_bee": {
+      "textures": "textures/blocks/ma_crop3d_bee"
+    },
+    "ma_crop3d_frog": {
+      "textures": "textures/blocks/ma_crop3d_frog"
+    },
+    "ma_crop3d_panda": {
+      "textures": "textures/blocks/ma_crop3d_panda"
+    },
+    "ma_crop3d_polar_bear": {
+      "textures": "textures/blocks/ma_crop3d_polar_bear"
+    },
+    "ma_crop3d_iron_golem": {
+      "textures": "textures/blocks/ma_crop3d_iron_golem"
+    },
+    "ma_crop3d_snow_golem": {
+      "textures": "textures/blocks/ma_crop3d_snow_golem"
+    },
+    "ma_crop3d_sniffer": {
+      "textures": "textures/blocks/ma_crop3d_sniffer"
+    },
+    "ma_crop3d_armadillo": {
+      "textures": "textures/blocks/ma_crop3d_armadillo"
+    },
+    "ma_crop3d_strider": {
+      "textures": "textures/blocks/ma_crop3d_strider"
+    },
+    "ma_crop3d_mooshroom": {
+      "textures": "textures/blocks/ma_crop3d_mooshroom"
+    },
+    "ma_crop3d_vindicator": {
+      "textures": "textures/blocks/ma_crop3d_vindicator"
+    },
+    "ma_crop3d_evoker": {
+      "textures": "textures/blocks/ma_crop3d_evoker"
+    },
+    "ma_crop3d_pillager": {
+      "textures": "textures/blocks/ma_crop3d_pillager"
+    },
+    "ma_crop_nether_4": {
+      "textures": "textures/blocks/ma_crop_nether_4"
+    },
+    "ma_crop_nether_5": {
+      "textures": "textures/blocks/ma_crop_nether_5"
+    },
+    "ma_crop_nether_6": {
+      "textures": "textures/blocks/ma_crop_nether_6"
+    },
+    "ma_crop_nether_7": {
+      "textures": "textures/blocks/ma_crop_nether_7"
+    },
+    "ma_crop_end_4": {
+      "textures": "textures/blocks/ma_crop_end_4"
+    },
+    "ma_crop_end_5": {
+      "textures": "textures/blocks/ma_crop_end_5"
+    },
+    "ma_crop_end_6": {
+      "textures": "textures/blocks/ma_crop_end_6"
+    },
+    "ma_crop_end_7": {
+      "textures": "textures/blocks/ma_crop_end_7"
+    },
+    "ma_crop_bone_4": {
+      "textures": "textures/blocks/ma_crop_bone_4"
+    },
+    "ma_crop_bone_5": {
+      "textures": "textures/blocks/ma_crop_bone_5"
+    },
+    "ma_crop_bone_6": {
+      "textures": "textures/blocks/ma_crop_bone_6"
+    },
+    "ma_crop_bone_7": {
+      "textures": "textures/blocks/ma_crop_bone_7"
+    },
+    "ma_crop_dye_4": {
+      "textures": "textures/blocks/ma_crop_dye_4"
+    },
+    "ma_crop_dye_5": {
+      "textures": "textures/blocks/ma_crop_dye_5"
+    },
+    "ma_crop_dye_6": {
+      "textures": "textures/blocks/ma_crop_dye_6"
+    },
+    "ma_crop_dye_7": {
+      "textures": "textures/blocks/ma_crop_dye_7"
+    },
+    "ma_crop_ocean_4": {
+      "textures": "textures/blocks/ma_crop_ocean_4"
+    },
+    "ma_crop_ocean_5": {
+      "textures": "textures/blocks/ma_crop_ocean_5"
+    },
+    "ma_crop_ocean_6": {
+      "textures": "textures/blocks/ma_crop_ocean_6"
+    },
+    "ma_crop_ocean_7": {
+      "textures": "textures/blocks/ma_crop_ocean_7"
+    },
+    "ma_crop_stone_4": {
+      "textures": "textures/blocks/ma_crop_stone_4"
+    },
+    "ma_crop_stone_5": {
+      "textures": "textures/blocks/ma_crop_stone_5"
+    },
+    "ma_crop_stone_6": {
+      "textures": "textures/blocks/ma_crop_stone_6"
+    },
+    "ma_crop_stone_7": {
+      "textures": "textures/blocks/ma_crop_stone_7"
+    },
+    "ma_crop_netherite_4": {
+      "textures": "textures/blocks/ma_crop_netherite_4"
+    },
+    "ma_crop_netherite_5": {
+      "textures": "textures/blocks/ma_crop_netherite_5"
+    },
+    "ma_crop_netherite_6": {
+      "textures": "textures/blocks/ma_crop_netherite_6"
+    },
+    "ma_crop_netherite_7": {
+      "textures": "textures/blocks/ma_crop_netherite_7"
+    },
+    "ma_crop_glowstone_4": {
+      "textures": "textures/blocks/ma_crop_glowstone_4"
+    },
+    "ma_crop_glowstone_5": {
+      "textures": "textures/blocks/ma_crop_glowstone_5"
+    },
+    "ma_crop_glowstone_6": {
+      "textures": "textures/blocks/ma_crop_glowstone_6"
+    },
+    "ma_crop_glowstone_7": {
+      "textures": "textures/blocks/ma_crop_glowstone_7"
+    },
+    "ma_crop_redstone_4": {
+      "textures": "textures/blocks/ma_crop_redstone_4"
+    },
+    "ma_crop_redstone_5": {
+      "textures": "textures/blocks/ma_crop_redstone_5"
+    },
+    "ma_crop_redstone_6": {
+      "textures": "textures/blocks/ma_crop_redstone_6"
+    },
+    "ma_crop_redstone_7": {
+      "textures": "textures/blocks/ma_crop_redstone_7"
+    },
+    "ma_crop_quartz_4": {
+      "textures": "textures/blocks/ma_crop_quartz_4"
+    },
+    "ma_crop_quartz_5": {
+      "textures": "textures/blocks/ma_crop_quartz_5"
+    },
+    "ma_crop_quartz_6": {
+      "textures": "textures/blocks/ma_crop_quartz_6"
+    },
+    "ma_crop_quartz_7": {
+      "textures": "textures/blocks/ma_crop_quartz_7"
+    },
+    "ma_crop_lapis_4": {
+      "textures": "textures/blocks/ma_crop_lapis_4"
+    },
+    "ma_crop_lapis_5": {
+      "textures": "textures/blocks/ma_crop_lapis_5"
+    },
+    "ma_crop_lapis_6": {
+      "textures": "textures/blocks/ma_crop_lapis_6"
+    },
+    "ma_crop_lapis_7": {
+      "textures": "textures/blocks/ma_crop_lapis_7"
+    },
+    "ma_crop_emerald_4": {
+      "textures": "textures/blocks/ma_crop_emerald_4"
+    },
+    "ma_crop_emerald_5": {
+      "textures": "textures/blocks/ma_crop_emerald_5"
+    },
+    "ma_crop_emerald_6": {
+      "textures": "textures/blocks/ma_crop_emerald_6"
+    },
+    "ma_crop_emerald_7": {
+      "textures": "textures/blocks/ma_crop_emerald_7"
+    },
+    "ma_crop_diamond_4": {
+      "textures": "textures/blocks/ma_crop_diamond_4"
+    },
+    "ma_crop_diamond_5": {
+      "textures": "textures/blocks/ma_crop_diamond_5"
+    },
+    "ma_crop_diamond_6": {
+      "textures": "textures/blocks/ma_crop_diamond_6"
+    },
+    "ma_crop_diamond_7": {
+      "textures": "textures/blocks/ma_crop_diamond_7"
+    },
+    "ma_crop_copper_4": {
+      "textures": "textures/blocks/ma_crop_copper_4"
+    },
+    "ma_crop_copper_5": {
+      "textures": "textures/blocks/ma_crop_copper_5"
+    },
+    "ma_crop_copper_6": {
+      "textures": "textures/blocks/ma_crop_copper_6"
+    },
+    "ma_crop_copper_7": {
+      "textures": "textures/blocks/ma_crop_copper_7"
+    },
+    "ma_crop_gold_4": {
+      "textures": "textures/blocks/ma_crop_gold_4"
+    },
+    "ma_crop_gold_5": {
+      "textures": "textures/blocks/ma_crop_gold_5"
+    },
+    "ma_crop_gold_6": {
+      "textures": "textures/blocks/ma_crop_gold_6"
+    },
+    "ma_crop_gold_7": {
+      "textures": "textures/blocks/ma_crop_gold_7"
+    },
+    "ma_crop_iron_4": {
+      "textures": "textures/blocks/ma_crop_iron_4"
+    },
+    "ma_crop_iron_5": {
+      "textures": "textures/blocks/ma_crop_iron_5"
+    },
+    "ma_crop_iron_6": {
+      "textures": "textures/blocks/ma_crop_iron_6"
+    },
+    "ma_crop_iron_7": {
+      "textures": "textures/blocks/ma_crop_iron_7"
+    },
+    "ma_crop_coal_4": {
+      "textures": "textures/blocks/ma_crop_coal_4"
+    },
+    "ma_crop_coal_5": {
+      "textures": "textures/blocks/ma_crop_coal_5"
+    },
+    "ma_crop_coal_6": {
+      "textures": "textures/blocks/ma_crop_coal_6"
+    },
+    "ma_crop_coal_7": {
+      "textures": "textures/blocks/ma_crop_coal_7"
+    },
+    "ma_crop_nature_4": {
+      "textures": "textures/blocks/ma_crop_nature_4"
+    },
+    "ma_crop_nature_5": {
+      "textures": "textures/blocks/ma_crop_nature_5"
+    },
+    "ma_crop_nature_6": {
+      "textures": "textures/blocks/ma_crop_nature_6"
+    },
+    "ma_crop_nature_7": {
+      "textures": "textures/blocks/ma_crop_nature_7"
+    },
+    "ma_crop_inferium_4": {
+      "textures": "textures/blocks/ma_crop_inferium_4"
+    },
+    "ma_crop_inferium_5": {
+      "textures": "textures/blocks/ma_crop_inferium_5"
+    },
+    "ma_crop_inferium_6": {
+      "textures": "textures/blocks/ma_crop_inferium_6"
+    },
+    "ma_crop_inferium_7": {
+      "textures": "textures/blocks/ma_crop_inferium_7"
+    },
+    "ma_crop_zombified_piglin_4": {
+      "textures": "textures/blocks/ma_crop_zombified_piglin_4"
+    },
+    "ma_crop_zombified_piglin_5": {
+      "textures": "textures/blocks/ma_crop_zombified_piglin_5"
+    },
+    "ma_crop_zombified_piglin_6": {
+      "textures": "textures/blocks/ma_crop_zombified_piglin_6"
+    },
+    "ma_crop_zombified_piglin_7": {
+      "textures": "textures/blocks/ma_crop_zombified_piglin_7"
+    },
+    "ma_crop_zombie_4": {
+      "textures": "textures/blocks/ma_crop_zombie_4"
+    },
+    "ma_crop_zombie_5": {
+      "textures": "textures/blocks/ma_crop_zombie_5"
+    },
+    "ma_crop_zombie_6": {
+      "textures": "textures/blocks/ma_crop_zombie_6"
+    },
+    "ma_crop_zombie_7": {
+      "textures": "textures/blocks/ma_crop_zombie_7"
+    },
+    "ma_crop_wither_skeleton_4": {
+      "textures": "textures/blocks/ma_crop_wither_skeleton_4"
+    },
+    "ma_crop_wither_skeleton_5": {
+      "textures": "textures/blocks/ma_crop_wither_skeleton_5"
+    },
+    "ma_crop_wither_skeleton_6": {
+      "textures": "textures/blocks/ma_crop_wither_skeleton_6"
+    },
+    "ma_crop_wither_skeleton_7": {
+      "textures": "textures/blocks/ma_crop_wither_skeleton_7"
+    },
+    "ma_crop_wither_4": {
+      "textures": "textures/blocks/ma_crop_wither_4"
+    },
+    "ma_crop_wither_5": {
+      "textures": "textures/blocks/ma_crop_wither_5"
+    },
+    "ma_crop_wither_6": {
+      "textures": "textures/blocks/ma_crop_wither_6"
+    },
+    "ma_crop_wither_7": {
+      "textures": "textures/blocks/ma_crop_wither_7"
+    },
+    "ma_crop_witch_4": {
+      "textures": "textures/blocks/ma_crop_witch_4"
+    },
+    "ma_crop_witch_5": {
+      "textures": "textures/blocks/ma_crop_witch_5"
+    },
+    "ma_crop_witch_6": {
+      "textures": "textures/blocks/ma_crop_witch_6"
+    },
+    "ma_crop_witch_7": {
+      "textures": "textures/blocks/ma_crop_witch_7"
+    },
+    "ma_crop_warden_4": {
+      "textures": "textures/blocks/ma_crop_warden_4"
+    },
+    "ma_crop_warden_5": {
+      "textures": "textures/blocks/ma_crop_warden_5"
+    },
+    "ma_crop_warden_6": {
+      "textures": "textures/blocks/ma_crop_warden_6"
+    },
+    "ma_crop_warden_7": {
+      "textures": "textures/blocks/ma_crop_warden_7"
+    },
+    "ma_crop_vindicator_4": {
+      "textures": "textures/blocks/ma_crop_vindicator_4"
+    },
+    "ma_crop_vindicator_5": {
+      "textures": "textures/blocks/ma_crop_vindicator_5"
+    },
+    "ma_crop_vindicator_6": {
+      "textures": "textures/blocks/ma_crop_vindicator_6"
+    },
+    "ma_crop_vindicator_7": {
+      "textures": "textures/blocks/ma_crop_vindicator_7"
+    },
+    "ma_crop_strider_4": {
+      "textures": "textures/blocks/ma_crop_strider_4"
+    },
+    "ma_crop_strider_5": {
+      "textures": "textures/blocks/ma_crop_strider_5"
+    },
+    "ma_crop_strider_6": {
+      "textures": "textures/blocks/ma_crop_strider_6"
+    },
+    "ma_crop_strider_7": {
+      "textures": "textures/blocks/ma_crop_strider_7"
+    },
+    "ma_crop_stray_4": {
+      "textures": "textures/blocks/ma_crop_stray_4"
+    },
+    "ma_crop_stray_5": {
+      "textures": "textures/blocks/ma_crop_stray_5"
+    },
+    "ma_crop_stray_6": {
+      "textures": "textures/blocks/ma_crop_stray_6"
+    },
+    "ma_crop_stray_7": {
+      "textures": "textures/blocks/ma_crop_stray_7"
+    },
+    "ma_crop_spider_4": {
+      "textures": "textures/blocks/ma_crop_spider_4"
+    },
+    "ma_crop_spider_5": {
+      "textures": "textures/blocks/ma_crop_spider_5"
+    },
+    "ma_crop_spider_6": {
+      "textures": "textures/blocks/ma_crop_spider_6"
+    },
+    "ma_crop_spider_7": {
+      "textures": "textures/blocks/ma_crop_spider_7"
+    },
+    "ma_crop_slime_4": {
+      "textures": "textures/blocks/ma_crop_slime_4"
+    },
+    "ma_crop_slime_5": {
+      "textures": "textures/blocks/ma_crop_slime_5"
+    },
+    "ma_crop_slime_6": {
+      "textures": "textures/blocks/ma_crop_slime_6"
+    },
+    "ma_crop_slime_7": {
+      "textures": "textures/blocks/ma_crop_slime_7"
+    },
+    "ma_crop_skeleton_4": {
+      "textures": "textures/blocks/ma_crop_skeleton_4"
+    },
+    "ma_crop_skeleton_5": {
+      "textures": "textures/blocks/ma_crop_skeleton_5"
+    },
+    "ma_crop_skeleton_6": {
+      "textures": "textures/blocks/ma_crop_skeleton_6"
+    },
+    "ma_crop_skeleton_7": {
+      "textures": "textures/blocks/ma_crop_skeleton_7"
+    },
+    "ma_crop_shulker_4": {
+      "textures": "textures/blocks/ma_crop_shulker_4"
+    },
+    "ma_crop_shulker_5": {
+      "textures": "textures/blocks/ma_crop_shulker_5"
+    },
+    "ma_crop_shulker_6": {
+      "textures": "textures/blocks/ma_crop_shulker_6"
+    },
+    "ma_crop_shulker_7": {
+      "textures": "textures/blocks/ma_crop_shulker_7"
+    },
+    "ma_crop_pillager_4": {
+      "textures": "textures/blocks/ma_crop_pillager_4"
+    },
+    "ma_crop_pillager_5": {
+      "textures": "textures/blocks/ma_crop_pillager_5"
+    },
+    "ma_crop_pillager_6": {
+      "textures": "textures/blocks/ma_crop_pillager_6"
+    },
+    "ma_crop_pillager_7": {
+      "textures": "textures/blocks/ma_crop_pillager_7"
+    },
+    "ma_crop_phantom_4": {
+      "textures": "textures/blocks/ma_crop_phantom_4"
+    },
+    "ma_crop_phantom_5": {
+      "textures": "textures/blocks/ma_crop_phantom_5"
+    },
+    "ma_crop_phantom_6": {
+      "textures": "textures/blocks/ma_crop_phantom_6"
+    },
+    "ma_crop_phantom_7": {
+      "textures": "textures/blocks/ma_crop_phantom_7"
+    },
+    "ma_crop_magma_cube_4": {
+      "textures": "textures/blocks/ma_crop_magma_cube_4"
+    },
+    "ma_crop_magma_cube_5": {
+      "textures": "textures/blocks/ma_crop_magma_cube_5"
+    },
+    "ma_crop_magma_cube_6": {
+      "textures": "textures/blocks/ma_crop_magma_cube_6"
+    },
+    "ma_crop_magma_cube_7": {
+      "textures": "textures/blocks/ma_crop_magma_cube_7"
+    },
+    "ma_crop_husk_4": {
+      "textures": "textures/blocks/ma_crop_husk_4"
+    },
+    "ma_crop_husk_5": {
+      "textures": "textures/blocks/ma_crop_husk_5"
+    },
+    "ma_crop_husk_6": {
+      "textures": "textures/blocks/ma_crop_husk_6"
+    },
+    "ma_crop_husk_7": {
+      "textures": "textures/blocks/ma_crop_husk_7"
+    },
+    "ma_crop_hoglin_4": {
+      "textures": "textures/blocks/ma_crop_hoglin_4"
+    },
+    "ma_crop_hoglin_5": {
+      "textures": "textures/blocks/ma_crop_hoglin_5"
+    },
+    "ma_crop_hoglin_6": {
+      "textures": "textures/blocks/ma_crop_hoglin_6"
+    },
+    "ma_crop_hoglin_7": {
+      "textures": "textures/blocks/ma_crop_hoglin_7"
+    },
+    "ma_crop_guardian_4": {
+      "textures": "textures/blocks/ma_crop_guardian_4"
+    },
+    "ma_crop_guardian_5": {
+      "textures": "textures/blocks/ma_crop_guardian_5"
+    },
+    "ma_crop_guardian_6": {
+      "textures": "textures/blocks/ma_crop_guardian_6"
+    },
+    "ma_crop_guardian_7": {
+      "textures": "textures/blocks/ma_crop_guardian_7"
+    },
+    "ma_crop_ghast_4": {
+      "textures": "textures/blocks/ma_crop_ghast_4"
+    },
+    "ma_crop_ghast_5": {
+      "textures": "textures/blocks/ma_crop_ghast_5"
+    },
+    "ma_crop_ghast_6": {
+      "textures": "textures/blocks/ma_crop_ghast_6"
+    },
+    "ma_crop_ghast_7": {
+      "textures": "textures/blocks/ma_crop_ghast_7"
+    },
+    "ma_crop_evoker_4": {
+      "textures": "textures/blocks/ma_crop_evoker_4"
+    },
+    "ma_crop_evoker_5": {
+      "textures": "textures/blocks/ma_crop_evoker_5"
+    },
+    "ma_crop_evoker_6": {
+      "textures": "textures/blocks/ma_crop_evoker_6"
+    },
+    "ma_crop_evoker_7": {
+      "textures": "textures/blocks/ma_crop_evoker_7"
+    },
+    "ma_crop_enderman_4": {
+      "textures": "textures/blocks/ma_crop_enderman_4"
+    },
+    "ma_crop_enderman_5": {
+      "textures": "textures/blocks/ma_crop_enderman_5"
+    },
+    "ma_crop_enderman_6": {
+      "textures": "textures/blocks/ma_crop_enderman_6"
+    },
+    "ma_crop_enderman_7": {
+      "textures": "textures/blocks/ma_crop_enderman_7"
+    },
+    "ma_crop_ender_dragon_4": {
+      "textures": "textures/blocks/ma_crop_ender_dragon_4"
+    },
+    "ma_crop_ender_dragon_5": {
+      "textures": "textures/blocks/ma_crop_ender_dragon_5"
+    },
+    "ma_crop_ender_dragon_6": {
+      "textures": "textures/blocks/ma_crop_ender_dragon_6"
+    },
+    "ma_crop_ender_dragon_7": {
+      "textures": "textures/blocks/ma_crop_ender_dragon_7"
+    },
+    "ma_crop_drowned_4": {
+      "textures": "textures/blocks/ma_crop_drowned_4"
+    },
+    "ma_crop_drowned_5": {
+      "textures": "textures/blocks/ma_crop_drowned_5"
+    },
+    "ma_crop_drowned_6": {
+      "textures": "textures/blocks/ma_crop_drowned_6"
+    },
+    "ma_crop_drowned_7": {
+      "textures": "textures/blocks/ma_crop_drowned_7"
+    },
+    "ma_crop_creeper_4": {
+      "textures": "textures/blocks/ma_crop_creeper_4"
+    },
+    "ma_crop_creeper_5": {
+      "textures": "textures/blocks/ma_crop_creeper_5"
+    },
+    "ma_crop_creeper_6": {
+      "textures": "textures/blocks/ma_crop_creeper_6"
+    },
+    "ma_crop_creeper_7": {
+      "textures": "textures/blocks/ma_crop_creeper_7"
+    },
+    "ma_crop_breeze_4": {
+      "textures": "textures/blocks/ma_crop_breeze_4"
+    },
+    "ma_crop_breeze_5": {
+      "textures": "textures/blocks/ma_crop_breeze_5"
+    },
+    "ma_crop_breeze_6": {
+      "textures": "textures/blocks/ma_crop_breeze_6"
+    },
+    "ma_crop_breeze_7": {
+      "textures": "textures/blocks/ma_crop_breeze_7"
+    },
+    "ma_crop_bogged_4": {
+      "textures": "textures/blocks/ma_crop_bogged_4"
+    },
+    "ma_crop_bogged_5": {
+      "textures": "textures/blocks/ma_crop_bogged_5"
+    },
+    "ma_crop_bogged_6": {
+      "textures": "textures/blocks/ma_crop_bogged_6"
+    },
+    "ma_crop_bogged_7": {
+      "textures": "textures/blocks/ma_crop_bogged_7"
+    },
+    "ma_crop_blaze_4": {
+      "textures": "textures/blocks/ma_crop_blaze_4"
+    },
+    "ma_crop_blaze_5": {
+      "textures": "textures/blocks/ma_crop_blaze_5"
+    },
+    "ma_crop_blaze_6": {
+      "textures": "textures/blocks/ma_crop_blaze_6"
+    },
+    "ma_crop_blaze_7": {
+      "textures": "textures/blocks/ma_crop_blaze_7"
+    },
+    "ma_crop_turtle_4": {
+      "textures": "textures/blocks/ma_crop_turtle_4"
+    },
+    "ma_crop_turtle_5": {
+      "textures": "textures/blocks/ma_crop_turtle_5"
+    },
+    "ma_crop_turtle_6": {
+      "textures": "textures/blocks/ma_crop_turtle_6"
+    },
+    "ma_crop_turtle_7": {
+      "textures": "textures/blocks/ma_crop_turtle_7"
+    },
+    "ma_crop_squid_4": {
+      "textures": "textures/blocks/ma_crop_squid_4"
+    },
+    "ma_crop_squid_5": {
+      "textures": "textures/blocks/ma_crop_squid_5"
+    },
+    "ma_crop_squid_6": {
+      "textures": "textures/blocks/ma_crop_squid_6"
+    },
+    "ma_crop_squid_7": {
+      "textures": "textures/blocks/ma_crop_squid_7"
+    },
+    "ma_crop_snow_golem_4": {
+      "textures": "textures/blocks/ma_crop_snow_golem_4"
+    },
+    "ma_crop_snow_golem_5": {
+      "textures": "textures/blocks/ma_crop_snow_golem_5"
+    },
+    "ma_crop_snow_golem_6": {
+      "textures": "textures/blocks/ma_crop_snow_golem_6"
+    },
+    "ma_crop_snow_golem_7": {
+      "textures": "textures/blocks/ma_crop_snow_golem_7"
+    },
+    "ma_crop_sniffer_4": {
+      "textures": "textures/blocks/ma_crop_sniffer_4"
+    },
+    "ma_crop_sniffer_5": {
+      "textures": "textures/blocks/ma_crop_sniffer_5"
+    },
+    "ma_crop_sniffer_6": {
+      "textures": "textures/blocks/ma_crop_sniffer_6"
+    },
+    "ma_crop_sniffer_7": {
+      "textures": "textures/blocks/ma_crop_sniffer_7"
+    },
+    "ma_crop_sheep_4": {
+      "textures": "textures/blocks/ma_crop_sheep_4"
+    },
+    "ma_crop_sheep_5": {
+      "textures": "textures/blocks/ma_crop_sheep_5"
+    },
+    "ma_crop_sheep_6": {
+      "textures": "textures/blocks/ma_crop_sheep_6"
+    },
+    "ma_crop_sheep_7": {
+      "textures": "textures/blocks/ma_crop_sheep_7"
+    },
+    "ma_crop_rabbit_4": {
+      "textures": "textures/blocks/ma_crop_rabbit_4"
+    },
+    "ma_crop_rabbit_5": {
+      "textures": "textures/blocks/ma_crop_rabbit_5"
+    },
+    "ma_crop_rabbit_6": {
+      "textures": "textures/blocks/ma_crop_rabbit_6"
+    },
+    "ma_crop_rabbit_7": {
+      "textures": "textures/blocks/ma_crop_rabbit_7"
+    },
+    "ma_crop_polar_bear_4": {
+      "textures": "textures/blocks/ma_crop_polar_bear_4"
+    },
+    "ma_crop_polar_bear_5": {
+      "textures": "textures/blocks/ma_crop_polar_bear_5"
+    },
+    "ma_crop_polar_bear_6": {
+      "textures": "textures/blocks/ma_crop_polar_bear_6"
+    },
+    "ma_crop_polar_bear_7": {
+      "textures": "textures/blocks/ma_crop_polar_bear_7"
+    },
+    "ma_crop_pig_4": {
+      "textures": "textures/blocks/ma_crop_pig_4"
+    },
+    "ma_crop_pig_5": {
+      "textures": "textures/blocks/ma_crop_pig_5"
+    },
+    "ma_crop_pig_6": {
+      "textures": "textures/blocks/ma_crop_pig_6"
+    },
+    "ma_crop_pig_7": {
+      "textures": "textures/blocks/ma_crop_pig_7"
+    },
+    "ma_crop_panda_4": {
+      "textures": "textures/blocks/ma_crop_panda_4"
+    },
+    "ma_crop_panda_5": {
+      "textures": "textures/blocks/ma_crop_panda_5"
+    },
+    "ma_crop_panda_6": {
+      "textures": "textures/blocks/ma_crop_panda_6"
+    },
+    "ma_crop_panda_7": {
+      "textures": "textures/blocks/ma_crop_panda_7"
+    },
+    "ma_crop_mooshroom_4": {
+      "textures": "textures/blocks/ma_crop_mooshroom_4"
+    },
+    "ma_crop_mooshroom_5": {
+      "textures": "textures/blocks/ma_crop_mooshroom_5"
+    },
+    "ma_crop_mooshroom_6": {
+      "textures": "textures/blocks/ma_crop_mooshroom_6"
+    },
+    "ma_crop_mooshroom_7": {
+      "textures": "textures/blocks/ma_crop_mooshroom_7"
+    },
+    "ma_crop_iron_golem_4": {
+      "textures": "textures/blocks/ma_crop_iron_golem_4"
+    },
+    "ma_crop_iron_golem_5": {
+      "textures": "textures/blocks/ma_crop_iron_golem_5"
+    },
+    "ma_crop_iron_golem_6": {
+      "textures": "textures/blocks/ma_crop_iron_golem_6"
+    },
+    "ma_crop_iron_golem_7": {
+      "textures": "textures/blocks/ma_crop_iron_golem_7"
+    },
+    "ma_crop_glow_squid_4": {
+      "textures": "textures/blocks/ma_crop_glow_squid_4"
+    },
+    "ma_crop_glow_squid_5": {
+      "textures": "textures/blocks/ma_crop_glow_squid_5"
+    },
+    "ma_crop_glow_squid_6": {
+      "textures": "textures/blocks/ma_crop_glow_squid_6"
+    },
+    "ma_crop_glow_squid_7": {
+      "textures": "textures/blocks/ma_crop_glow_squid_7"
+    },
+    "ma_crop_frog_4": {
+      "textures": "textures/blocks/ma_crop_frog_4"
+    },
+    "ma_crop_frog_5": {
+      "textures": "textures/blocks/ma_crop_frog_5"
+    },
+    "ma_crop_frog_6": {
+      "textures": "textures/blocks/ma_crop_frog_6"
+    },
+    "ma_crop_frog_7": {
+      "textures": "textures/blocks/ma_crop_frog_7"
+    },
+    "ma_crop_cow_4": {
+      "textures": "textures/blocks/ma_crop_cow_4"
+    },
+    "ma_crop_cow_5": {
+      "textures": "textures/blocks/ma_crop_cow_5"
+    },
+    "ma_crop_cow_6": {
+      "textures": "textures/blocks/ma_crop_cow_6"
+    },
+    "ma_crop_cow_7": {
+      "textures": "textures/blocks/ma_crop_cow_7"
+    },
+    "ma_crop_chicken_4": {
+      "textures": "textures/blocks/ma_crop_chicken_4"
+    },
+    "ma_crop_chicken_5": {
+      "textures": "textures/blocks/ma_crop_chicken_5"
+    },
+    "ma_crop_chicken_6": {
+      "textures": "textures/blocks/ma_crop_chicken_6"
+    },
+    "ma_crop_chicken_7": {
+      "textures": "textures/blocks/ma_crop_chicken_7"
+    },
+    "ma_crop_bee_4": {
+      "textures": "textures/blocks/ma_crop_bee_4"
+    },
+    "ma_crop_bee_5": {
+      "textures": "textures/blocks/ma_crop_bee_5"
+    },
+    "ma_crop_bee_6": {
+      "textures": "textures/blocks/ma_crop_bee_6"
+    },
+    "ma_crop_bee_7": {
+      "textures": "textures/blocks/ma_crop_bee_7"
+    },
+    "ma_crop_armadillo_4": {
+      "textures": "textures/blocks/ma_crop_armadillo_4"
+    },
+    "ma_crop_armadillo_5": {
+      "textures": "textures/blocks/ma_crop_armadillo_5"
+    },
+    "ma_crop_armadillo_6": {
+      "textures": "textures/blocks/ma_crop_armadillo_6"
+    },
+    "ma_crop_armadillo_7": {
+      "textures": "textures/blocks/ma_crop_armadillo_7"
+    },
+    "ma_crop_dirt_0": {
+      "textures": "textures/blocks/ma_crop_dirt_0"
+    },
+    "ma_crop_dirt_1": {
+      "textures": "textures/blocks/ma_crop_dirt_1"
+    },
+    "ma_crop_dirt_2": {
+      "textures": "textures/blocks/ma_crop_dirt_2"
+    },
+    "ma_crop_dirt_3": {
+      "textures": "textures/blocks/ma_crop_dirt_3"
+    },
+    "ma_crop_dirt_4": {
+      "textures": "textures/blocks/ma_crop_dirt_4"
+    },
+    "ma_crop_dirt_5": {
+      "textures": "textures/blocks/ma_crop_dirt_5"
+    },
+    "ma_crop_dirt_6": {
+      "textures": "textures/blocks/ma_crop_dirt_6"
+    },
+    "ma_crop_dirt_7": {
+      "textures": "textures/blocks/ma_crop_dirt_7"
+    },
+    "ma_bonsai_ma_dirt": {
+      "textures": "textures/blocks/ma_bonsai_ma_dirt"
+    },
+    "ma_crop3d_dirt": {
+      "textures": "textures/blocks/ma_crop3d_dirt"
+    },
+    "ma_crop_sand_0": {
+      "textures": "textures/blocks/ma_crop_sand_0"
+    },
+    "ma_crop_sand_1": {
+      "textures": "textures/blocks/ma_crop_sand_1"
+    },
+    "ma_crop_sand_2": {
+      "textures": "textures/blocks/ma_crop_sand_2"
+    },
+    "ma_crop_sand_3": {
+      "textures": "textures/blocks/ma_crop_sand_3"
+    },
+    "ma_crop_sand_4": {
+      "textures": "textures/blocks/ma_crop_sand_4"
+    },
+    "ma_crop_sand_5": {
+      "textures": "textures/blocks/ma_crop_sand_5"
+    },
+    "ma_crop_sand_6": {
+      "textures": "textures/blocks/ma_crop_sand_6"
+    },
+    "ma_crop_sand_7": {
+      "textures": "textures/blocks/ma_crop_sand_7"
+    },
+    "ma_bonsai_ma_sand": {
+      "textures": "textures/blocks/ma_bonsai_ma_sand"
+    },
+    "ma_crop3d_sand": {
+      "textures": "textures/blocks/ma_crop3d_sand"
+    },
+    "ma_crop_fire_0": {
+      "textures": "textures/blocks/ma_crop_fire_0"
+    },
+    "ma_crop_fire_1": {
+      "textures": "textures/blocks/ma_crop_fire_1"
+    },
+    "ma_crop_fire_2": {
+      "textures": "textures/blocks/ma_crop_fire_2"
+    },
+    "ma_crop_fire_3": {
+      "textures": "textures/blocks/ma_crop_fire_3"
+    },
+    "ma_crop_fire_4": {
+      "textures": "textures/blocks/ma_crop_fire_4"
+    },
+    "ma_crop_fire_5": {
+      "textures": "textures/blocks/ma_crop_fire_5"
+    },
+    "ma_crop_fire_6": {
+      "textures": "textures/blocks/ma_crop_fire_6"
+    },
+    "ma_crop_fire_7": {
+      "textures": "textures/blocks/ma_crop_fire_7"
+    },
+    "ma_bonsai_ma_fire": {
+      "textures": "textures/blocks/ma_bonsai_ma_fire"
+    },
+    "ma_crop3d_fire": {
+      "textures": "textures/blocks/ma_crop3d_fire"
+    },
+    "ma_crop_water_0": {
+      "textures": "textures/blocks/ma_crop_water_0"
+    },
+    "ma_crop_water_1": {
+      "textures": "textures/blocks/ma_crop_water_1"
+    },
+    "ma_crop_water_2": {
+      "textures": "textures/blocks/ma_crop_water_2"
+    },
+    "ma_crop_water_3": {
+      "textures": "textures/blocks/ma_crop_water_3"
+    },
+    "ma_crop_water_4": {
+      "textures": "textures/blocks/ma_crop_water_4"
+    },
+    "ma_crop_water_5": {
+      "textures": "textures/blocks/ma_crop_water_5"
+    },
+    "ma_crop_water_6": {
+      "textures": "textures/blocks/ma_crop_water_6"
+    },
+    "ma_crop_water_7": {
+      "textures": "textures/blocks/ma_crop_water_7"
+    },
+    "ma_bonsai_ma_water": {
+      "textures": "textures/blocks/ma_bonsai_ma_water"
+    },
+    "ma_crop3d_water": {
+      "textures": "textures/blocks/ma_crop3d_water"
+    },
+    "ma_crop_wood_0": {
+      "textures": "textures/blocks/ma_crop_wood_0"
+    },
+    "ma_crop_wood_1": {
+      "textures": "textures/blocks/ma_crop_wood_1"
+    },
+    "ma_crop_wood_2": {
+      "textures": "textures/blocks/ma_crop_wood_2"
+    },
+    "ma_crop_wood_3": {
+      "textures": "textures/blocks/ma_crop_wood_3"
+    },
+    "ma_crop_wood_4": {
+      "textures": "textures/blocks/ma_crop_wood_4"
+    },
+    "ma_crop_wood_5": {
+      "textures": "textures/blocks/ma_crop_wood_5"
+    },
+    "ma_crop_wood_6": {
+      "textures": "textures/blocks/ma_crop_wood_6"
+    },
+    "ma_crop_wood_7": {
+      "textures": "textures/blocks/ma_crop_wood_7"
+    },
+    "ma_bonsai_ma_wood": {
+      "textures": "textures/blocks/ma_bonsai_ma_wood"
+    },
+    "ma_crop3d_wood": {
+      "textures": "textures/blocks/ma_crop3d_wood"
+    },
+    "ma_crop_amethyst_0": {
+      "textures": "textures/blocks/ma_crop_amethyst_0"
+    },
+    "ma_crop_amethyst_1": {
+      "textures": "textures/blocks/ma_crop_amethyst_1"
+    },
+    "ma_crop_amethyst_2": {
+      "textures": "textures/blocks/ma_crop_amethyst_2"
+    },
+    "ma_crop_amethyst_3": {
+      "textures": "textures/blocks/ma_crop_amethyst_3"
+    },
+    "ma_crop_amethyst_4": {
+      "textures": "textures/blocks/ma_crop_amethyst_4"
+    },
+    "ma_crop_amethyst_5": {
+      "textures": "textures/blocks/ma_crop_amethyst_5"
+    },
+    "ma_crop_amethyst_6": {
+      "textures": "textures/blocks/ma_crop_amethyst_6"
+    },
+    "ma_crop_amethyst_7": {
+      "textures": "textures/blocks/ma_crop_amethyst_7"
+    },
+    "ma_bonsai_ma_amethyst": {
+      "textures": "textures/blocks/ma_bonsai_ma_amethyst"
+    },
+    "ma_crop3d_amethyst": {
+      "textures": "textures/blocks/ma_crop3d_amethyst"
+    },
+    "ma_crop_experience_0": {
+      "textures": "textures/blocks/ma_crop_experience_0"
+    },
+    "ma_crop_experience_1": {
+      "textures": "textures/blocks/ma_crop_experience_1"
+    },
+    "ma_crop_experience_2": {
+      "textures": "textures/blocks/ma_crop_experience_2"
+    },
+    "ma_crop_experience_3": {
+      "textures": "textures/blocks/ma_crop_experience_3"
+    },
+    "ma_crop_experience_4": {
+      "textures": "textures/blocks/ma_crop_experience_4"
+    },
+    "ma_crop_experience_5": {
+      "textures": "textures/blocks/ma_crop_experience_5"
+    },
+    "ma_crop_experience_6": {
+      "textures": "textures/blocks/ma_crop_experience_6"
+    },
+    "ma_crop_experience_7": {
+      "textures": "textures/blocks/ma_crop_experience_7"
+    },
+    "ma_bonsai_ma_experience": {
+      "textures": "textures/blocks/ma_bonsai_ma_experience"
+    },
+    "ma_crop3d_experience": {
+      "textures": "textures/blocks/ma_crop3d_experience"
+    },
+    "ma_crop_silicon_0": {
+      "textures": "textures/blocks/ma_crop_silicon_0"
+    },
+    "ma_crop_silicon_1": {
+      "textures": "textures/blocks/ma_crop_silicon_1"
+    },
+    "ma_crop_silicon_2": {
+      "textures": "textures/blocks/ma_crop_silicon_2"
+    },
+    "ma_crop_silicon_3": {
+      "textures": "textures/blocks/ma_crop_silicon_3"
+    },
+    "ma_crop_silicon_4": {
+      "textures": "textures/blocks/ma_crop_silicon_4"
+    },
+    "ma_crop_silicon_5": {
+      "textures": "textures/blocks/ma_crop_silicon_5"
+    },
+    "ma_crop_silicon_6": {
+      "textures": "textures/blocks/ma_crop_silicon_6"
+    },
+    "ma_crop_silicon_7": {
+      "textures": "textures/blocks/ma_crop_silicon_7"
+    },
+    "ma_bonsai_ma_silicon": {
+      "textures": "textures/blocks/ma_bonsai_ma_silicon"
+    },
+    "ma_crop3d_silicon": {
+      "textures": "textures/blocks/ma_crop3d_silicon"
+    },
+    "ma_prosperity_ore": {
+      "textures": "textures/blocks/ma_prosperity_ore"
+    },
+    "ma_deepslate_prosperity_ore": {
+      "textures": "textures/blocks/ma_deepslate_prosperity_ore"
+    },
+    "ma_inferium_ore": {
+      "textures": "textures/blocks/ma_inferium_ore"
+    },
+    "ma_deepslate_inferium_ore": {
+      "textures": "textures/blocks/ma_deepslate_inferium_ore"
+    },
+    "ma_inferium_farmland_side": {
+      "textures": "textures/blocks/ma_inferium_farmland_side"
+    },
+    "ma_inferium_farmland_top": {
+      "textures": "textures/blocks/ma_inferium_farmland_top"
+    },
+    "ma_prudentium_farmland_side": {
+      "textures": "textures/blocks/ma_prudentium_farmland_side"
+    },
+    "ma_prudentium_farmland_top": {
+      "textures": "textures/blocks/ma_prudentium_farmland_top"
+    },
+    "ma_tertium_farmland_side": {
+      "textures": "textures/blocks/ma_tertium_farmland_side"
+    },
+    "ma_tertium_farmland_top": {
+      "textures": "textures/blocks/ma_tertium_farmland_top"
+    },
+    "ma_imperium_farmland_side": {
+      "textures": "textures/blocks/ma_imperium_farmland_side"
+    },
+    "ma_imperium_farmland_top": {
+      "textures": "textures/blocks/ma_imperium_farmland_top"
+    },
+    "ma_supremium_farmland_side": {
+      "textures": "textures/blocks/ma_supremium_farmland_side"
+    },
+    "ma_supremium_farmland_top": {
+      "textures": "textures/blocks/ma_supremium_farmland_top"
+    },
+    "ma_crop_inferium_t2_0": {
+      "textures": "textures/blocks/ma_crop_inferium_t2_0"
+    },
+    "ma_crop_inferium_t2_1": {
+      "textures": "textures/blocks/ma_crop_inferium_t2_1"
+    },
+    "ma_crop_inferium_t2_2": {
+      "textures": "textures/blocks/ma_crop_inferium_t2_2"
+    },
+    "ma_crop_inferium_t2_3": {
+      "textures": "textures/blocks/ma_crop_inferium_t2_3"
+    },
+    "ma_crop_inferium_t2_4": {
+      "textures": "textures/blocks/ma_crop_inferium_t2_4"
+    },
+    "ma_crop_inferium_t2_5": {
+      "textures": "textures/blocks/ma_crop_inferium_t2_5"
+    },
+    "ma_crop_inferium_t2_6": {
+      "textures": "textures/blocks/ma_crop_inferium_t2_6"
+    },
+    "ma_crop_inferium_t2_7": {
+      "textures": "textures/blocks/ma_crop_inferium_t2_7"
+    },
+    "ma_crop3d_inferium_t2": {
+      "textures": "textures/blocks/ma_crop3d_inferium_t2"
+    },
+    "ma_bonsai_ma_inferium_t2": {
+      "textures": "textures/blocks/ma_bonsai_ma_inferium_t2"
+    },
+    "ma_crop_inferium_t3_0": {
+      "textures": "textures/blocks/ma_crop_inferium_t3_0"
+    },
+    "ma_crop_inferium_t3_1": {
+      "textures": "textures/blocks/ma_crop_inferium_t3_1"
+    },
+    "ma_crop_inferium_t3_2": {
+      "textures": "textures/blocks/ma_crop_inferium_t3_2"
+    },
+    "ma_crop_inferium_t3_3": {
+      "textures": "textures/blocks/ma_crop_inferium_t3_3"
+    },
+    "ma_crop_inferium_t3_4": {
+      "textures": "textures/blocks/ma_crop_inferium_t3_4"
+    },
+    "ma_crop_inferium_t3_5": {
+      "textures": "textures/blocks/ma_crop_inferium_t3_5"
+    },
+    "ma_crop_inferium_t3_6": {
+      "textures": "textures/blocks/ma_crop_inferium_t3_6"
+    },
+    "ma_crop_inferium_t3_7": {
+      "textures": "textures/blocks/ma_crop_inferium_t3_7"
+    },
+    "ma_crop3d_inferium_t3": {
+      "textures": "textures/blocks/ma_crop3d_inferium_t3"
+    },
+    "ma_bonsai_ma_inferium_t3": {
+      "textures": "textures/blocks/ma_bonsai_ma_inferium_t3"
+    },
+    "ma_crop_inferium_t4_0": {
+      "textures": "textures/blocks/ma_crop_inferium_t4_0"
+    },
+    "ma_crop_inferium_t4_1": {
+      "textures": "textures/blocks/ma_crop_inferium_t4_1"
+    },
+    "ma_crop_inferium_t4_2": {
+      "textures": "textures/blocks/ma_crop_inferium_t4_2"
+    },
+    "ma_crop_inferium_t4_3": {
+      "textures": "textures/blocks/ma_crop_inferium_t4_3"
+    },
+    "ma_crop_inferium_t4_4": {
+      "textures": "textures/blocks/ma_crop_inferium_t4_4"
+    },
+    "ma_crop_inferium_t4_5": {
+      "textures": "textures/blocks/ma_crop_inferium_t4_5"
+    },
+    "ma_crop_inferium_t4_6": {
+      "textures": "textures/blocks/ma_crop_inferium_t4_6"
+    },
+    "ma_crop_inferium_t4_7": {
+      "textures": "textures/blocks/ma_crop_inferium_t4_7"
+    },
+    "ma_crop3d_inferium_t4": {
+      "textures": "textures/blocks/ma_crop3d_inferium_t4"
+    },
+    "ma_bonsai_ma_inferium_t4": {
+      "textures": "textures/blocks/ma_bonsai_ma_inferium_t4"
+    },
+    "ma_crop_inferium_t5_0": {
+      "textures": "textures/blocks/ma_crop_inferium_t5_0"
+    },
+    "ma_crop_inferium_t5_1": {
+      "textures": "textures/blocks/ma_crop_inferium_t5_1"
+    },
+    "ma_crop_inferium_t5_2": {
+      "textures": "textures/blocks/ma_crop_inferium_t5_2"
+    },
+    "ma_crop_inferium_t5_3": {
+      "textures": "textures/blocks/ma_crop_inferium_t5_3"
+    },
+    "ma_crop_inferium_t5_4": {
+      "textures": "textures/blocks/ma_crop_inferium_t5_4"
+    },
+    "ma_crop_inferium_t5_5": {
+      "textures": "textures/blocks/ma_crop_inferium_t5_5"
+    },
+    "ma_crop_inferium_t5_6": {
+      "textures": "textures/blocks/ma_crop_inferium_t5_6"
+    },
+    "ma_crop_inferium_t5_7": {
+      "textures": "textures/blocks/ma_crop_inferium_t5_7"
+    },
+    "ma_crop3d_inferium_t5": {
+      "textures": "textures/blocks/ma_crop3d_inferium_t5"
+    },
+    "ma_bonsai_ma_inferium_t5": {
+      "textures": "textures/blocks/ma_bonsai_ma_inferium_t5"
+    }
   }
- }
 }

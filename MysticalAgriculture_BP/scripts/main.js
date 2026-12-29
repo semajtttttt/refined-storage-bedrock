@@ -427,8 +427,13 @@ const BONSAI_PLANTS = {
   "ma_amethyst": { s: ["ma:amethyst_seeds"], d: [["ma:amethyst_essence",1,2], ["ma:amethyst_seeds",0,1]] },
   "ma_experience": { s: ["ma:experience_seeds"], d: [["ma:experience_essence",1,2], ["ma:experience_seeds",0,1]] },
   "ma_silicon": { s: ["ma:silicon_seeds"], d: [["ma:silicon_essence",1,2], ["ma:silicon_seeds",0,1]] },
+  // Tiered inferium bonsai — scaled essence yield like the field crops.
+  "ma_inferium_t2": { s: ["ma:inferium_seeds_t2"], d: [["ma:inferium_essence",2,3], ["ma:inferium_seeds_t2",0,1]] },
+  "ma_inferium_t3": { s: ["ma:inferium_seeds_t3"], d: [["ma:inferium_essence",3,4], ["ma:inferium_seeds_t3",0,1]] },
+  "ma_inferium_t4": { s: ["ma:inferium_seeds_t4"], d: [["ma:inferium_essence",4,6], ["ma:inferium_seeds_t4",0,1]] },
+  "ma_inferium_t5": { s: ["ma:inferium_seeds_t5"], d: [["ma:inferium_essence",5,7], ["ma:inferium_seeds_t5",0,1]] },
 };
-const BONSAI_KEYS = ["none", "wheat", "carrot", "potato", "beetroot", "pumpkin", "melon", "oak", "birch", "spruce", "jungle", "acacia", "dark_oak", "cherry", "pale_oak", "mangrove", "azalea", "flowering_azalea", "orchard_coal", "orchard_iron", "orchard_gold", "orchard_copper", "orchard_quartz", "orchard_diamond", "ma_armadillo", "ma_bee", "ma_blaze", "ma_bogged", "ma_bone", "ma_breeze", "ma_chicken", "ma_coal", "ma_copper", "ma_cow", "ma_creeper", "ma_diamond", "ma_drowned", "ma_dye", "ma_emerald", "ma_end", "ma_ender_dragon", "ma_enderman", "ma_evoker", "ma_frog", "ma_ghast", "ma_glow_squid", "ma_glowstone", "ma_gold", "ma_guardian", "ma_hoglin", "ma_husk", "ma_inferium", "ma_iron", "ma_iron_golem", "ma_lapis", "ma_magma_cube", "ma_mooshroom", "ma_nature", "ma_nether", "ma_netherite", "ma_ocean", "ma_panda", "ma_phantom", "ma_pig", "ma_pillager", "ma_polar_bear", "ma_quartz", "ma_rabbit", "ma_redstone", "ma_sheep", "ma_shulker", "ma_skeleton", "ma_slime", "ma_sniffer", "ma_snow_golem", "ma_spider", "ma_squid", "ma_stone", "ma_stray", "ma_strider", "ma_turtle", "ma_vindicator", "ma_warden", "ma_witch", "ma_wither", "ma_wither_skeleton", "ma_zombie", "ma_zombified_piglin", "ma_dirt", "ma_sand", "ma_fire", "ma_water", "ma_wood", "ma_amethyst", "ma_experience", "ma_silicon"];
+const BONSAI_KEYS = ["none", "wheat", "carrot", "potato", "beetroot", "pumpkin", "melon", "oak", "birch", "spruce", "jungle", "acacia", "dark_oak", "cherry", "pale_oak", "mangrove", "azalea", "flowering_azalea", "orchard_coal", "orchard_iron", "orchard_gold", "orchard_copper", "orchard_quartz", "orchard_diamond", "ma_armadillo", "ma_bee", "ma_blaze", "ma_bogged", "ma_bone", "ma_breeze", "ma_chicken", "ma_coal", "ma_copper", "ma_cow", "ma_creeper", "ma_diamond", "ma_drowned", "ma_dye", "ma_emerald", "ma_end", "ma_ender_dragon", "ma_enderman", "ma_evoker", "ma_frog", "ma_ghast", "ma_glow_squid", "ma_glowstone", "ma_gold", "ma_guardian", "ma_hoglin", "ma_husk", "ma_inferium", "ma_iron", "ma_iron_golem", "ma_lapis", "ma_magma_cube", "ma_mooshroom", "ma_nature", "ma_nether", "ma_netherite", "ma_ocean", "ma_panda", "ma_phantom", "ma_pig", "ma_pillager", "ma_polar_bear", "ma_quartz", "ma_rabbit", "ma_redstone", "ma_sheep", "ma_shulker", "ma_skeleton", "ma_slime", "ma_sniffer", "ma_snow_golem", "ma_spider", "ma_squid", "ma_stone", "ma_stray", "ma_strider", "ma_turtle", "ma_vindicator", "ma_warden", "ma_witch", "ma_wither", "ma_wither_skeleton", "ma_zombie", "ma_zombified_piglin", "ma_dirt", "ma_sand", "ma_fire", "ma_water", "ma_wood", "ma_amethyst", "ma_experience", "ma_silicon", "ma_inferium_t2", "ma_inferium_t3", "ma_inferium_t4", "ma_inferium_t5"];
 
 const BONSAI_BY_SEED = {};
 for (const k in BONSAI_PLANTS) for (const s of BONSAI_PLANTS[k].s) BONSAI_BY_SEED[s] = k;
@@ -454,6 +459,82 @@ function bonsaiStacks(plant) {
   }
   return out;
 }
+
+// ---------- Tiered farmland ----------
+
+// Essence-on-soil upgrade path (mirrors Java MA): click farmland while
+// holding 4 of the NEXT tier's essence to convert it one tier up.
+const FARMLAND_TIER_OF = {
+  "ma:inferium_farmland": 1,
+  "ma:prudentium_farmland": 2,
+  "ma:tertium_farmland": 3,
+  "ma:imperium_farmland": 4,
+  "ma:supremium_farmland": 5,
+};
+const TIER_ESSENCE = [
+  null, "ma:inferium_essence", "ma:prudentium_essence",
+  "ma:tertium_essence", "ma:imperium_essence", "ma:supremium_essence",
+];
+const TIER_FARMLAND = [
+  null, "ma:inferium_farmland", "ma:prudentium_farmland",
+  "ma:tertium_farmland", "ma:imperium_farmland", "ma:supremium_farmland",
+];
+const TIER_NAMES = ["", "Inferium", "Prudentium", "Tertium", "Imperium", "Supremium"];
+
+world.beforeEvents.playerInteractWithBlock.subscribe((e) => {
+  const held = e.itemStack;
+  if (!held) return;
+  const heldTier = TIER_ESSENCE.indexOf(held.typeId);
+  if (heldTier < 0) return;
+  const b = e.block;
+  const curTier = b.typeId === "minecraft:farmland" ? 0 : FARMLAND_TIER_OF[b.typeId];
+  if (curTier === undefined || heldTier !== curTier + 1) return;
+  e.cancel = true;
+  system.run(() => {
+    try {
+      const inv = e.player.getComponent("minecraft:inventory")?.container;
+      const slot = e.player.selectedSlotIndex ?? 0;
+      const stack = inv?.getItem(slot);
+      if (!stack || stack.typeId !== held.typeId || stack.amount < 4) {
+        e.player.sendMessage(`§c[MA] Upgrading to ${TIER_NAMES[heldTier]} Farmland takes 4 ${TIER_NAMES[heldTier]} Essence.`);
+        return;
+      }
+      b.setType(TIER_FARMLAND[heldTier]);
+      if (stack.amount === 4) inv.setItem(slot, undefined);
+      else {
+        stack.amount -= 4;
+        inv.setItem(slot, stack);
+      }
+      e.player.sendMessage(`§a[MA] Soil upgraded to ${TIER_NAMES[heldTier]} Farmland — essence crops yield +${heldTier}.`);
+    } catch {}
+  });
+});
+
+// Manual harvest bonus: breaking a MATURE essence crop standing on tiered
+// farmland drops +tier bonus essence (auto-farmers get the same bonus inside
+// automationEngine.tickFarmer).
+world.afterEvents.playerBreakBlock.subscribe((e) => {
+  const id = e.brokenBlockPermutation?.type?.id;
+  if (!id || !/^ma:.*_crop(_t\d)?$/.test(id)) return;
+  let grown = -1;
+  try {
+    grown = e.brokenBlockPermutation.getState("ma:growth");
+  } catch {}
+  if (grown < 7) return;
+  let below = null;
+  try {
+    below = e.block.dimension.getBlock({ x: e.block.location.x, y: e.block.location.y - 1, z: e.block.location.z });
+  } catch {}
+  const tier = FARMLAND_TIER_OF[below?.typeId] || 0;
+  if (!tier) return;
+  // Crop id -> essence id via the bonsai drop tables (first drop = essence).
+  const plantKey = "ma_" + id.slice(3).replace(/_crop(_t\d)?$/, "");
+  const ess = BONSAI_PLANTS[plantKey]?.d?.[0]?.[0];
+  if (!ess) return;
+  try {
+    e.block.dimension.spawnItem(new ItemStack(ess, tier), e.block.location);
+  } catch {}
+});
 
 const BONSAI_COMPONENT = {
   onTick(e) {

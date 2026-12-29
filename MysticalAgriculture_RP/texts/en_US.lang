@@ -220,3 +220,27 @@ item.ma:experience_essence.name=Experience Essence
 tile.ma:silicon_crop.name=Silicon Crop
 item.ma:silicon_seeds.name=Silicon Seeds
 item.ma:silicon_essence.name=Silicon Essence
+
+## Tier content (ores, essences, tiered inferium, farmland)
+item.ma:prosperity_shard.name=Prosperity Shard
+tile.ma:prosperity_ore.name=Prosperity Ore
+tile.ma:deepslate_prosperity_ore.name=Deepslate Prosperity Ore
+tile.ma:inferium_ore.name=Inferium Ore
+tile.ma:deepslate_inferium_ore.name=Deepslate Inferium Ore
+item.ma:prudentium_essence.name=Prudentium Essence
+item.ma:tertium_essence.name=Tertium Essence
+item.ma:imperium_essence.name=Imperium Essence
+item.ma:supremium_essence.name=Supremium Essence
+tile.ma:inferium_farmland.name=Inferium Farmland
+tile.ma:prudentium_farmland.name=Prudentium Farmland
+tile.ma:tertium_farmland.name=Tertium Farmland
+tile.ma:imperium_farmland.name=Imperium Farmland
+tile.ma:supremium_farmland.name=Supremium Farmland
+item.ma:inferium_seeds_t2.name=Inferium Seeds (Tier 2)
+tile.ma:inferium_crop_t2.name=Inferium Crop (Tier 2)
+item.ma:inferium_seeds_t3.name=Inferium Seeds (Tier 3)
+tile.ma:inferium_crop_t3.name=Inferium Crop (Tier 3)
+item.ma:inferium_seeds_t4.name=Inferium Seeds (Tier 4)
+tile.ma:inferium_crop_t4.name=Inferium Crop (Tier 4)
+item.ma:inferium_seeds_t5.name=Inferium Seeds (Tier 5)
+tile.ma:inferium_crop_t5.name=Inferium Crop (Tier 5)

@@ -2118,8 +2118,9 @@ export class RSMenus {
             : "§7No autocrafting tasks running."
         );
       for (const j of jobs) {
+        const pri = (j.priority || 0) > 0 ? "§6★ " : "";
         menu.button(
-          `§eJOB ${j.id} §f${j.outCount}x ${prettyId(j.out)}\n${this.automation.describeJob(j)}`,
+          `§eJOB ${j.id} ${pri}§f${j.outCount}x ${prettyId(j.out)}\n${this.automation.describeJob(j)}`,
           this.iconResolver.resolve(j.out)
         );
       }
@@ -2149,15 +2150,21 @@ export class RSMenus {
         continue;
       }
       if (res.selection < jobs.length) {
-        // Selecting a job cancels it (with a confirm).
+        // Job detail: cancel or toggle priority (boosted jobs run first).
         const j = jobs[res.selection];
+        const boosted = (j.priority || 0) > 0;
         const conf = new ActionFormData()
           .title(`${prettyId(j.out)} — job detail`)
           .body(this.automation.describeJob(j) + "\n\n§7Cancel it below, or go back to keep it running.")
+          .button(boosted ? "§7Lower priority" : "§6★ Boost priority")
           .button("§cCancel this job")
           .button("§8Back");
         const cr = await conf.show(player);
-        if (!cr.canceled && cr.selection === 0) this.automation.cancelJob(j.id, dimension);
+        if (!cr.canceled && cr.selection === 0) {
+          j.priority = boosted ? 0 : 1;
+          player.sendMessage(boosted ? `§7[RS] Job ${j.id} back to normal priority.` : `§6[RS] Job ${j.id} boosted — it runs ahead of normal jobs.`);
+        }
+        if (!cr.canceled && cr.selection === 1) this.automation.cancelJob(j.id, dimension);
         continue;
       }
       const task = tasks[res.selection - jobs.length];

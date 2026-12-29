@@ -38,7 +38,6 @@ import { NetworkManager } from "./network/networkManager.js";
 import { ScriptEventInterop } from "./interop/scriptEventApi.js";
 import { ItemIconResolver } from "./ui/itemIconResolver.js";
 import { RSMenus } from "./ui/menus.js";
-import { openRsTerminalDDUI } from "./ui/dduiGrid.js";
 import { LiveContainerEngine } from "./ui/liveContainerEngine.js";
 
 // --- Cable visuals: connection arms driven by rs:conn_* block states ---
@@ -147,6 +146,15 @@ if (system.beforeEvents && system.beforeEvents.startup) {
 // deferred to the first tick, which still runs before any player action is possible.
 system.run(() => {
   const WIRELESS_BIND_PROP = "rs:bound_controller";
+
+  // Entity types that carry per-player screens — grid-type terminals only.
+  // Device screens share a single instance (their slots hold real config).
+  const PLAYER_SCREEN_TYPES = new Set([
+    "rs:grid_ui",
+    "rs:crafting_grid_ui",
+    "rs:fluid_grid_ui",
+    "rs:pattern_ui",
+  ]);
 
   // Initialize singleton services
   const store = new ChunkedStore(world);
@@ -1041,14 +1049,42 @@ system.run(() => {
     }
   }, 3);
 
+  // Per-player screens: if a click lands on a screen owned by someone else
+  // (the client's raycast picks whichever entity is in front), make sure the
+  // clicker has their own instance and tell them once — their next click hits
+  // the entity biased toward them.
+  const misrouteHintAt = new Map();
   world.afterEvents.playerInteractWithEntity.subscribe((event) => {
     const ent = event.target;
-    if (ent.typeId !== "rs:grid_ui" && ent.typeId !== "rs:crafting_grid_ui") return;
+    if (!PLAYER_SCREEN_TYPES.has(ent.typeId)) return;
     const ownerId = ent.getDynamicProperty("rs:owner");
     const anchorKey = ent.getDynamicProperty("rs:wireless");
-    if (!ownerId || !anchorKey) return; // Block-anchored entity — not wireless.
-
     const player = event.player;
+
+    if (!anchorKey) {
+      // Block-anchored screen owned by someone else => misrouted click.
+      if (!ownerId || ownerId === player.id) return;
+      const home = ent.getDynamicProperty("rs:home");
+      if (!home) return;
+      try {
+        const parsed = parsePosKey(home);
+        const dim = world.getDimension(parsed.dimensionId);
+        const blk = dim.getBlock(parsed.location);
+        if (blk && blk.typeId && blk.typeId.startsWith("rs:")) {
+          liveContainers.ensureEntityFor(dim, parsed.location, ent.typeId, blk.typeId, player);
+        }
+      } catch {}
+      const now = Date.now();
+      if (now - (misrouteHintAt.get(player.id) || 0) > 4000) {
+        misrouteHintAt.set(player.id, now);
+        player.sendMessage("§7[RS] That screen is another player's — yours is ready; click the block again.");
+      }
+      return;
+    }
+
+    // Wireless terminals: player-follow entities anchored to a bound
+    // controller rather than to a block under their feet.
+    if (!ownerId) return;
     if (player.id !== ownerId) return;
 
     const inv = player.getComponent("minecraft:inventory")?.container;

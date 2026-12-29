@@ -1,0 +1,32 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "ma:imperium_to_supremium_essence"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "ma:prosperity_shard"
+      },
+      {
+        "item": "ma:imperium_essence"
+      },
+      {
+        "item": "ma:imperium_essence"
+      },
+      {
+        "item": "ma:imperium_essence"
+      },
+      {
+        "item": "ma:imperium_essence"
+      }
+    ],
+    "result": {
+      "item": "ma:supremium_essence",
+      "count": 4
+    }
+  }
+}

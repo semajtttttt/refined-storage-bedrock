@@ -1,0 +1,32 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "ma:inferium_seeds_t3"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "ma:inferium_seeds_t2"
+      },
+      {
+        "item": "ma:tertium_essence"
+      },
+      {
+        "item": "ma:tertium_essence"
+      },
+      {
+        "item": "ma:tertium_essence"
+      },
+      {
+        "item": "ma:tertium_essence"
+      }
+    ],
+    "result": {
+      "item": "ma:inferium_seeds_t3",
+      "count": 1
+    }
+  }
+}

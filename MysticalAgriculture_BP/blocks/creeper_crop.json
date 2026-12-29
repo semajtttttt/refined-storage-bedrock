@@ -52,7 +52,12 @@
               "up"
             ],
             "block_filter": [
-              "minecraft:farmland"
+              "minecraft:farmland",
+              "ma:inferium_farmland",
+              "ma:prudentium_farmland",
+              "ma:tertium_farmland",
+              "ma:imperium_farmland",
+              "ma:supremium_farmland"
             ]
           }
         ]

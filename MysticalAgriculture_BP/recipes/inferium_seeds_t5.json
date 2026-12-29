@@ -1,0 +1,32 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "ma:inferium_seeds_t5"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "ma:inferium_seeds_t4"
+      },
+      {
+        "item": "ma:supremium_essence"
+      },
+      {
+        "item": "ma:supremium_essence"
+      },
+      {
+        "item": "ma:supremium_essence"
+      },
+      {
+        "item": "ma:supremium_essence"
+      }
+    ],
+    "result": {
+      "item": "ma:inferium_seeds_t5",
+      "count": 1
+    }
+  }
+}

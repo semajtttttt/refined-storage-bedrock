@@ -1,0 +1,32 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "ma:inferium_to_prudentium_essence"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "ma:prosperity_shard"
+      },
+      {
+        "item": "ma:inferium_essence"
+      },
+      {
+        "item": "ma:inferium_essence"
+      },
+      {
+        "item": "ma:inferium_essence"
+      },
+      {
+        "item": "ma:inferium_essence"
+      }
+    ],
+    "result": {
+      "item": "ma:prudentium_essence",
+      "count": 4
+    }
+  }
+}

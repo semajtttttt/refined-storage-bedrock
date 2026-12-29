@@ -54,6 +54,21 @@ const CRAFT_SPEED_TICKS = 12;
 
 // Pickaxe-style drop overrides for the Block Breaker: mining the block yields
 // the material item, not the ore block itself. Value: [dropTypeId, count].
+/** Tiered MA farmland: block id -> essence bonus added per harvest roll.
+      Tier 1 (inferium farmland) gives +1, tier 5 (supremium) +5. */
+const TIERED_FARMLANDS = Object.freeze({
+  "ma:inferium_farmland": 1,
+  "ma:prudentium_farmland": 2,
+  "ma:tertium_farmland": 3,
+  "ma:imperium_farmland": 4,
+  "ma:supremium_farmland": 5,
+});
+
+/** A crop whose spec says "farmland" also accepts any tiered MA farmland. */
+function farmlandHosts(typeId) {
+  return typeId === "minecraft:farmland" || Object.hasOwn(TIERED_FARMLANDS, typeId);
+}
+
 /** Crop specs for the auto farmer: growth state, host block, seed, drop table. */
 const FARM_CROPS = Object.freeze({
   "minecraft:wheat":       { seed: "minecraft:wheat_seeds",    state: "growth", mature: 7, host: "minecraft:farmland",
@@ -92,6 +107,11 @@ const FARM_CROPS = Object.freeze({
   "ma:amethyst_crop": { seed: "ma:amethyst_seeds", state: "ma:growth", mature: 7, host: "minecraft:farmland",  drops: [["ma:amethyst_essence", 1, 2]] },
   "ma:experience_crop": { seed: "ma:experience_seeds", state: "ma:growth", mature: 7, host: "minecraft:farmland",  drops: [["ma:experience_essence", 1, 2]] },
   "ma:silicon_crop": { seed: "ma:silicon_seeds", state: "ma:growth", mature: 7, host: "minecraft:farmland",  drops: [["ma:silicon_essence", 1, 2]] },
+  // Tiered inferium crops — more essence per harvest than T1 (1-2).
+  "ma:inferium_crop_t2": { seed: "ma:inferium_seeds_t2", state: "ma:growth", mature: 7, host: "minecraft:farmland", drops: [["ma:inferium_essence", 2, 3]] },
+  "ma:inferium_crop_t3": { seed: "ma:inferium_seeds_t3", state: "ma:growth", mature: 7, host: "minecraft:farmland", drops: [["ma:inferium_essence", 3, 4]] },
+  "ma:inferium_crop_t4": { seed: "ma:inferium_seeds_t4", state: "ma:growth", mature: 7, host: "minecraft:farmland", drops: [["ma:inferium_essence", 4, 6]] },
+  "ma:inferium_crop_t5": { seed: "ma:inferium_seeds_t5", state: "ma:growth", mature: 7, host: "minecraft:farmland", drops: [["ma:inferium_essence", 5, 7]] },
   "ma:netherite_crop":{ seed: "ma:netherite_seeds",state: "ma:growth", mature: 7, host: "minecraft:soul_sand", drops: [["ma:netherite_essence", 1, 2]] },
   "ma:witch_crop":             { seed: "ma:witch_seeds",         state: "ma:growth", mature: 7, host: "minecraft:farmland",       drops: [["ma:witch_essence", 1, 2]] },
   "ma:drowned_crop":           { seed: "ma:drowned_seeds",       state: "ma:growth", mature: 7, host: "minecraft:farmland",       drops: [["ma:drowned_essence", 1, 2]] },
@@ -153,6 +173,10 @@ const FARM_SEEDS = Object.freeze([
   ["minecraft:melon_seeds",    "minecraft:melon_stem"],
   ["minecraft:pumpkin_seeds",  "minecraft:pumpkin_stem"],
   ["ma:inferium_seeds", "ma:inferium_crop"],
+  ["ma:inferium_seeds_t2", "ma:inferium_crop_t2"],
+  ["ma:inferium_seeds_t3", "ma:inferium_crop_t3"],
+  ["ma:inferium_seeds_t4", "ma:inferium_crop_t4"],
+  ["ma:inferium_seeds_t5", "ma:inferium_crop_t5"],
   ["ma:nature_seeds",   "ma:nature_crop"],
   ["ma:coal_seeds",     "ma:coal_crop"],
   ["ma:iron_seeds",     "ma:iron_crop"],
@@ -2084,6 +2108,7 @@ export class AutomationEngine {
       stall: 0,
       stationKey: null,
       injected: null,
+      priority: 0, // boosted by the player, -1 for background keep-stock
       ...spec,
     };
     this._jobs.push(job);
@@ -2123,6 +2148,7 @@ export class AutomationEngine {
           inputs: r.inputs || [],
         }],
         keepStockFor: r.outputTypeId,
+        priority: -1, // background restock yields to player-requested crafts
         note: "auto-restock",
       });
     }
@@ -2183,7 +2209,10 @@ export class AutomationEngine {
             through crafters; processing steps lease a workstation. Also ticks
             keep-in-stock tasks. */
   _tickJobs(getDimension) {
-    for (const job of this._jobs) {
+    // Higher-priority jobs consume network inputs and station leases first.
+    // Stable sort — equal priorities keep enqueue order.
+    const ordered = this._jobs.slice().sort((a, b) => (b.priority || 0) - (a.priority || 0));
+    for (const job of ordered) {
       if (job.status !== "running") continue;
       let dim = null;
       try {
@@ -2743,9 +2772,12 @@ export class AutomationEngine {
           if (!this._spendPower(network, 8)) break;
           const got = [];
           let dropped = 0;
+          // Tiered MA farmland: +tier essence per harvest roll.
+          const farmBonus = TIERED_FARMLANDS[below && below.typeId] || 0;
           for (const [id, lo, hi] of spec.drops) {
             let n = lo + Math.floor(Math.random() * (hi - lo + 1));
             if (fortune > 0 && Math.random() < 0.5) n += fortune;
+            if (farmBonus > 0 && id.includes("essence")) n += farmBonus;
             if (n > 0) {
               const r = this._insertOrDrop(network, dim, new this.ItemStack(id, Math.min(64, n)), cell);
               if (r) dropped += r.dropped;
@@ -2821,10 +2853,10 @@ export class AutomationEngine {
       }
 
       // 3) empty cell over farmland/soul sand → plant from network
-      if (cb.isAir && below && (below.typeId === "minecraft:farmland" || below.typeId === "minecraft:soul_sand" || below.typeId === "minecraft:end_stone")) {
+      if (cb.isAir && below && (farmlandHosts(below.typeId) || below.typeId === "minecraft:soul_sand" || below.typeId === "minecraft:end_stone")) {
         for (const [seed, crop] of FARM_SEEDS) {
           const cropHost = FARM_CROPS[crop] ? FARM_CROPS[crop].host : "minecraft:farmland";
-          if (cropHost !== below.typeId) continue;
+          if (cropHost !== below.typeId && !(cropHost === "minecraft:farmland" && farmlandHosts(below.typeId))) continue;
           const pull = this.networkManager.extractByTypeId(network, dim, seed, 1);
           if (pull && pull.extracted > 0 && this._spendPower(network, 4)) {
             try { cb.setType(crop); } catch (e) {}
