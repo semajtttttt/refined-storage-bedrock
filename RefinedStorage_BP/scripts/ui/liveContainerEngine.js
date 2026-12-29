@@ -1937,6 +1937,10 @@ export class LiveContainerEngine {
           if (given > 0) {
             try { player.sendMessage(`§a[RS] Took ${given}x ${prettyId(entry.recipe.outputTypeId)} from storage.`); } catch (e) {}
           }
+        } else {
+          try {
+            player.sendMessage(`§e[RS] ${prettyId(entry.recipe.outputTypeId)} is not in stock and no crafter knows how to make it — encode its pattern first.`);
+          } catch (e) {}
         }
       } else {
         state.confirm = { out: entry.recipe.outputTypeId, outCount: wanted, plan, recipe: entry.recipe, batches };
