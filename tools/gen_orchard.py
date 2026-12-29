@@ -113,6 +113,51 @@ def make_amber(color):
     return img
 
 
+def make_sapling(color, seed=0):
+    """Proper sapling sprite: brown stem at bottom, rounded tinted foliage
+    cluster on top with shade variation + a couple of see-through flecks
+    (like the vanilla oak sapling silhouette)."""
+    import random
+    rnd = random.Random("sap" + str(seed) + color)
+    tr, tg, tb = _hex(color)
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    px = img.load()
+    # foliage blob: ellipse centered (8, 6), rx ~5, ry ~5
+    for y in range(2, 12):
+        for x in range(16):
+            d = ((x - 7.5) / 5.2) ** 2 + ((y - 6.0) / 5.0) ** 2
+            if d > 1.0:
+                continue
+            v = 0.62 + (1.0 - d) * 0.38 + rnd.uniform(-0.08, 0.08)
+            if rnd.random() < 0.10:  # see-through flecks
+                continue
+            px[x, y] = (
+                min(255, int(tr * v)),
+                min(255, int(tg * v)),
+                min(255, int(tb * v)),
+                255,
+            )
+    # stem: 2px wide, rows 12-15, dark brown
+    for y in range(11, 16):
+        for x in (7, 8):
+            px[x, y] = (74 + rnd.randint(-10, 10), 52 + rnd.randint(-8, 8), 30, 255)
+    return img
+
+
+def punch_holes(img, frac, seed):
+    """Knock out `frac` of opaque pixels to alpha 0 — leaf cutout gaps so the
+    block sees through like vanilla leaves."""
+    import random
+    rnd = random.Random(seed)
+    out = img.copy()
+    px = out.load()
+    for y in range(out.height):
+        for x in range(out.width):
+            if px[x, y][3] > 0 and rnd.random() < frac:
+                px[x, y] = (0, 0, 0, 0)
+    return out
+
+
 def write_json(path, obj):
     """Write a JSON file with indent + trailing newline."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -184,7 +229,7 @@ def leaves_json(t):
                 "minecraft:display_name": f"tile.orchard:{t}_leaves.name",
                 "minecraft:geometry": "minecraft:geometry.full_block",
                 "minecraft:material_instances": {
-                    "*": {"texture": f"orchard_leaves_{t}", "render_method": "opaque"}
+                    "*": {"texture": f"orchard_leaves_{t}", "render_method": "alpha_test"}
                 },
                 "minecraft:destructible_by_mining": {"seconds_to_destroy": 0.3},
                 "minecraft:loot": f"loot_tables/blocks/{t}_leaves.json",
@@ -281,8 +326,8 @@ def main():
         write_json(os.path.join(BP, "recipes", f"{t}_sapling_acorn.json"),
                    shapeless(f"{t}_sapling_acorn", ["minecraft:oak_sapling"] + [f"orchard:{t}_acorn"] * 8, f"orchard:{t}_sapling"))
         # textures
-        tint_lum(base_sapling, color).save(os.path.join(blk_dir, f"orchard_sapling_{t}.png"))
-        tint_lum(base_leaves, color).save(os.path.join(blk_dir, f"orchard_leaves_{t}.png"))
+        make_sapling(color, seed=t).save(os.path.join(blk_dir, f"orchard_sapling_{t}.png"))
+        punch_holes(tint_lum(base_leaves, color), 0.42, t).save(os.path.join(blk_dir, f"orchard_leaves_{t}.png"))
         tint_lum(base_acorn, color).save(os.path.join(item_dir, f"orchard_{t}_acorn.png"))
         tint_lum(base_resin, color).save(os.path.join(item_dir, f"orchard_{t}_resin.png"))
         make_amber(color).save(os.path.join(item_dir, f"orchard_{t}_amber.png"))

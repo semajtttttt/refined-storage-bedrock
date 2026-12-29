@@ -13,7 +13,7 @@
       "minecraft:material_instances": {
         "*": {
           "texture": "orchard_leaves_coal",
-          "render_method": "opaque"
+          "render_method": "alpha_test"
         }
       },
       "minecraft:destructible_by_mining": {
