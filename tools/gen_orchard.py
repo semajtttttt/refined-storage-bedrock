@@ -126,7 +126,7 @@ def item_json(item_id, icon, food=False):
     }
     if food:
         # SF4 acorns are edible (poor food, eaten fast).
-        comps["minecraft:food"] = {"nutrition": 1, "saturation_modifier": "poor", "can_always_eat": True}
+        comps["minecraft:food"] = {"nutrition": 1, "saturation_modifier": 0.3, "can_always_eat": True}
         comps["minecraft:use_animation"] = "eat"
         comps["minecraft:use_duration"] = 1.0
     return {
@@ -149,7 +149,7 @@ def sapling_json(t):
             },
             "components": {
                 "minecraft:display_name": f"tile.orchard:{t}_sapling.name",
-                "minecraft:geometry": "geometry.ma_crop_cross",
+                "minecraft:geometry": "geometry.orchard_crop_cross",
                 "minecraft:material_instances": {
                     "*": {"texture": f"orchard_sapling_{t}", "render_method": "alpha_test"}
                 },

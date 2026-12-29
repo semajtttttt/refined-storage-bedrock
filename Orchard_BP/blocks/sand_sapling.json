@@ -17,7 +17,7 @@
     },
     "components": {
       "minecraft:display_name": "tile.orchard:sand_sapling.name",
-      "minecraft:geometry": "geometry.ma_crop_cross",
+      "minecraft:geometry": "geometry.orchard_crop_cross",
       "minecraft:material_instances": {
         "*": {
           "texture": "orchard_sapling_sand",
