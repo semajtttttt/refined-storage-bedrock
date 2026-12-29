@@ -27,6 +27,11 @@
     "result": {
       "item": "ma:inferium_seeds_t3",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "item": "ma:inferium_seeds_t2"
+      }
+    ]
   }
 }

@@ -27,6 +27,11 @@
     "result": {
       "item": "ma:supremium_essence",
       "count": 4
-    }
+    },
+    "unlock": [
+      {
+        "item": "ma:imperium_essence"
+      }
+    ]
   }
 }

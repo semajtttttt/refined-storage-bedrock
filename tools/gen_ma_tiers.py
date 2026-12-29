@@ -224,7 +224,7 @@ def crop_loot(seed_id, essence_id, lo, hi):
     }
 
 
-def shapeless_recipe(name, ingredients, result_id, count=1):
+def shapeless_recipe(name, ingredients, result_id, count=1, unlock_item=None):
     return {
         "format_version": "1.21.50",
         "minecraft:recipe_shapeless": {
@@ -232,6 +232,8 @@ def shapeless_recipe(name, ingredients, result_id, count=1):
             "tags": ["crafting_table"],
             "ingredients": [{"item": i} for i in ingredients],
             "result": {"item": result_id, "count": count},
+            # 1.20+ recipes require unlock context, else they never show.
+            "unlock": [{"item": unlock_item or ingredients[0]}],
         },
     }
 
@@ -431,6 +433,7 @@ def main():
                 f"{a}_to_{b}_essence",
                 ["ma:prosperity_shard"] + [f"ma:{a}_essence"] * 4,
                 f"ma:{b}_essence", 4,
+                unlock_item=f"ma:{a}_essence",
             ),
         )
     # 1 seeds_tN + 4 essence_tN+1 -> seeds_tN+1
@@ -442,6 +445,7 @@ def main():
                 f"inferium_seeds_t{n}",
                 [prev] + [TIER_ESSENCE[TIER_NAMES[n - 1]]] * 4,
                 f"ma:inferium_seeds_t{n}", 1,
+                unlock_item=prev,
             ),
         )
 

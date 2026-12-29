@@ -27,6 +27,11 @@
     "result": {
       "item": "ma:tertium_essence",
       "count": 4
-    }
+    },
+    "unlock": [
+      {
+        "item": "ma:prudentium_essence"
+      }
+    ]
   }
 }
