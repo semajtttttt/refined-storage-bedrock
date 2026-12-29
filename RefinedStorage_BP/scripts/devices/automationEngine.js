@@ -24,6 +24,7 @@ import {
   POWER,
 } from "../config.js";
 import { discoverNetwork } from "../network/networkGraph.js";
+import { DEVICE_TICK_INTERVAL } from "../config.js";
 import { AUTOMATION_DEVICE_TYPES } from "./deviceRegistry.js";
 import { buildItemStacks, deserializeItem, serializeItem } from "../storage/itemSerializer.js";
 import { matchesFilter } from "./inventoryAdapter.js";
@@ -43,6 +44,13 @@ import {
 } from "./workstationRecipes.js";
 
 const CUSTOM_RECIPES_KEY = "rs:custom_recipes";
+
+// Autocrafting pace: one craft per CRAFT_BASE_TICKS game ticks. Each speed
+// upgrade shaves CRAFT_SPEED_TICKS off the interval (min 4 ticks ≈ 5/s).
+// Craft jobs route through the crafter that owns the pattern, so a step's
+// rate is always the rate of the crafter it runs on.
+const CRAFT_BASE_TICKS = 60;
+const CRAFT_SPEED_TICKS = 12;
 
 // Pickaxe-style drop overrides for the Block Breaker: mining the block yields
 // the material item, not the ore block itself. Value: [dropTypeId, count].
@@ -988,7 +996,7 @@ export class AutomationEngine {
   /**
    * Crafter: keeps crafting registered patterns until each pattern's target
    * count is produced. Ingredients are pulled from the network; results are
-   * inserted back. `craftsPerTick` caps crafts per tick cycle.
+   * inserted back. The crafter's speed upgrades set its pace (see above).
    *
    * Patterns flagged `processing: true` push their ingredients into the
    * machine the crafter faces instead of crafting in place — matching the
@@ -1001,7 +1009,10 @@ export class AutomationEngine {
     if (!this._crafterUnlocked(block, cfg)) return 0;
 
     const speed = this._upCount(cfg, "rs:speed_upgrade");
-    let budget = Math.max(1, Number(cfg.craftsPerTick) || 64) * (1 + speed);
+    // One craft per interval, shared across this crafter's pattern slots —
+    // the crafter's own speed upgrades set the rate.
+    const interval = Math.max(4, CRAFT_BASE_TICKS - speed * CRAFT_SPEED_TICKS);
+    let acc = (Number(cfg.craftAcc) || 0) + DEVICE_TICK_INTERVAL;
     let crafted = 0;
     let changed = false;
     const dropPos = { x: location.x + 0.5, y: location.y + 1, z: location.z + 0.5 };
@@ -1014,7 +1025,7 @@ export class AutomationEngine {
     }
 
     for (const p of patterns) {
-      if (budget <= 0) break;
+      if (acc < interval) break;
       if (!p || !p.out) continue;
       const target = Math.max(0, Number(p.target) || 0);
       p.produced = Math.max(0, Number(p.produced) || 0);
@@ -1045,7 +1056,7 @@ export class AutomationEngine {
           changed = true;
           continue;
         }
-        while (budget > 0 && p.produced < target) {
+        while (acc >= interval && p.produced < target) {
           const pulled = [];
           let ok = true;
           for (const ing of recipe.inputs) {
@@ -1094,13 +1105,13 @@ export class AutomationEngine {
             break;
           }
           p.produced += recipe.outputCount || 1;
-          budget -= 1;
+          acc -= interval;
           changed = true;
         }
         continue;
       }
 
-      while (budget > 0 && p.produced < target) {
+      while (acc >= interval && p.produced < target) {
         // Pull every ingredient; an input may be an array of alternatives.
         const pulled = [];
         let ok = true;
@@ -1146,12 +1157,13 @@ export class AutomationEngine {
         p.produced += ins.inserted;
         changed = true;
         crafted += ins.inserted;
-        budget -= 1;
+        acc -= interval;
         if (ins.remaining > 0) break;
       }
     }
 
-    if (changed) this.deviceRegistry.saveConfig(key, cfg);
+    cfg.craftAcc = acc;
+    this.deviceRegistry.saveConfig(key, cfg);
     return crafted;
   }
 
@@ -2064,6 +2076,44 @@ export class AutomationEngine {
     }
   }
 
+  /** Human-readable job progress for the monitor: current step, what it's
+      consuming right now, and which crafter it's running on. */
+  describeJob(job) {
+    const step = job.steps[job.idx];
+    const lines = [`§7Step ${Math.min(job.idx + 1, job.steps.length)}/${job.steps.length}`];
+    if (step) {
+      const remaining = Math.max(0, (step.crafts || 1) - (step.done || 0));
+      const uses = (step.inputs || [])
+        .map((i) => `${(i.count || 1) * remaining}x ${prettyId(i.typeId)}`)
+        .join(", ");
+      lines.push(
+        `§f${step.outCount * remaining}x ${prettyId(step.out)} ` +
+          `§7(${step.kind === "process" ? `${step.machine} processing` : "craft"})`
+      );
+      if (uses) lines.push(`§8using: ${uses}`);
+      if (job.crafterKey && job.crafterKey !== "none") lines.push(`§8via ${job.crafterKey}`);
+    }
+    if (job.note) lines.push(`§8${job.note}`);
+    return lines.join("\n");
+  }
+
+  /** Cancel a running job; releases any workstation reservation. */
+  cancelJob(id, dim) {
+    const j = this._jobs.find((x) => x.id === id);
+    if (!j) return false;
+    j.status = "cancelled";
+    if (j.stationKey) {
+      this._releaseStation(j, (dimId) => {
+        try {
+          return world.getDimension(dimId);
+        } catch (e) {
+          return null;
+        }
+      });
+    }
+    return true;
+  }
+
   /** Compact status list for UIs/monitors. */
   listJobs() {
     return this._jobs.map((j) => ({
@@ -2138,14 +2188,38 @@ export class AutomationEngine {
   }
 
   /**
-   * Instant-craft step: pull inputs, push output into the network.
-   * Returns true when the step completed or is otherwise progressing.
+   * Crafter-paced craft step: the job routes through the network crafter that
+   * holds the pattern for this output, and each craft takes as long as that
+   * crafter's speed allows. One craft per interval pulls one set of inputs
+   * and deposits one batch of output, so materials drain as the job goes.
    */
   _jobCraftStep(job, step, network, dim) {
+    // Bind the step to the crafter that owns its pattern (once per job-step).
+    if (job.crafterKey === undefined || job.crafterKey === null) {
+      job.crafterKey = "none";
+      for (const node of network.crafters || []) {
+        const ccfg = this.deviceRegistry.getConfig(node.key);
+        if ((ccfg.patterns || []).some((p) => p && p.out === step.out && !p.processing)) {
+          job.crafterKey = node.key;
+          break;
+        }
+      }
+    }
+    let interval = CRAFT_BASE_TICKS;
+    if (job.crafterKey !== "none") {
+      const ccfg = this.deviceRegistry.getConfig(job.crafterKey);
+      interval = Math.max(4, CRAFT_BASE_TICKS - this._upCount(ccfg, "rs:speed_upgrade") * CRAFT_SPEED_TICKS);
+    }
+
+    step.tickAcc = (step.tickAcc || 0) + DEVICE_TICK_INTERVAL;
+    if (step.tickAcc < interval) return true; // pacing — not stalled
+    step.tickAcc = 0;
+
+    // One craft's worth of inputs (ing.count is per-craft).
     const pulled = [];
     let ok = true;
     for (const ing of step.inputs || []) {
-      let need = Math.max(1, ing.count || 1) * step.crafts;
+      let need = Math.max(1, ing.count || 1);
       for (const alt of substitutePool(ing.typeId)) {
         if (need <= 0) break;
         const pull = this.networkManager.extractByTypeId(network, dim, alt, need);
@@ -2162,10 +2236,14 @@ export class AutomationEngine {
     }
     try {
       this.networkManager.insertSerializedItem(
-        network, dim, { typeId: step.out }, step.outCount * step.crafts, this.ItemStack, this.EnchantmentTypes
+        network, dim, { typeId: step.out }, step.outCount, this.ItemStack, this.EnchantmentTypes
       );
     } catch (e) {}
-    job.idx += 1;
+    step.done = (step.done || 0) + 1;
+    if (step.done >= (step.crafts || 1)) {
+      job.idx += 1;
+      job.crafterKey = null; // rebind on the next step
+    }
     return true;
   }
 

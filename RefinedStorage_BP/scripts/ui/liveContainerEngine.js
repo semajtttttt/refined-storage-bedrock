@@ -1541,6 +1541,18 @@ export class LiveContainerEngine {
       if (!c || !c.plan) return [{ kind: "cancel" }];
       const avail = this._networkItemCounts(network, dim);
       const ents = [];
+      // Plan summary: what the system supplies, what gets crafted, what's short.
+      const fromStock = [...c.plan.materials.entries()].reduce(
+        (a, [t, n]) => a + Math.min(n, avail.get(t) || 0), 0
+      );
+      const toCraft = (c.plan.steps || []).reduce((a, s) => a + s.outCount * s.crafts, 0);
+      const short = [...c.plan.missing.values()].reduce((a, b) => a + b, 0);
+      ents.push({
+        kind: "summary",
+        text:
+          `§a${fromStock} from storage §7· §e${toCraft} to craft §7· ` +
+          (short > 0 ? `§c${short} missing` : "§anothing missing"),
+      });
       // Ordered step list — what the job will actually run, leaf to root.
       (c.plan.steps || []).forEach((st, i) => {
         ents.push({
@@ -1616,7 +1628,8 @@ export class LiveContainerEngine {
       const c = state.confirm;
       const r = entry.recipe || {};
       const iconType =
-        entry.kind === "start" ? "rs:ui_craft_arrow"
+        entry.kind === "summary" ? "rs:ui_list_type"
+        : entry.kind === "start" ? "rs:ui_craft_arrow"
         : entry.kind === "cancel" ? "rs:ui_clear_craft"
         : entry.kind === "adj" ? (entry.delta < 0 ? "rs:ui_scroll_down" : entry.delta > 1 ? "rs:ui_list_type" : "rs:ui_scroll_up")
         : entry.kind === "keep" ? "rs:ui_lock"
@@ -1639,7 +1652,8 @@ export class LiveContainerEngine {
           continue;
         }
       }
-      if (entry.kind === "start") stack.nameTag = `§aStart Craft x${c ? c.batches || 1 : 1}`;
+      if (entry.kind === "summary") stack.nameTag = entry.text;
+      else if (entry.kind === "start") stack.nameTag = `§aStart Craft x${c ? c.batches || 1 : 1}`;
       else if (entry.kind === "cancel") stack.nameTag = "§cCancel";
       else if (entry.kind === "step") stack.nameTag = `§e${entry.text}`;
       else if (entry.kind === "adj") stack.nameTag = `§b${entry.delta > 0 ? "+" : ""}${entry.delta} batch — §fnow x${c ? c.batches || 1 : 1}`;
@@ -1662,7 +1676,9 @@ export class LiveContainerEngine {
 
       const targetAmount = stack.amount;
       const hint =
-        entry.kind === "recipe"
+        entry.kind === "summary"
+          ? "§8what this craft will do"
+          : entry.kind === "recipe"
           ? "§7click: fill matrix"
           : entry.kind === "material"
             ? `§7uses ${entry.count} | have ${entry.have}` + (entry.missing ? ` §c| missing ${entry.missing}` : "")
@@ -1781,7 +1797,7 @@ export class LiveContainerEngine {
           } catch (e) {}
         }
       }
-    } else if (entry.kind === "material" || entry.kind === "output" || entry.kind === "step") {
+    } else if (entry.kind === "summary" || entry.kind === "material" || entry.kind === "output" || entry.kind === "step") {
       // Preview rows are informational — no action.
     } else if (entry.kind === "adj") {
       const c = state.confirm;
@@ -1829,11 +1845,16 @@ export class LiveContainerEngine {
         });
         if (player) {
           try {
+            const avail2 = this._networkItemCounts(network, dim);
+            const fromStock = [...c.plan.materials.entries()].reduce(
+              (a, [t, n]) => a + Math.min(n, avail2.get(t) || 0), 0
+            );
+            const toCraft = c.plan.steps.reduce((a, s) => a + s.outCount * s.crafts, 0);
             const missCount = [...c.plan.missing.values()].reduce((a, b) => a + b, 0);
             player.sendMessage(
-              missCount > 0
-                ? `§e[RS] Craft started (${c.plan.steps.length} steps) — §c${missCount} item(s) missing, job may stall.`
-                : `§a[RS] Craft started — ${c.plan.steps.length} step(s) to ${c.outCount}x ${prettyId(c.out)}.`
+              `§a[RS] Craft started — ${fromStock} item(s) from storage, ` +
+                `${toCraft} to craft across ${c.plan.steps.length} step(s)` +
+                (missCount > 0 ? ` — §c${missCount} missing, job may stall.` : `.`)
             );
           } catch (e) {}
         }

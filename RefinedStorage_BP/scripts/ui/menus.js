@@ -978,7 +978,6 @@ export class RSMenus {
     } else if (isCrafter) {
       const lockModes = ["never", "redstone_pulse", "machine_empty", "outputs_received", "high", "low"];
       modal
-        .slider("Crafts Per Tick Cycle", 1, 256, { valueStep: 1, defaultValue: Math.min(256, Math.max(1, Number(cfg.craftsPerTick) || 64)) })
         .dropdown("Lock Mode", ["Never (always run)", "Lock until redstone pulse", "Lock until machine empty", "Lock until outputs received", "Lock until high redstone", "Lock until low redstone"], { defaultValueIndex: Math.max(0, lockModes.indexOf(cfg.lockMode || "never")) })
         .slider("Priority (higher crafts first)", -10, 10, { valueStep: 1, defaultValue: Math.max(-10, Math.min(10, Number(cfg.priority) || 0)) })
         .textField("Autocrafter Name (shown in Autocrafter Manager)", "e.g. Furnace Array", { defaultValue: cfg.name || "" })
@@ -1063,15 +1062,14 @@ export class RSMenus {
     } else if (isCrafter) {
       const lockModes = ["never", "redstone_pulse", "machine_empty", "outputs_received", "high", "low"];
       updated.patterns = await this._manageCrafterPatterns(player, network, dimension, cfg);
-      updated.craftsPerTick = Math.max(1, Math.min(256, Number(res.formValues[idx]) || 64));
-      updated.lockMode = lockModes[Number(res.formValues[idx + 1]) || 0];
-      updated.priority = Number(res.formValues[idx + 2]) || 0;
-      updated.name = String(res.formValues[idx + 3] || "").trim();
-      updated.visibleInManager = Boolean(res.formValues[idx + 4]);
-      if (res.formValues[idx + 5]) {
+      updated.lockMode = lockModes[Number(res.formValues[idx]) || 0];
+      updated.priority = Number(res.formValues[idx + 1]) || 0;
+      updated.name = String(res.formValues[idx + 2] || "").trim();
+      updated.visibleInManager = Boolean(res.formValues[idx + 3]);
+      if (res.formValues[idx + 4]) {
         for (const p of updated.patterns) p.produced = 0;
       }
-      idx += 6;
+      idx += 5;
     } else if (isDiskInterface) {
       const diModes = ["into_network", "from_network"];
       updated.mode = diModes[Number(res.formValues[idx]) || 0];
