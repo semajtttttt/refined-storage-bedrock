@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "orchard:iron_amber"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "orchard:iron_acorn"
+      },
+      {
+        "item": "orchard:iron_resin"
+      }
+    ],
+    "result": {
+      "item": "orchard:iron_amber",
+      "count": 1
+    },
+    "unlock": [
+      {
+        "item": "minecraft:dirt"
+      }
+    ]
+  }
+}

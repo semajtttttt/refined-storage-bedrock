@@ -30,7 +30,7 @@
     },
     "unlock": [
       {
-        "item": "ma:inferium_essence"
+        "item": "minecraft:dirt"
       }
     ]
   }

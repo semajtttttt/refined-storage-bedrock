@@ -1,0 +1,20 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_furnace": {
+    "description": {
+      "identifier": "orchard:lapis_amber_smelt"
+    },
+    "tags": [
+      "furnace",
+      "blast_furnace",
+      "smoker"
+    ],
+    "input": "orchard:lapis_amber",
+    "output": "minecraft:lapis_lazuli",
+    "unlock": [
+      {
+        "item": "minecraft:dirt"
+      }
+    ]
+  }
+}

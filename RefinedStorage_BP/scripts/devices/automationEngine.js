@@ -261,6 +261,14 @@ const SAPLING_PLANTS = Object.freeze([
   ["orchard:coal_sapling", "orchard:coal_sapling"], ["orchard:iron_sapling", "orchard:iron_sapling"],
   ["orchard:gold_sapling", "orchard:gold_sapling"], ["orchard:copper_sapling", "orchard:copper_sapling"],
   ["orchard:quartz_sapling", "orchard:quartz_sapling"], ["orchard:diamond_sapling", "orchard:diamond_sapling"],
+  ["orchard:dirt_sapling", "orchard:dirt_sapling"], ["orchard:petrified_sapling", "orchard:petrified_sapling"],
+  ["orchard:clay_sapling", "orchard:clay_sapling"], ["orchard:gravel_sapling", "orchard:gravel_sapling"],
+  ["orchard:sand_sapling", "orchard:sand_sapling"], ["orchard:cottonwood_sapling", "orchard:cottonwood_sapling"],
+  ["orchard:redstone_sapling", "orchard:redstone_sapling"], ["orchard:lapis_sapling", "orchard:lapis_sapling"],
+  ["orchard:emerald_sapling", "orchard:emerald_sapling"], ["orchard:netherrack_sapling", "orchard:netherrack_sapling"],
+  ["orchard:glowstone_sapling", "orchard:glowstone_sapling"], ["orchard:obsidian_sapling", "orchard:obsidian_sapling"],
+  ["orchard:prosperity_sapling", "orchard:prosperity_sapling"], ["orchard:donut_sapling", "orchard:donut_sapling"],
+  ["orchard:cookie_sapling", "orchard:cookie_sapling"],
 ]);
 // Sapling/propagule blocks — grown by the planter, never "harvested" by the
 // farmer's generic crop path. The regex catches other add-ons' saplings too.
@@ -273,22 +281,24 @@ const SAPLING_SOIL = Object.freeze([
   "minecraft:muddy_mangrove_roots", "minecraft:farmland",
 ]);
 
-/** Orchard: sapling block → its leaf block id. */
-const ORCHARD_SAPLINGS = Object.freeze({
-  "orchard:coal_sapling": "orchard:coal_leaves", "orchard:iron_sapling": "orchard:iron_leaves",
-  "orchard:gold_sapling": "orchard:gold_leaves", "orchard:copper_sapling": "orchard:copper_leaves",
-  "orchard:quartz_sapling": "orchard:quartz_leaves", "orchard:diamond_sapling": "orchard:diamond_leaves",
-});
+/** Orchard: sapling block → its leaf block id (used when a planted orchard
+ * sapling matures into a tree — leaves are what drop resin/acorns). */
+const ORCHARD_SAPLINGS = Object.freeze(Object.fromEntries(
+  [
+    "dirt", "petrified", "clay", "gravel", "sand", "coal", "cottonwood",
+    "iron", "copper", "gold", "redstone", "lapis", "diamond", "emerald",
+    "quartz", "netherrack", "glowstone", "obsidian", "prosperity",
+    "donut", "cookie",
+  ].map(t => [`orchard:${t}_sapling`, `orchard:${t}_leaves`])
+));
 
 /** Block-breaker leaf drops: resin + acorn per orchard leaf type. */
-const ORCHARD_LEAF_DROPS = Object.freeze({
-  "orchard:coal_leaves":    [["orchard:coal_resin", 1, 2], ["orchard:coal_acorn", 0, 2]],
-  "orchard:iron_leaves":    [["orchard:iron_resin", 1, 2], ["orchard:iron_acorn", 0, 2]],
-  "orchard:gold_leaves":    [["orchard:gold_resin", 1, 2], ["orchard:gold_acorn", 0, 2]],
-  "orchard:copper_leaves":  [["orchard:copper_resin", 1, 2], ["orchard:copper_acorn", 0, 2]],
-  "orchard:quartz_leaves":  [["orchard:quartz_resin", 1, 2], ["orchard:quartz_acorn", 0, 2]],
-  "orchard:diamond_leaves": [["orchard:diamond_resin", 1, 2], ["orchard:diamond_acorn", 0, 2]],
-});
+const ORCHARD_LEAF_DROPS = Object.freeze(Object.fromEntries(
+  Object.keys(ORCHARD_SAPLINGS).map(s => {
+    const t = s.slice(8, -8); // strip orchard: / _sapling
+    return [`orchard:${t}_leaves`, [[`orchard:${t}_resin`, 1, 2], [`orchard:${t}_acorn`, 0, 2]]];
+  })
+));
 
 /** Rancher species tables. */
 const RANCH_MILK = Object.freeze({ "minecraft:cow": true, "minecraft:mooshroom": true, "minecraft:goat": true });

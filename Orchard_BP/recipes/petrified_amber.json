@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "orchard:petrified_amber"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "orchard:petrified_acorn"
+      },
+      {
+        "item": "orchard:petrified_resin"
+      }
+    ],
+    "result": {
+      "item": "orchard:petrified_amber",
+      "count": 1
+    },
+    "unlock": [
+      {
+        "item": "minecraft:dirt"
+      }
+    ]
+  }
+}

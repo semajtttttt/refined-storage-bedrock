@@ -1,0 +1,20 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_furnace": {
+    "description": {
+      "identifier": "orchard:diamond_amber_smelt"
+    },
+    "tags": [
+      "furnace",
+      "blast_furnace",
+      "smoker"
+    ],
+    "input": "orchard:diamond_amber",
+    "output": "minecraft:diamond",
+    "unlock": [
+      {
+        "item": "minecraft:dirt"
+      }
+    ]
+  }
+}

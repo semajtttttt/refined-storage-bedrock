@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:item": {
+    "description": {
+      "identifier": "orchard:prosperity_amber",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "orchard_prosperity_amber",
+      "minecraft:display_name": {
+        "value": "item.orchard:prosperity_amber.name"
+      },
+      "minecraft:max_stack_size": 64
+    }
+  }
+}

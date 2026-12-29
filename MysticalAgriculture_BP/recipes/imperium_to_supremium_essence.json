@@ -30,7 +30,7 @@
     },
     "unlock": [
       {
-        "item": "ma:imperium_essence"
+        "item": "minecraft:dirt"
       }
     ]
   }

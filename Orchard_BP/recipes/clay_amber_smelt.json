@@ -1,0 +1,20 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_furnace": {
+    "description": {
+      "identifier": "orchard:clay_amber_smelt"
+    },
+    "tags": [
+      "furnace",
+      "blast_furnace",
+      "smoker"
+    ],
+    "input": "orchard:clay_amber",
+    "output": "minecraft:clay_ball",
+    "unlock": [
+      {
+        "item": "minecraft:dirt"
+      }
+    ]
+  }
+}

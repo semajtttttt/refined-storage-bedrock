@@ -1,28 +1,28 @@
 {
- "format_version": "1.21.50",
- "minecraft:block": {
-  "description": {
-   "identifier": "orchard:iron_leaves",
-   "menu_category": {
-    "category": "nature"
-   }
-  },
-  "components": {
-   "minecraft:display_name": "tile.orchard:iron_leaves.name",
-   "minecraft:geometry": "minecraft:geometry.full_block",
-   "minecraft:material_instances": {
-    "*": {
-     "texture": "orchard_leaves_iron",
-     "render_method": "opaque"
+  "format_version": "1.21.50",
+  "minecraft:block": {
+    "description": {
+      "identifier": "orchard:iron_leaves",
+      "menu_category": {
+        "category": "nature"
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.orchard:iron_leaves.name",
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "orchard_leaves_iron",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.3
+      },
+      "minecraft:loot": "loot_tables/blocks/iron_leaves.json",
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 3600.0
+      }
     }
-   },
-   "minecraft:destructible_by_mining": {
-    "seconds_to_destroy": 0.3
-   },
-   "minecraft:loot": "loot_tables/blocks/iron_leaves.json",
-   "minecraft:destructible_by_explosion": {
-    "explosion_resistance": 3600.0
-   }
   }
- }
 }

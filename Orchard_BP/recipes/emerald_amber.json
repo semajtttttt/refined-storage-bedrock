@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "orchard:emerald_amber"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "orchard:emerald_acorn"
+      },
+      {
+        "item": "orchard:emerald_resin"
+      }
+    ],
+    "result": {
+      "item": "orchard:emerald_amber",
+      "count": 1
+    },
+    "unlock": [
+      {
+        "item": "minecraft:dirt"
+      }
+    ]
+  }
+}

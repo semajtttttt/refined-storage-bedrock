@@ -1,0 +1,20 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_furnace": {
+    "description": {
+      "identifier": "orchard:copper_amber_smelt"
+    },
+    "tags": [
+      "furnace",
+      "blast_furnace",
+      "smoker"
+    ],
+    "input": "orchard:copper_amber",
+    "output": "minecraft:copper_ingot",
+    "unlock": [
+      {
+        "item": "minecraft:dirt"
+      }
+    ]
+  }
+}

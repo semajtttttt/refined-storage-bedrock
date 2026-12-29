@@ -349,12 +349,27 @@ const BONSAI_PLANTS = {
   "mangrove": { s: ["minecraft:mangrove_propagule"], d: [["minecraft:mangrove_log",2,4], ["minecraft:mangrove_propagule",0,1]] },
   "azalea": { s: ["minecraft:azalea"], d: [["minecraft:oak_log",2,4], ["minecraft:azalea_leaves",0,1]] },
   "flowering_azalea": { s: ["minecraft:flowering_azalea"], d: [["minecraft:oak_log",2,4], ["minecraft:flowering_azalea_leaves",0,1]] },
-  "orchard_coal": { s: ["orchard:coal_sapling"], d: [["orchard:coal_acorn",1,3], ["orchard:coal_sapling",0,1]] },
-  "orchard_iron": { s: ["orchard:iron_sapling"], d: [["orchard:iron_acorn",1,3], ["orchard:iron_sapling",0,1]] },
-  "orchard_gold": { s: ["orchard:gold_sapling"], d: [["orchard:gold_acorn",1,3], ["orchard:gold_sapling",0,1]] },
-  "orchard_copper": { s: ["orchard:copper_sapling"], d: [["orchard:copper_acorn",1,3], ["orchard:copper_sapling",0,1]] },
-  "orchard_quartz": { s: ["orchard:quartz_sapling"], d: [["orchard:quartz_acorn",1,3], ["orchard:quartz_sapling",0,1]] },
-  "orchard_diamond": { s: ["orchard:diamond_sapling"], d: [["orchard:diamond_acorn",1,3], ["orchard:diamond_sapling",0,1]] },
+  "orchard_coal": { s: ["orchard:coal_sapling"], d: [["orchard:coal_acorn",1,2], ["orchard:coal_resin",1,2], ["orchard:coal_sapling",0,1]] },
+  "orchard_iron": { s: ["orchard:iron_sapling"], d: [["orchard:iron_acorn",1,2], ["orchard:iron_resin",1,2], ["orchard:iron_sapling",0,1]] },
+  "orchard_gold": { s: ["orchard:gold_sapling"], d: [["orchard:gold_acorn",1,2], ["orchard:gold_resin",1,2], ["orchard:gold_sapling",0,1]] },
+  "orchard_copper": { s: ["orchard:copper_sapling"], d: [["orchard:copper_acorn",1,2], ["orchard:copper_resin",1,2], ["orchard:copper_sapling",0,1]] },
+  "orchard_quartz": { s: ["orchard:quartz_sapling"], d: [["orchard:quartz_acorn",1,2], ["orchard:quartz_resin",1,2], ["orchard:quartz_sapling",0,1]] },
+  "orchard_diamond": { s: ["orchard:diamond_sapling"], d: [["orchard:diamond_acorn",1,2], ["orchard:diamond_resin",1,2], ["orchard:diamond_sapling",0,1]] },
+  "orchard_dirt": { s: ["orchard:dirt_sapling"], d: [["orchard:dirt_acorn",1,2], ["orchard:dirt_resin",1,2], ["orchard:dirt_sapling",0,1]] },
+  "orchard_petrified": { s: ["orchard:petrified_sapling"], d: [["orchard:petrified_acorn",1,2], ["orchard:petrified_resin",1,2], ["orchard:petrified_sapling",0,1]] },
+  "orchard_clay": { s: ["orchard:clay_sapling"], d: [["orchard:clay_acorn",1,2], ["orchard:clay_resin",1,2], ["orchard:clay_sapling",0,1]] },
+  "orchard_gravel": { s: ["orchard:gravel_sapling"], d: [["orchard:gravel_acorn",1,2], ["orchard:gravel_resin",1,2], ["orchard:gravel_sapling",0,1]] },
+  "orchard_sand": { s: ["orchard:sand_sapling"], d: [["orchard:sand_acorn",1,2], ["orchard:sand_resin",1,2], ["orchard:sand_sapling",0,1]] },
+  "orchard_cottonwood": { s: ["orchard:cottonwood_sapling"], d: [["orchard:cottonwood_acorn",1,2], ["orchard:cottonwood_resin",1,2], ["orchard:cottonwood_sapling",0,1]] },
+  "orchard_redstone": { s: ["orchard:redstone_sapling"], d: [["orchard:redstone_acorn",1,2], ["orchard:redstone_resin",1,2], ["orchard:redstone_sapling",0,1]] },
+  "orchard_lapis": { s: ["orchard:lapis_sapling"], d: [["orchard:lapis_acorn",1,2], ["orchard:lapis_resin",1,2], ["orchard:lapis_sapling",0,1]] },
+  "orchard_emerald": { s: ["orchard:emerald_sapling"], d: [["orchard:emerald_acorn",1,2], ["orchard:emerald_resin",1,2], ["orchard:emerald_sapling",0,1]] },
+  "orchard_netherrack": { s: ["orchard:netherrack_sapling"], d: [["orchard:netherrack_acorn",1,2], ["orchard:netherrack_resin",1,2], ["orchard:netherrack_sapling",0,1]] },
+  "orchard_glowstone": { s: ["orchard:glowstone_sapling"], d: [["orchard:glowstone_acorn",1,2], ["orchard:glowstone_resin",1,2], ["orchard:glowstone_sapling",0,1]] },
+  "orchard_obsidian": { s: ["orchard:obsidian_sapling"], d: [["orchard:obsidian_acorn",1,2], ["orchard:obsidian_resin",1,2], ["orchard:obsidian_sapling",0,1]] },
+  "orchard_prosperity": { s: ["orchard:prosperity_sapling"], d: [["orchard:prosperity_acorn",1,2], ["orchard:prosperity_resin",1,2], ["orchard:prosperity_sapling",0,1]] },
+  "orchard_donut": { s: ["orchard:donut_sapling"], d: [["orchard:donut_acorn",1,2], ["orchard:donut_resin",1,2], ["orchard:donut_sapling",0,1]] },
+  "orchard_cookie": { s: ["orchard:cookie_sapling"], d: [["orchard:cookie_acorn",1,2], ["orchard:cookie_resin",1,2], ["orchard:cookie_sapling",0,1]] },
   "ma_armadillo": { s: ["ma:armadillo_seeds"], d: [["ma:armadillo_essence",1,2], ["ma:armadillo_seeds",0,1]] },
   "ma_bee": { s: ["ma:bee_seeds"], d: [["ma:bee_essence",1,2], ["ma:bee_seeds",0,1]] },
   "ma_blaze": { s: ["ma:blaze_seeds"], d: [["ma:blaze_essence",1,2], ["ma:blaze_seeds",0,1]] },
@@ -433,7 +448,7 @@ const BONSAI_PLANTS = {
   "ma_inferium_t4": { s: ["ma:inferium_seeds_t4"], d: [["ma:inferium_essence",4,6], ["ma:inferium_seeds_t4",0,1]] },
   "ma_inferium_t5": { s: ["ma:inferium_seeds_t5"], d: [["ma:inferium_essence",5,7], ["ma:inferium_seeds_t5",0,1]] },
 };
-const BONSAI_KEYS = ["none", "wheat", "carrot", "potato", "beetroot", "pumpkin", "melon", "oak", "birch", "spruce", "jungle", "acacia", "dark_oak", "cherry", "pale_oak", "mangrove", "azalea", "flowering_azalea", "orchard_coal", "orchard_iron", "orchard_gold", "orchard_copper", "orchard_quartz", "orchard_diamond", "ma_armadillo", "ma_bee", "ma_blaze", "ma_bogged", "ma_bone", "ma_breeze", "ma_chicken", "ma_coal", "ma_copper", "ma_cow", "ma_creeper", "ma_diamond", "ma_drowned", "ma_dye", "ma_emerald", "ma_end", "ma_ender_dragon", "ma_enderman", "ma_evoker", "ma_frog", "ma_ghast", "ma_glow_squid", "ma_glowstone", "ma_gold", "ma_guardian", "ma_hoglin", "ma_husk", "ma_inferium", "ma_iron", "ma_iron_golem", "ma_lapis", "ma_magma_cube", "ma_mooshroom", "ma_nature", "ma_nether", "ma_netherite", "ma_ocean", "ma_panda", "ma_phantom", "ma_pig", "ma_pillager", "ma_polar_bear", "ma_quartz", "ma_rabbit", "ma_redstone", "ma_sheep", "ma_shulker", "ma_skeleton", "ma_slime", "ma_sniffer", "ma_snow_golem", "ma_spider", "ma_squid", "ma_stone", "ma_stray", "ma_strider", "ma_turtle", "ma_vindicator", "ma_warden", "ma_witch", "ma_wither", "ma_wither_skeleton", "ma_zombie", "ma_zombified_piglin", "ma_dirt", "ma_sand", "ma_fire", "ma_water", "ma_wood", "ma_amethyst", "ma_experience", "ma_silicon", "ma_inferium_t2", "ma_inferium_t3", "ma_inferium_t4", "ma_inferium_t5"];
+const BONSAI_KEYS = ["none", "wheat", "carrot", "potato", "beetroot", "pumpkin", "melon", "oak", "birch", "spruce", "jungle", "acacia", "dark_oak", "cherry", "pale_oak", "mangrove", "azalea", "flowering_azalea", "orchard_coal", "orchard_iron", "orchard_gold", "orchard_copper", "orchard_quartz", "orchard_diamond", "ma_armadillo", "ma_bee", "ma_blaze", "ma_bogged", "ma_bone", "ma_breeze", "ma_chicken", "ma_coal", "ma_copper", "ma_cow", "ma_creeper", "ma_diamond", "ma_drowned", "ma_dye", "ma_emerald", "ma_end", "ma_ender_dragon", "ma_enderman", "ma_evoker", "ma_frog", "ma_ghast", "ma_glow_squid", "ma_glowstone", "ma_gold", "ma_guardian", "ma_hoglin", "ma_husk", "ma_inferium", "ma_iron", "ma_iron_golem", "ma_lapis", "ma_magma_cube", "ma_mooshroom", "ma_nature", "ma_nether", "ma_netherite", "ma_ocean", "ma_panda", "ma_phantom", "ma_pig", "ma_pillager", "ma_polar_bear", "ma_quartz", "ma_rabbit", "ma_redstone", "ma_sheep", "ma_shulker", "ma_skeleton", "ma_slime", "ma_sniffer", "ma_snow_golem", "ma_spider", "ma_squid", "ma_stone", "ma_stray", "ma_strider", "ma_turtle", "ma_vindicator", "ma_warden", "ma_witch", "ma_wither", "ma_wither_skeleton", "ma_zombie", "ma_zombified_piglin", "ma_dirt", "ma_sand", "ma_fire", "ma_water", "ma_wood", "ma_amethyst", "ma_experience", "ma_silicon", "ma_inferium_t2", "ma_inferium_t3", "ma_inferium_t4", "ma_inferium_t5", "orchard_dirt", "orchard_petrified", "orchard_clay", "orchard_gravel", "orchard_sand", "orchard_cottonwood", "orchard_redstone", "orchard_lapis", "orchard_emerald", "orchard_netherrack", "orchard_glowstone", "orchard_obsidian", "orchard_prosperity", "orchard_donut", "orchard_cookie"];
 
 const BONSAI_BY_SEED = {};
 for (const k in BONSAI_PLANTS) for (const s of BONSAI_PLANTS[k].s) BONSAI_BY_SEED[s] = k;

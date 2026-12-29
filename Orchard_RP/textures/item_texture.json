@@ -35,6 +35,159 @@
     },
     "orchard_diamond_acorn": {
       "textures": "textures/items/orchard_diamond_acorn"
+    },
+    "orchard_dirt_acorn": {
+      "textures": "textures/items/orchard_dirt_acorn"
+    },
+    "orchard_dirt_resin": {
+      "textures": "textures/items/orchard_dirt_resin"
+    },
+    "orchard_dirt_amber": {
+      "textures": "textures/items/orchard_dirt_amber"
+    },
+    "orchard_petrified_acorn": {
+      "textures": "textures/items/orchard_petrified_acorn"
+    },
+    "orchard_petrified_resin": {
+      "textures": "textures/items/orchard_petrified_resin"
+    },
+    "orchard_petrified_amber": {
+      "textures": "textures/items/orchard_petrified_amber"
+    },
+    "orchard_clay_acorn": {
+      "textures": "textures/items/orchard_clay_acorn"
+    },
+    "orchard_clay_resin": {
+      "textures": "textures/items/orchard_clay_resin"
+    },
+    "orchard_clay_amber": {
+      "textures": "textures/items/orchard_clay_amber"
+    },
+    "orchard_gravel_acorn": {
+      "textures": "textures/items/orchard_gravel_acorn"
+    },
+    "orchard_gravel_resin": {
+      "textures": "textures/items/orchard_gravel_resin"
+    },
+    "orchard_gravel_amber": {
+      "textures": "textures/items/orchard_gravel_amber"
+    },
+    "orchard_sand_acorn": {
+      "textures": "textures/items/orchard_sand_acorn"
+    },
+    "orchard_sand_resin": {
+      "textures": "textures/items/orchard_sand_resin"
+    },
+    "orchard_sand_amber": {
+      "textures": "textures/items/orchard_sand_amber"
+    },
+    "orchard_coal_amber": {
+      "textures": "textures/items/orchard_coal_amber"
+    },
+    "orchard_cottonwood_acorn": {
+      "textures": "textures/items/orchard_cottonwood_acorn"
+    },
+    "orchard_cottonwood_resin": {
+      "textures": "textures/items/orchard_cottonwood_resin"
+    },
+    "orchard_cottonwood_amber": {
+      "textures": "textures/items/orchard_cottonwood_amber"
+    },
+    "orchard_iron_amber": {
+      "textures": "textures/items/orchard_iron_amber"
+    },
+    "orchard_copper_amber": {
+      "textures": "textures/items/orchard_copper_amber"
+    },
+    "orchard_gold_amber": {
+      "textures": "textures/items/orchard_gold_amber"
+    },
+    "orchard_redstone_acorn": {
+      "textures": "textures/items/orchard_redstone_acorn"
+    },
+    "orchard_redstone_resin": {
+      "textures": "textures/items/orchard_redstone_resin"
+    },
+    "orchard_redstone_amber": {
+      "textures": "textures/items/orchard_redstone_amber"
+    },
+    "orchard_lapis_acorn": {
+      "textures": "textures/items/orchard_lapis_acorn"
+    },
+    "orchard_lapis_resin": {
+      "textures": "textures/items/orchard_lapis_resin"
+    },
+    "orchard_lapis_amber": {
+      "textures": "textures/items/orchard_lapis_amber"
+    },
+    "orchard_diamond_amber": {
+      "textures": "textures/items/orchard_diamond_amber"
+    },
+    "orchard_emerald_acorn": {
+      "textures": "textures/items/orchard_emerald_acorn"
+    },
+    "orchard_emerald_resin": {
+      "textures": "textures/items/orchard_emerald_resin"
+    },
+    "orchard_emerald_amber": {
+      "textures": "textures/items/orchard_emerald_amber"
+    },
+    "orchard_quartz_amber": {
+      "textures": "textures/items/orchard_quartz_amber"
+    },
+    "orchard_netherrack_acorn": {
+      "textures": "textures/items/orchard_netherrack_acorn"
+    },
+    "orchard_netherrack_resin": {
+      "textures": "textures/items/orchard_netherrack_resin"
+    },
+    "orchard_netherrack_amber": {
+      "textures": "textures/items/orchard_netherrack_amber"
+    },
+    "orchard_glowstone_acorn": {
+      "textures": "textures/items/orchard_glowstone_acorn"
+    },
+    "orchard_glowstone_resin": {
+      "textures": "textures/items/orchard_glowstone_resin"
+    },
+    "orchard_glowstone_amber": {
+      "textures": "textures/items/orchard_glowstone_amber"
+    },
+    "orchard_obsidian_acorn": {
+      "textures": "textures/items/orchard_obsidian_acorn"
+    },
+    "orchard_obsidian_resin": {
+      "textures": "textures/items/orchard_obsidian_resin"
+    },
+    "orchard_obsidian_amber": {
+      "textures": "textures/items/orchard_obsidian_amber"
+    },
+    "orchard_prosperity_acorn": {
+      "textures": "textures/items/orchard_prosperity_acorn"
+    },
+    "orchard_prosperity_resin": {
+      "textures": "textures/items/orchard_prosperity_resin"
+    },
+    "orchard_prosperity_amber": {
+      "textures": "textures/items/orchard_prosperity_amber"
+    },
+    "orchard_donut_acorn": {
+      "textures": "textures/items/orchard_donut_acorn"
+    },
+    "orchard_donut_resin": {
+      "textures": "textures/items/orchard_donut_resin"
+    },
+    "orchard_donut_amber": {
+      "textures": "textures/items/orchard_donut_amber"
+    },
+    "orchard_cookie_acorn": {
+      "textures": "textures/items/orchard_cookie_acorn"
+    },
+    "orchard_cookie_resin": {
+      "textures": "textures/items/orchard_cookie_resin"
+    },
+    "orchard_cookie_amber": {
+      "textures": "textures/items/orchard_cookie_amber"
     }
   }
 }

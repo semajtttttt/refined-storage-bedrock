@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:item": {
+    "description": {
+      "identifier": "orchard:clay_amber",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "orchard_clay_amber",
+      "minecraft:display_name": {
+        "value": "item.orchard:clay_amber.name"
+      },
+      "minecraft:max_stack_size": 64
+    }
+  }
+}

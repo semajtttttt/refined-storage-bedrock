@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "orchard:prosperity_amber"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "orchard:prosperity_acorn"
+      },
+      {
+        "item": "orchard:prosperity_resin"
+      }
+    ],
+    "result": {
+      "item": "orchard:prosperity_amber",
+      "count": 1
+    },
+    "unlock": [
+      {
+        "item": "minecraft:dirt"
+      }
+    ]
+  }
+}

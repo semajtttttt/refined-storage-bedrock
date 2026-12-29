@@ -35,6 +35,96 @@
     },
     "orchard_leaves_diamond": {
       "textures": "textures/blocks/orchard_leaves_diamond"
+    },
+    "orchard_sapling_dirt": {
+      "textures": "textures/blocks/orchard_sapling_dirt"
+    },
+    "orchard_leaves_dirt": {
+      "textures": "textures/blocks/orchard_leaves_dirt"
+    },
+    "orchard_sapling_petrified": {
+      "textures": "textures/blocks/orchard_sapling_petrified"
+    },
+    "orchard_leaves_petrified": {
+      "textures": "textures/blocks/orchard_leaves_petrified"
+    },
+    "orchard_sapling_clay": {
+      "textures": "textures/blocks/orchard_sapling_clay"
+    },
+    "orchard_leaves_clay": {
+      "textures": "textures/blocks/orchard_leaves_clay"
+    },
+    "orchard_sapling_gravel": {
+      "textures": "textures/blocks/orchard_sapling_gravel"
+    },
+    "orchard_leaves_gravel": {
+      "textures": "textures/blocks/orchard_leaves_gravel"
+    },
+    "orchard_sapling_sand": {
+      "textures": "textures/blocks/orchard_sapling_sand"
+    },
+    "orchard_leaves_sand": {
+      "textures": "textures/blocks/orchard_leaves_sand"
+    },
+    "orchard_sapling_cottonwood": {
+      "textures": "textures/blocks/orchard_sapling_cottonwood"
+    },
+    "orchard_leaves_cottonwood": {
+      "textures": "textures/blocks/orchard_leaves_cottonwood"
+    },
+    "orchard_sapling_redstone": {
+      "textures": "textures/blocks/orchard_sapling_redstone"
+    },
+    "orchard_leaves_redstone": {
+      "textures": "textures/blocks/orchard_leaves_redstone"
+    },
+    "orchard_sapling_lapis": {
+      "textures": "textures/blocks/orchard_sapling_lapis"
+    },
+    "orchard_leaves_lapis": {
+      "textures": "textures/blocks/orchard_leaves_lapis"
+    },
+    "orchard_sapling_emerald": {
+      "textures": "textures/blocks/orchard_sapling_emerald"
+    },
+    "orchard_leaves_emerald": {
+      "textures": "textures/blocks/orchard_leaves_emerald"
+    },
+    "orchard_sapling_netherrack": {
+      "textures": "textures/blocks/orchard_sapling_netherrack"
+    },
+    "orchard_leaves_netherrack": {
+      "textures": "textures/blocks/orchard_leaves_netherrack"
+    },
+    "orchard_sapling_glowstone": {
+      "textures": "textures/blocks/orchard_sapling_glowstone"
+    },
+    "orchard_leaves_glowstone": {
+      "textures": "textures/blocks/orchard_leaves_glowstone"
+    },
+    "orchard_sapling_obsidian": {
+      "textures": "textures/blocks/orchard_sapling_obsidian"
+    },
+    "orchard_leaves_obsidian": {
+      "textures": "textures/blocks/orchard_leaves_obsidian"
+    },
+    "orchard_sapling_prosperity": {
+      "textures": "textures/blocks/orchard_sapling_prosperity"
+    },
+    "orchard_leaves_prosperity": {
+      "textures": "textures/blocks/orchard_leaves_prosperity"
+    },
+    "orchard_sapling_donut": {
+      "textures": "textures/blocks/orchard_sapling_donut"
+    },
+    "orchard_leaves_donut": {
+      "textures": "textures/blocks/orchard_leaves_donut"
+    },
+    "orchard_sapling_cookie": {
+      "textures": "textures/blocks/orchard_sapling_cookie"
+    },
+    "orchard_leaves_cookie": {
+      "textures": "textures/blocks/orchard_leaves_cookie"
     }
   }
 }

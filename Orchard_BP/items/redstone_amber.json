@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:item": {
+    "description": {
+      "identifier": "orchard:redstone_amber",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "orchard_redstone_amber",
+      "minecraft:display_name": {
+        "value": "item.orchard:redstone_amber.name"
+      },
+      "minecraft:max_stack_size": 64
+    }
+  }
+}

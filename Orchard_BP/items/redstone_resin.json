@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:item": {
+    "description": {
+      "identifier": "orchard:redstone_resin",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "orchard_redstone_resin",
+      "minecraft:display_name": {
+        "value": "item.orchard:redstone_resin.name"
+      },
+      "minecraft:max_stack_size": 64
+    }
+  }
+}
