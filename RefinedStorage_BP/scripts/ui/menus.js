@@ -1906,11 +1906,40 @@ export class RSMenus {
     const entry = entries[res.selection - 1];
     if (!entry) return;
     const p = entry.pattern;
+    // Recipe inputs, grouped — what one batch consumes.
+    const counts = new Map();
+    for (const t of p.inputs || []) {
+      const tid = Array.isArray(t) ? t[0] : t;
+      if (tid) counts.set(tid, (counts.get(tid) || 0) + 1);
+    }
+    const inputLine = [...counts.entries()]
+      .map(([t, n]) => `${n}x ${prettyId(t)}`)
+      .join(", ");
+    // A running job producing this output reports its live step here.
+    let jobLine = "";
+    const job = (this.automation && Array.isArray(this.automation._jobs))
+      ? this.automation._jobs.find(
+          (j) =>
+            j.status === "running" &&
+            ((j.out === p.out) ||
+              (j.steps || []).some((s) => s.out === p.out))
+        )
+      : null;
+    if (job) {
+      const s = job.steps[job.idx];
+      jobLine =
+        `§eJob in progress §7(step ${Math.min(job.idx + 1, job.steps.length)}/${job.steps.length}` +
+        (s ? ` — ${prettyId(s.out)} ${(s.done || 0)}/${s.crafts}` : "") +
+        (job.crafterKey && job.crafterKey !== "none" ? ` via ${job.crafterKey.split("|")[1]}` : "") +
+        `)\n`;
+    }
     const detail = new ActionFormData()
       .title(`${prettyId(p.out)}`)
       .body(
         `§7Target: §f${p.target}\n§7Produced: §f${p.produced || 0}\n` +
         `§7Type: §f${p.processing ? "Processing" : "Crafting"}\n` +
+        (inputLine ? `§7Makes §f${p.count || 1}x §7using: §f${inputLine}\n` : "") +
+        jobLine +
         (p.error ? `§cError: ${p.error}` : "")
       )
       .button("§cRemove Pattern")
@@ -1991,8 +2020,8 @@ export class RSMenus {
         // Selecting a job cancels it (with a confirm).
         const j = jobs[res.selection];
         const conf = new ActionFormData()
-          .title("Cancel Job?")
-          .body(this.automation.describeJob(j))
+          .title(`${prettyId(j.out)} — job detail`)
+          .body(this.automation.describeJob(j) + "\n\n§7Cancel it below, or go back to keep it running.")
           .button("§cCancel this job")
           .button("§8Back");
         const cr = await conf.show(player);

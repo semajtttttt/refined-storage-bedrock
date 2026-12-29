@@ -681,12 +681,26 @@ export class LiveContainerEngine {
 
   _nearestPlayer(dim, blockPos, maxDistance = 8) {
     try {
-      const players = dim.getPlayers({
-        location: { x: blockPos.x + 0.5, y: blockPos.y + 0.5, z: blockPos.z + 0.5 },
-        maxDistance,
-        closest: 1,
-      });
-      return players && players.length ? players[0] : null;
+      const center = { x: blockPos.x + 0.5, y: blockPos.y + 0.5, z: blockPos.z + 0.5 };
+      const players = dim.getPlayers({ location: center, maxDistance, closest: 1 });
+      if (players && players.length) return players[0];
+      // Fallback: whoever clicked sits just outside the tight query radius —
+      // take the closest player in the dimension within a wider bound so
+      // click feedback still reaches them instead of going silent.
+      const all = dim.getPlayers() || [];
+      const farLimit = Math.max(32, maxDistance * 4);
+      let best = null, bestD = farLimit;
+      for (const p of all) {
+        const dx = p.location.x - center.x;
+        const dy = p.location.y - center.y;
+        const dz = p.location.z - center.z;
+        const d = dx * dx + dy * dy + dz * dz;
+        if (d < bestD * bestD) {
+          bestD = Math.sqrt(d);
+          best = p;
+        }
+      }
+      return best;
     } catch (e) {
       return null;
     }
