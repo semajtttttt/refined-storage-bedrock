@@ -1828,7 +1828,11 @@ export class LiveContainerEngine {
   _selectEntry(expected, bulk, entity, container, layout, network, dim, state, rt, dropPos) {
     const entries = rt.selectEntries || [];
     const entry = entries[expected.selIndex];
-    if (!entry) return;
+    if (!entry) {
+      this._log(`selectEntry: no entry at selIndex=${expected.selIndex} (view=${state.view}, entries=${entries.length})`, true);
+      return;
+    }
+    this._log(`selectEntry: kind=${entry.kind} out=${entry.recipe?.outputTypeId || entry.recipe?.out || "-"} bulk=${bulk} view=${state.view}`);
     const blockPos = blockPosOf(entity);
     if (entry.kind === "recipe") {
       const placed = this._fillMatrixFromRecipe(container, layout, network, dim, blockPos, entry.recipe, rt);
@@ -1882,6 +1886,7 @@ export class LiveContainerEngine {
       const c = state.confirm;
       const player = this._nearestPlayer(dim, blockPos, 8);
       if (c && c.plan && this.automation) {
+        this._log(`start: enqueue ${c.outCount}x ${c.out} steps=${c.plan.steps.length} player=${player ? player.name : "?"}`);
         this.automation.enqueueJob({
           playerName: player ? player.name : "",
           dimId: dim.id,
@@ -1924,7 +1929,14 @@ export class LiveContainerEngine {
       }
       const batches = bulk ? 8 : 1;
       const wanted = (entry.recipe.outputCount || 1) * batches;
-      const plan = this._planCraft(entry.recipe.outputTypeId, wanted, network, dim);
+      let plan;
+      try {
+        plan = this._planCraft(entry.recipe.outputTypeId, wanted, network, dim);
+      } catch (e) {
+        this._log(`selectEntry: _planCraft threw for ${entry.recipe.outputTypeId}: ${e?.message || e}`, true);
+        throw e;
+      }
+      this._log(`selectEntry: plan ${entry.recipe.outputTypeId} steps=${plan.steps.length} missing=${plan.missing.size}`);
       if (!plan.steps.length) {
         // Everything needed is already in stock — pull the output directly.
         const pull = this.networkManager.extractByTypeId(network, dim, entry.recipe.outputTypeId, wanted);
