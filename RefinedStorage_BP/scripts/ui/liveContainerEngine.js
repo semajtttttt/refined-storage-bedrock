@@ -77,6 +77,17 @@ const GRID_ENTITY_TYPES = [
   RS_ENCHANTING_ENTITY,
 ];
 
+// Grid-type screens get per-player instances (each viewer gets their own
+// entity tagged rs:owner, so view/scroll/confirm/matrix state is private).
+// Device screens keep a single shared instance — their slots hold real
+// config items (patterns, upgrades, disks) that must not be duplicated.
+const PLAYER_SCREEN_ENTITY_TYPES = new Set([
+  "rs:grid_ui",
+  "rs:crafting_grid_ui",
+  "rs:fluid_grid_ui",
+  RS_PATTERN_ENTITY,
+]);
+
 export const UI_ITEMS = {
   SCROLL_UP: "rs:ui_scroll_up",
   SCROLL_DOWN: "rs:ui_scroll_down",
@@ -546,8 +557,9 @@ export class LiveContainerEngine {
   /** The entity that OWNS this block: an entity tagged rs:home for this
       block's key, or a legacy untagged entity physically inside the block
       (adopted on sight). Never another device's entity — adjacent blocks get
-      their own entity no matter how close they are. */
-  findEntityFor(dimension, blockPos, entityType) {
+      their own entity no matter how close they are.
+      ownerId: undefined = any entity, null = only unowned, id = that owner. */
+  findEntityFor(dimension, blockPos, entityType, ownerId) {
     const center = { x: blockPos.x + 0.5, y: blockPos.y + 0.5, z: blockPos.z + 0.5 };
     const key = posKey(dimension.id, blockPos);
     let found = [];
@@ -558,7 +570,9 @@ export class LiveContainerEngine {
     }
     const owned = found.find((e) => {
       try {
-        return e.getDynamicProperty("rs:home") === key;
+        if (e.getDynamicProperty("rs:home") !== key) return false;
+        if (ownerId === undefined) return true;
+        return (e.getDynamicProperty("rs:owner") || null) === ownerId;
       } catch (e) {
         return false;
       }
@@ -581,6 +595,57 @@ export class LiveContainerEngine {
       return stray;
     }
     return null;
+  }
+
+  /** Per-player instance: find (or adopt an unowned, or spawn) the UI entity
+      owned by `player` for this block, then nudge it toward them so their
+      interaction raycast prefers their own screen over a neighbor's. */
+  ensureEntityFor(dimension, blockPos, entityType, blockTypeId, player) {
+    const center = { x: blockPos.x + 0.5, y: blockPos.y + 0.5, z: blockPos.z + 0.5 };
+    const homeKey = posKey(dimension.id, blockPos);
+    let entity = this.findEntityFor(dimension, blockPos, entityType, player.id);
+    if (!entity) {
+      // Adopt the shared unowned instance — keeps the first click instant.
+      const unowned = this.findEntityFor(dimension, blockPos, entityType, null);
+      if (unowned) entity = unowned;
+    }
+    if (!entity) {
+      try {
+        entity = dimension.spawnEntity(entityType, {
+          x: center.x,
+          y: blockPos.y,
+          z: center.z,
+        });
+        entity.nameTag = titleForBlock(blockTypeId);
+        this._log(`spawned ${entityType} at ${blockPos.x},${blockPos.y},${blockPos.z} for ${player.name || player.id}`);
+      } catch (e) {
+        return null;
+      }
+    }
+    try {
+      entity.setDynamicProperty("rs:home", homeKey);
+      entity.setDynamicProperty("rs:owner", player.id);
+    } catch (e) {}
+    this._biasEntityToward(entity, blockPos, player.location);
+    return entity;
+  }
+
+  /** Sit the entity on the owner-facing edge of its block so each player's
+      click raycast prefers their own instance when several share a block. */
+  _biasEntityToward(entity, blockPos, ownerLoc) {
+    const cx = blockPos.x + 0.5, cz = blockPos.z + 0.5;
+    const dx = ownerLoc.x - cx, dz = ownerLoc.z - cz;
+    const len = Math.hypot(dx, dz);
+    const want = len > 0.05
+      ? { x: cx + (dx / len) * 0.24, y: blockPos.y, z: cz + (dz / len) * 0.24 }
+      : { x: cx, y: blockPos.y, z: cz };
+    const l = entity.location;
+    const mx = l.x - want.x, my = l.y - want.y, mz = l.z - want.z;
+    if (mx * mx + my * my + mz * mz > 0.0016) {
+      try {
+        entity.teleport(want);
+      } catch (e) {}
+    }
   }
 
   ensureEntity(dimension, blockPos, entityType, blockTypeId) {
@@ -790,12 +855,18 @@ export class LiveContainerEngine {
               const h = entity.getDynamicProperty("rs:home");
               if (typeof h === "string" && h) home = h;
             } catch (e) {}
+            // Per-player instances legitimately share an rs:home — group them
+            // separately so dedup doesn't kill each other's screens.
+            let owner = "";
+            try {
+              owner = entity.getDynamicProperty("rs:owner") || "";
+            } catch (e) {}
             let key;
             if (home) {
-              key = `h|${home}`;
+              key = `h|${home}|${owner}`;
             } else {
               const l = entity.location;
-              key = `p|${dim.id}|${Math.floor(l.x)},${Math.floor(l.y)},${Math.floor(l.z)}`;
+              key = `p|${dim.id}|${Math.floor(l.x)},${Math.floor(l.y)},${Math.floor(l.z)}|${owner}`;
             }
             const g = groups.get(key);
             if (g) g.push(entity);
@@ -890,7 +961,7 @@ export class LiveContainerEngine {
         entity.setDynamicProperty("rs:home", posKey(dim.id, blockPos));
       } catch (e) {}
     }
-    const key = posKey(dim.id, blockPos);
+    let key = posKey(dim.id, blockPos);
     let block;
     try {
       block = dim.getBlock(blockPos);
@@ -908,6 +979,37 @@ export class LiveContainerEngine {
     const inv = entity.getComponent("minecraft:inventory");
     const container = inv && inv.container;
     if (!container) return;
+
+    // Per-player instance: the entity belongs to one viewer. If the owner is
+    // gone (offline or out of range) drain real contents and remove it; while
+    // they stay, keep it biased toward them and give them private UI state.
+    const ownerId = (() => {
+      try {
+        return entity.getDynamicProperty("rs:owner") || null;
+      } catch (e) {
+        return null;
+      }
+    })();
+    if (ownerId) {
+      let owner = null;
+      try {
+        owner = (dim.getPlayers({
+          location: { x: blockPos.x + 0.5, y: blockPos.y + 0.5, z: blockPos.z + 0.5 },
+          maxDistance: 14,
+        }) || []).find((p) => p.id === ownerId) || null;
+      } catch (e) {}
+      if (!owner) {
+        this._drainEntityToNetwork(entity, container, blockPos, dim);
+        try {
+          entity.remove();
+        } catch (e) {}
+        this.runtime.delete(entity.id);
+        this._log(`${entity.typeId} @ ${blockPos.x},${blockPos.y},${blockPos.z}: owner gone, removed`);
+        return;
+      }
+      key = `${key}|owner:${ownerId}`;
+      this._biasEntityToward(entity, blockPos, owner.location);
+    }
 
     // Ensure the nameTag (=> container title => custom screen) is set.
     const wantedTitle = titleForBlock(block.typeId);
@@ -1078,6 +1180,35 @@ export class LiveContainerEngine {
 
     // 5. Periodically strip stray UI/display items from nearby players.
     if (rt.tick % 4 === 0) this._confiscateUiItems(dim, blockPos);
+  }
+
+  /** Push real items out of a despawning entity's container into the network;
+      whatever doesn't fit drops at the block. */
+  _drainEntityToNetwork(entity, container, blockPos, dim) {
+    const center = { x: blockPos.x + 0.5, y: blockPos.y + 0.6, z: blockPos.z + 0.5 };
+    let network = null;
+    try {
+      network = discoverNetwork(dim, blockPos);
+    } catch (e) {}
+    for (let i = 0; i < container.size; i++) {
+      const it = container.getItem(i);
+      if (!it || isUiItem(it.typeId) || this._isDisplayItem(it)) continue;
+      let remaining = it.amount;
+      if (network && network.active) {
+        try {
+          const res = this.networkManager.insertSerializedItem(
+            network, dim, this._serializeClean(it), it.amount, this.ItemStack, this.EnchantmentTypes
+          );
+          remaining = res.remaining;
+        } catch (e) {}
+      }
+      if (remaining > 0) {
+        try {
+          const leftover = deserializeItem(this._serializeClean(it), remaining, this.ItemStack, this.EnchantmentTypes);
+          dim.spawnItem(leftover, center);
+        } catch (e) {}
+      }
+    }
   }
 
   _drainRealItemsToKeeperOrWorld(entity, container, keeper, dim, center) {
@@ -3870,21 +4001,104 @@ export class LiveContainerEngine {
     this.ensureEntity(dim, blockPos, entityTypeForBlock(blockTypeId), blockTypeId);
   }
 
-  onTerminalInteract(dim, blockPos, blockTypeId) {
+  onTerminalInteract(dim, blockPos, blockTypeId, player) {
+    const entityType = entityTypeForBlock(blockTypeId);
+    if (player && PLAYER_SCREEN_ENTITY_TYPES.has(entityType)) {
+      this.ensureEntityFor(dim, blockPos, entityType, blockTypeId, player);
+      return;
+    }
     this.onBlockPlaced(dim, blockPos, blockTypeId);
+  }
+
+  /** Scroll-wheel paging: the wheel changes the hotbar selection even while a
+      chest-style screen is open (server-side it arrives as a hotbar slot
+      change). Map it to the same page/batch controls the on-screen buttons
+      drive — down = next page / +batch, up = prev page / -batch. Only applies
+      to the player's own per-player instance, so scrolling never disturbs
+      someone else's view. */
+  onHotbarScroll(player, oldSlot, newSlot) {
+    if (typeof oldSlot !== "number" || typeof newSlot !== "number" || oldSlot === newSlot) return;
+    // Hotbar is 0..8 and wraps — a scroll off an end lands on the other side.
+    let delta = newSlot - oldSlot;
+    if (delta > 4) delta -= 9;
+    else if (delta < -4) delta += 9;
+    if (!delta) return;
+    const dim = player.dimension;
+    let near = [];
+    try {
+      near = dim.getEntities({ location: player.location, maxDistance: 8 }) || [];
+    } catch (e) {
+      return;
+    }
+    const entity = near.find((e) => {
+      try {
+        return PLAYER_SCREEN_ENTITY_TYPES.has(e.typeId) &&
+          e.getDynamicProperty("rs:owner") === player.id;
+      } catch (err) {
+        return false;
+      }
+    });
+    if (!entity) return;
+    const rt = this.runtime.get(entity.id);
+    const state = rt && rt.state;
+    if (!state) return;
+
+    const home = (() => {
+      try {
+        return entity.getDynamicProperty("rs:home") || null;
+      } catch (e) {
+        return null;
+      }
+    })();
+    const key = home ? `${home}|owner:${player.id}` : null;
+
+    if (state.view === "confirm" && state.confirm) {
+      const c = state.confirm;
+      c.batches = Math.max(1, Math.min(64, (c.batches || 1) + (delta > 0 ? 1 : -1)));
+    } else {
+      let pageSize = 81;
+      if (home) {
+        try {
+          const { location } = parsePosKey(home);
+          const layout = layoutForBlock(dim.getBlock(location)?.typeId);
+          if (layout && layout.pageSize) pageSize = layout.pageSize;
+        } catch (e) {}
+      }
+      state.scroll = Math.max(0, (state.scroll || 0) + (delta > 0 ? pageSize : -pageSize));
+    }
+    rt.forceRefresh = true;
+    if (key) {
+      try {
+        this.saveState(key, state);
+      } catch (e) {}
+    }
   }
 
   onBlockBreak(dim, blockPos, blockTypeId) {
     const entityType = entityTypeForBlock(blockTypeId);
     const center = { x: blockPos.x + 0.5, y: blockPos.y + 0.5, z: blockPos.z + 0.5 };
-    const entity = this.findEntityFor(dim, blockPos, entityType);
     const key = posKey(dim.id, blockPos);
-    if (!entity) {
+    // Every instance anchored here — tagged to this block, or an untagged
+    // stray physically inside it. Per-player instances die with the block.
+    let entities = [];
+    try {
+      entities = (dim.getEntities({ type: entityType, location: center, maxDistance: 1.6 }) || [])
+        .filter((e) => {
+          try {
+            const h = e.getDynamicProperty("rs:home");
+            if (h) return h === key;
+            const l = e.location;
+            const dx = l.x - center.x, dy = l.y - center.y, dz = l.z - center.z;
+            return dx * dx + dy * dy + dz * dz < 0.55 * 0.55;
+          } catch (err) {
+            return false;
+          }
+        });
+    } catch (e) {}
+    if (!entities.length) {
       this.deleteState(key);
       return;
     }
-    const inv = entity.getComponent("minecraft:inventory");
-    const container = inv && inv.container;
     const network = (() => {
       try {
         return discoverNetwork(dim, blockPos);
@@ -3893,7 +4107,11 @@ export class LiveContainerEngine {
       }
     })();
 
-    if (container) {
+    for (const entity of entities) {
+      const inv = entity.getComponent("minecraft:inventory");
+      const container = inv && inv.container;
+
+      if (container) {
       if (blockTypeId === "rs:disk_drive") {
         for (let i = 0; i < 8; i++) {
           const item = container.getItem(i);
@@ -3959,10 +4177,19 @@ export class LiveContainerEngine {
       }
     }
 
-    try {
-      entity.remove();
-    } catch (e) {}
-    this.runtime.delete(entity.id);
+      try {
+        entity.remove();
+      } catch (e) {}
+      this.runtime.delete(entity.id);
+      const ownerId = (() => {
+        try {
+          return entity.getDynamicProperty("rs:owner") || null;
+        } catch (e) {
+          return null;
+        }
+      })();
+      this.deleteState(ownerId ? `${key}|owner:${ownerId}` : key);
+    }
     this.deleteState(key);
   }
 }

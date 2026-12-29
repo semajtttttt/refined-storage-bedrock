@@ -538,7 +538,7 @@ system.run(() => {
     // the interaction, just lazily heal the entity if it is missing.
     if (isTerminalBlock && !holdingWrench) {
       system.run(() => {
-        liveContainers.onTerminalInteract(block.dimension, block.location, block.typeId);
+        liveContainers.onTerminalInteract(block.dimension, block.location, block.typeId, player);
       });
       return;
     }
@@ -1085,6 +1085,17 @@ system.run(() => {
     try {
       inv.getSlot(slot).lockMode = ItemLockMode.slot;
     } catch {}
+  });
+
+  // Scroll-wheel paging: the wheel moves the hotbar selection even while a
+  // chest-style screen is open, and that arrives server-side as a slot change.
+  // Map it to page turns on the player's own screen instance.
+  world.afterEvents.playerHotbarSelectedSlotChange.subscribe((event) => {
+    try {
+      const oldSlot = event.previousSlot ?? event.oldSlot;
+      const newSlot = event.newSlot ?? event.selectedSlotIndex;
+      liveContainers.onHotbarScroll(event.player, oldSlot, newSlot);
+    } catch (e) {}
   });
 
   world.afterEvents.itemUse.subscribe((event) => {
