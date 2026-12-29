@@ -259,9 +259,11 @@ test("LiveContainerEngine: recipe-book icons fill the matrix and never reach the
   dim.entities.push(player);
 
   engine.scanEntity(entity, dim); // first scan: controls populate
-  const key = posKey(dim.id, gridPos);
-  engine.saveState(key, { ...engine.getState(key), view: "recipes" });
-  engine.runtime.get(entity.id).forceRefresh = true;
+  // View switches go through the session state object (rt.state) — that's
+  // what the real control-click path mutates.
+  const rt = engine.runtime.get(entity.id);
+  rt.state.view = "recipes";
+  rt.forceRefresh = true;
   engine.scanEntity(entity, dim);
 
   let iconSlot = -1;
@@ -317,14 +319,15 @@ test("LiveContainerEngine: unmaterializable recipe outputs are hidden from the b
   dim.entities.push(player);
 
   engine.scanEntity(entity, dim);
-  const key = posKey(dim.id, gridPos);
-  engine.saveState(key, { ...engine.getState(key), view: "recipes" });
-  engine.runtime.get(entity.id).forceRefresh = true;
+  // View switches go through the session state object (rt.state) — that's
+  // what the real control-click path mutates.
+  const rt = engine.runtime.get(entity.id);
+  rt.state.view = "recipes";
+  rt.forceRefresh = true;
   engine.scanEntity(entity, dim);
 
   // machine_casing can't be materialized -> hidden from the book entirely,
   // and nothing is left behind to get purged as a stray icon.
-  const rt = engine.runtime.get(entity.id);
   assert.ok(
     !(rt.selectEntries || []).some((e) => e.recipe?.outputTypeId === "rs:machine_casing"),
     "unmaterializable recipe must not be listed"

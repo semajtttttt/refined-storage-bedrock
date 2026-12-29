@@ -423,12 +423,21 @@ export class LiveContainerEngine {
   getState(key) {
     const def = { scroll: 0, sortMode: "count", sortDir: "desc", stackSize: 64, query: "", view: "storage" };
     const raw = this.store.get(this._stateKey(key));
-    if (raw && typeof raw === "object") return { ...def, ...raw };
+    if (raw && typeof raw === "object") {
+      // `confirm` carries a live plan object (Maps) that can't survive
+      // serialization — it's memory-only state; never revive it.
+      delete raw.confirm;
+      return { ...def, ...raw };
+    }
     return { ...def };
   }
 
   saveState(key, state) {
-    this.store.set(this._stateKey(key), state);
+    // Strip `confirm` — its plan holds Maps which serialize to {} and would
+    // crash the confirm view on the next read. It stays on the in-memory
+    // (rt-cached) state object only.
+    const { confirm, ...persist } = state || {};
+    this.store.set(this._stateKey(key), persist);
   }
 
   deleteState(key) {
@@ -933,7 +942,11 @@ export class LiveContainerEngine {
     ) {
       return;
     }
-    const state = this.getState(key);
+    // Session state lives on the entity runtime: _selectEntry mutates it
+    // mid-scan (view switches, confirm plans) and a fresh getState() per scan
+    // would discard those mutations — the confirm view would flash for one
+    // tick and revert. saveState still persists for durability.
+    const state = rt.state || (rt.state = this.getState(key));
     const network = this._getNetwork(dim, blockPos, rt, rt.tick * SCAN_INTERVAL);
     const active = network && network.active;
     const dropPos = { x: blockPos.x + 0.5, y: blockPos.y + 1, z: blockPos.z + 0.5 };
@@ -1000,6 +1013,7 @@ export class LiveContainerEngine {
     } else {
       handled = this._scanItemView(entity, container, layout, network, dim, state, rt, dropPos) || handled;
     }
+    if (handled) this.saveState(key, state);
 
     // 2b. Stray sweep: real items in unrendered indices (not display, matrix,
     //     output, clear or control slots) are absorbed too — shift-click can
@@ -2960,7 +2974,7 @@ export class LiveContainerEngine {
       network = null;
     }
     const active = network && network.active;
-    const state = this.getState(key);
+    const state = rt.state || (rt.state = this.getState(key));
     const dropPos = { x: loc.x, y: loc.y + 0.4, z: loc.z };
 
     let handled = false;
@@ -3016,7 +3030,12 @@ export class LiveContainerEngine {
     }
     if (clicks.length) this.saveState(key, state);
 
-    handled = this._scanItemView(entity, container, layout, network, dim, state, rt, dropPos) || handled;
+    if (state.view === "recipes" || state.view === "requests" || state.view === "confirm") {
+      handled = this._scanSelectView(entity, container, layout, network, dim, state, rt, dropPos) || handled;
+    } else {
+      handled = this._scanItemView(entity, container, layout, network, dim, state, rt, dropPos) || handled;
+    }
+    if (handled) this.saveState(key, state);
 
     if (!rt.handledSlots || rt.handledSlotsBlock !== "wireless") {
       const s = new Set(layout.storage);
@@ -3049,7 +3068,11 @@ export class LiveContainerEngine {
 
     const doPoll = rt.tick % REVISION_INTERVAL === 0;
     if (rt.forceRefresh || handled || doPoll) {
-      this._refreshDisplay(entity, container, layout, network, dim, state, rt, active);
+      if (state.view === "recipes" || state.view === "requests" || state.view === "confirm") {
+        this._refreshSelectView(entity, container, layout, network, dim, state, rt, active);
+      } else {
+        this._refreshDisplay(entity, container, layout, network, dim, state, rt, active);
+      }
     }
 
     if (rt.tick % 4 === 0) this._confiscateUiItems(dim, blockPos);

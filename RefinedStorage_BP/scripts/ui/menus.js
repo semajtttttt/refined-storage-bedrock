@@ -6,7 +6,7 @@
  */
 
 import { world } from "@minecraft/server";
-import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
+import { ActionFormData, ModalFormData, MessageFormData } from "@minecraft/server-ui";
 import {
   ALL_DIRECTIONS,
   DRIVE_SLOT_COUNT,
@@ -1942,16 +1942,100 @@ export class RSMenus {
         jobLine +
         (p.error ? `§cError: ${p.error}` : "")
       )
+      .button("§aRequest Craft")
       .button("§cRemove Pattern")
       .button("§8Back");
     const dRes = await detail.show(player);
     if (!dRes.canceled && dRes.selection === 0) {
+      return this._requestCraftFromManager(player, network, dimension, p, entry, viewType, searchMode);
+    }
+    if (!dRes.canceled && dRes.selection === 1) {
       const ccfg = this.deviceRegistry.getConfig(entry.crafterKey);
       ccfg.patterns = (ccfg.patterns || []).filter((x) => !(x.out === p.out && x.processing === p.processing));
       this.deviceRegistry.saveConfig(entry.crafterKey, ccfg);
       player.sendMessage(`§e[RS] Removed pattern ${prettyId(p.out)} from ${entry.name}.`);
     }
     return this.openAutocrafterManager(player, network, dimension, viewType, searchMode);
+  }
+
+  /**
+   * Manager-side craft request: plan the chain, show a confirm dialog with
+   * the storage/craft/missing totals + step list, then enqueue the job.
+   * Mirrors the chest UI's confirm view for players who start crafts from
+   * the Autocrafter Manager instead of a grid's request screen.
+   */
+  async _requestCraftFromManager(player, network, dimension, p, entry, viewType, searchMode) {
+    const reopen = () => this.openAutocrafterManager(player, network, dimension, viewType, searchMode);
+    const wanted = Math.max(1, p.count || 1);
+    let plan = null;
+    try {
+      plan = this.automation && this.automation.planCraft
+        ? this.automation.planCraft(p.out, wanted, network, dimension)
+        : null;
+    } catch (e) {
+      plan = null;
+    }
+    if (!plan) {
+      player.sendMessage("§c[RS] Crafting engine unavailable.");
+      return reopen();
+    }
+    if (!plan.steps.length) {
+      const pull = this.networkManager.extractByTypeId(network, dimension, p.out, wanted);
+      if (pull.extracted > 0) {
+        const stacks = [];
+        for (const e of pull.items || []) {
+          stacks.push(...buildItemStacks(e.item, e.count, this.ItemStack, this.EnchantmentTypes));
+        }
+        const given = giveStacksToPlayer(player, stacks);
+        if (given > 0) {
+          player.sendMessage(`§a[RS] Took ${given}x ${prettyId(p.out)} from storage.`);
+        }
+      } else {
+        player.sendMessage(`§e[RS] ${prettyId(p.out)} is not in stock and no crafter knows how to make it.`);
+      }
+      return reopen();
+    }
+    const avail = new Map();
+    for (const it of this.networkManager.listItems(network, dimension) || []) {
+      if (it && it.item && it.item.typeId) {
+        avail.set(it.item.typeId, (avail.get(it.item.typeId) || 0) + it.count);
+      }
+    }
+    const fromStock = [...plan.materials.entries()].reduce(
+      (a, [t, n]) => a + Math.min(n, avail.get(t) || 0), 0
+    );
+    const toCraft = plan.steps.reduce((a, s) => a + s.outCount * s.crafts, 0);
+    const miss = [...plan.missing.values()].reduce((a, b) => a + b, 0);
+    const stepLines = plan.steps.slice(0, 14)
+      .map((s, i) => `§7${i + 1}. ${s.kind === "process" ? s.machine : "craft"} → ${s.outCount * s.crafts}x ${prettyId(s.out)}`)
+      .join("\n");
+    const confirm = new MessageFormData()
+      .title(`Craft ${wanted}x ${prettyId(p.out)}?`)
+      .body(
+        `§a${fromStock} from storage §7· §e${toCraft} to craft §7· ` +
+        (miss > 0 ? `§c${miss} missing — job may stall` : "§anothing missing") +
+        `\n\n${stepLines}` +
+        (plan.steps.length > 14 ? `\n§7… +${plan.steps.length - 14} more step(s)` : "")
+      )
+      .button1("§aStart Craft")
+      .button2("§8Cancel");
+    const cRes = await confirm.show(player);
+    if (!cRes.canceled && cRes.selection === 0) {
+      this.automation.enqueueJob({
+        playerName: player.name,
+        dimId: dimension.id,
+        anchor: entry.node.location,
+        out: p.out,
+        outCount: wanted,
+        steps: plan.steps,
+      });
+      player.sendMessage(
+        `§a[RS] Craft started — ${fromStock} item(s) from storage, ` +
+        `${toCraft} to craft across ${plan.steps.length} step(s)` +
+        (miss > 0 ? ` — §c${miss} missing, job may stall.` : `.`)
+      );
+    }
+    return reopen();
   }
 
   // --- Autocrafting Monitor ---
