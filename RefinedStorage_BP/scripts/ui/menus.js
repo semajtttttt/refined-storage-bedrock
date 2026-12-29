@@ -33,6 +33,7 @@ const SCROLL_SLOTS = 90; // 9 columns x 10 scrollable rows (5 visible at once)
 /** Per-player in-memory 3x3 crafting matrix (`Array(9)` of `{ item, signature } | null`). */
 const playerCraftMatrices = new Map();
 
+/** Read the crafting-grid entity's 9 matrix slots. */
 function getCraftMatrix(playerId) {
   let mat = playerCraftMatrices.get(playerId);
   if (!mat || mat.length !== 9) {
@@ -42,6 +43,7 @@ function getCraftMatrix(playerId) {
   return mat;
 }
 
+/** Hand item stacks to a player (inventory first, drop leftovers). */
 function giveStacksToPlayer(player, stacks) {
   const inv = player.getComponent("minecraft:inventory")?.container;
   if (!inv) return stacks.reduce((s, st) => s + st.amount, 0);
@@ -56,6 +58,7 @@ function giveStacksToPlayer(player, stacks) {
   return unadded;
 }
 
+/** The item in the player's selected hotbar slot. */
 function getHeldItem(player) {
   const inv = player.getComponent("minecraft:inventory")?.container;
   if (!inv) return { inv: null, slot: 0, item: null };
@@ -67,6 +70,7 @@ function getHeldItem(player) {
  * Append all 36 player inventory buttons (27 main slots 9..35, then 9 hotbar slots 0..8)
  * onto an ActionFormData matching the Java-style JSON UI layout.
  */
+/** ModalForm helper: one button per filled inventory slot. */
 function appendPlayerInventoryButtons(form, inv, iconResolver) {
   // 27 Main Inventory slots (Bedrock indices 9..35)
   for (let i = 9; i < 36; i++) {
@@ -91,6 +95,7 @@ function appendPlayerInventoryButtons(form, inv, iconResolver) {
 /**
  * Map a 0..35 UI player inventory index (0..26 main, 27..35 hotbar) back to Bedrock container slot.
  */
+/** Inventory-UI row order -> real slot index. */
 function uiInvIdxToBedrockSlot(uiIdx) {
   return uiIdx < 27 ? uiIdx + 9 : uiIdx - 27;
 }
@@ -110,6 +115,8 @@ export class RSMenus {
 
   // --- Controller Diagnostics ---
 
+  /** Controller screen: network health, capacity stats, disk mounts,
+             energy. Read-only dashboard. */
   async openController(player, network) {
     const stats = this.networkManager.getStats(network);
     const status = stats.conflict
@@ -144,6 +151,7 @@ export class RSMenus {
    * storage blocks + disk interface slots) plus orphaned records whose
    * diskId is no longer mounted anywhere — that's where "lost" items live.
    */
+  /** Capacity drill-down for one storage kind. */
   async _openStorageDetails(player, network) {
     const seen = new Set();
     const lines = [];
@@ -197,6 +205,7 @@ export class RSMenus {
 
   // --- Disk Drive (2x4 Java Disk Bays + Full 36-Slot Player Inventory) ---
 
+  /** Drive screen: the 8 bays + per-disk content summary + eject. */
   async openDiskDrive(player, driveKey) {
     const slots = this.networkManager.getDriveSlots(driveKey);
     const inv = player.getComponent("minecraft:inventory")?.container;
@@ -280,6 +289,8 @@ export class RSMenus {
 
   // --- Java-Accurate Scrollable Crafting Grid & Storage Grid ---
 
+  /** Fallback grid flow (item take/put via forms) — used when a live
+             container isn't available. */
   async openGrid(player, network, dimension, options = {}) {
     if (!network.active) {
       player.sendMessage(
@@ -556,6 +567,7 @@ export class RSMenus {
     }
   }
 
+  /** Prompt choosing which stocked item fills a matrix slot. */
   async _pickIngredientForCraftSlot(player, network, dimension, craftMatrix, slotIdx) {
     const items = this.networkManager.listItems(network, dimension).sort((a, b) => b.count - a.count).slice(0, 40);
     if (items.length === 0) {
@@ -582,6 +594,7 @@ export class RSMenus {
     }
   }
 
+  /** Text-entry search that filters the grid view. */
   async _openSearchModal(player, current) {
     const sortOptions = ["count", "name", "mod"];
     const curIdx = Math.max(0, sortOptions.indexOf(current.sortBy || "count"));
@@ -598,6 +611,7 @@ export class RSMenus {
     };
   }
 
+  /** Withdrawal amounts (x1/x16/x64/custom) for a chosen entry. */
   async _openWithdrawMenu(player, network, dimension, entry) {
     const title = entry.item.nameTag
       ? `${entry.item.nameTag} (${prettyId(entry.item.typeId)})`
@@ -651,6 +665,7 @@ export class RSMenus {
 
   // --- Encoded Patterns / Network Crafter Table ---
 
+  /** Crafter pattern-list management (add/remove patterns). */
   async _openNetworkCrafter(player, network, dimension) {
     const recipes = this.store.get(CUSTOM_RECIPES_KEY, []);
     const form = new ActionFormData()
@@ -769,6 +784,7 @@ export class RSMenus {
 
   // --- Java-Style Scrollable Fluid Grid (§r§s§g§r, 136 buttons) ---
 
+  /** Fluid-grid fallback: bucket deposit/withdrawal via forms. */
   async openFluidGrid(player, network, dimension = null, options = {}) {
     if (!network.active) {
       player.sendMessage("§c[RS] Network offline: connect a Controller.");
@@ -932,6 +948,8 @@ export class RSMenus {
 
   // --- Automation Device Config ---
 
+  /** Generic device config sheet — shared by importers/exporters/
+             machines: filters, rates, redstone mode, upgrades. */
   async openDeviceConfig(player, deviceKey, typeId, network = null, dimension = null) {
     const cfg = this.deviceRegistry.getConfig(deviceKey, typeId);
     const isFluid =
@@ -1146,10 +1164,12 @@ export class RSMenus {
     }
   }
 
+  /** Which diskIds are mounted where (UI labels). */
   _mountedIds() {
     return this.networkManager.getMountedDiskIds ? this.networkManager.getMountedDiskIds() : null;
   }
 
+  /** Installed upgrades -> one-line status text. */
   _upgradeSummary(cfg) {
     const ups = cfg && cfg.upgrades;
     if (!ups) return "";
@@ -1170,12 +1190,14 @@ export class RSMenus {
     return parts.length ? ` §8[${parts.join(" ")}]` : "";
   }
 
+  /** Regulator upgrade's keep-count label. */
   _regulatorText(cfg) {
     const reg = cfg && cfg.regulatorAmounts;
     if (!reg || typeof reg !== "object") return "";
     return Object.entries(reg).map(([k, v]) => `${k}=${v}`).join(", ");
   }
 
+  /** Parse the regulator keep-count back out of a form. */
   _parseRegulatorText(raw) {
     const out = {};
     for (const part of String(raw || "").split(",")) {
@@ -1187,6 +1209,7 @@ export class RSMenus {
     return out;
   }
 
+  /** Pop all upgrades out of a device into the player's hands. */
   _ejectUpgrades(player, deviceKey) {
     const cfg = this.deviceRegistry.getConfig(deviceKey);
     const ups = cfg.upgrades || {};
@@ -1215,6 +1238,7 @@ export class RSMenus {
   /**
    * Physical rs:pattern item carrying an encoded recipe in a dynamic property.
    */
+  /** Write an encoded rs:pattern item from a recipe. */
   _makePatternItem(recipe) {
     const stack = new this.ItemStack("rs:pattern", 1);
     stack.setDynamicProperty(
@@ -1234,6 +1258,8 @@ export class RSMenus {
     return stack;
   }
 
+  /** Persist a player-encoded recipe into CUSTOM_RECIPES_KEY so the
+             crafter + recipe book can see it. */
   _registerCustomRecipe(recipe) {
     const recipes = this.store.get(CUSTOM_RECIPES_KEY) || [];
     const idx = recipes.findIndex((r) => r.outputTypeId === recipe.outputTypeId);
@@ -1251,6 +1277,7 @@ export class RSMenus {
    * Pattern Terminal UI: encode recipes into the network's pattern library
    * and produce physical rs:pattern items for loading into Crafters.
    */
+  /** Pattern grid: matrix -> encode to blank pattern. */
   async openPatternTerminal(player, network, dimension, deviceKey) {
     for (;;) {
       const recipes = this.store.get(CUSTOM_RECIPES_KEY) || [];
@@ -1276,6 +1303,7 @@ export class RSMenus {
     }
   }
 
+  /** Actions on one encoded pattern. */
   async _patternEntryMenu(player, recipe, index) {
     const sub = new ActionFormData()
       .title(`Pattern: ${prettyId(recipe.outputTypeId)}`)
@@ -1305,6 +1333,7 @@ export class RSMenus {
     }
   }
 
+  /** Matrix -> recipe match -> write pattern -> register recipe. */
   async _encodePatternFlow(player) {
     // Search first — ~1300 recipes can't fit on one form.
     const search = new ModalFormData()
@@ -1355,6 +1384,7 @@ export class RSMenus {
    * Insert a held rs:pattern item into a Crafter's pattern list, prompting
    * for the keep-stocked target amount.
    */
+  /** Attach an encoded pattern to a specific crafter slot. */
   async bindCrafterPattern(player, deviceKey) {
     const inv = player.getComponent("minecraft:inventory")?.container;
     const slot = player.selectedSlotIndex ?? 0;
@@ -1403,6 +1433,7 @@ export class RSMenus {
     player.sendMessage(`§a[RS] Pattern loaded into Crafter: keep ${target}x ${prettyId(data.out)} stocked.`);
   }
 
+  /** sig -> count map of the whole network (book filtering). */
   _networkItemCounts(network, dimension) {
     const avail = new Map();
     if (network && network.active && dimension) {
@@ -1423,6 +1454,7 @@ export class RSMenus {
    * network can currently craft, with a target amount.
    * @returns {Promise<Array<{out: string, target: number, produced: number}>>}
    */
+  /** Add/remove/view patterns on a crafter. */
   async _manageCrafterPatterns(player, network, dimension, cfg) {
     const patterns = (cfg.patterns || []).map((p) => ({ ...p }));
     for (;;) {
@@ -1489,6 +1521,7 @@ export class RSMenus {
 
   // --- Detector ---
 
+  /** Detector threshold + redstone-mode form. */
   async openDetectorConfig(player, deviceKey, network = null) {
     const cfg = this.deviceRegistry.getConfig(deviceKey, RS_BLOCKS.DETECTOR);
     const modes = ["equal", "above", "under"];
@@ -1540,6 +1573,7 @@ export class RSMenus {
 
   // --- Relay ---
 
+  /** Relay on/off gate form. */
   async openRelayConfig(player, deviceKey) {
     const cfg = this.deviceRegistry.getConfig(deviceKey, RS_BLOCKS.RELAY);
     const modal = new ModalFormData()
@@ -1563,6 +1597,7 @@ export class RSMenus {
 
   // --- Wireless Transmitter ---
 
+  /** Wireless transmitter range card slots. */
   async openWirelessTransmitterConfig(player, deviceKey) {
     const cfg = this.deviceRegistry.getConfig(deviceKey, RS_BLOCKS.WIRELESS_TRANSMITTER);
     const rangeUps = Number((cfg.upgrades || {})["rs:range_upgrade"]) || 0;
@@ -1583,6 +1618,7 @@ export class RSMenus {
 
   // --- Storage Monitor ---
 
+  /** Which item/fluid the monitor tracks + amount mode. */
   async openStorageMonitorConfig(player, deviceKey) {
     const cfg = this.deviceRegistry.getConfig(deviceKey, RS_BLOCKS.STORAGE_MONITOR);
     const modal = new ModalFormData()
@@ -1628,6 +1664,7 @@ export class RSMenus {
    * Disk slot manager for the Disk Interface: shows its 6 slots, lets the
    * player eject disks, then opens the device config.
    */
+  /** Disk-in/disk-out juggling screen (import/export/copy). */
   async openDiskInterface(player, deviceKey, network, dimension) {
     const slots = this.networkManager.getDriveSlots(deviceKey);
     const menu = new ActionFormData().title("Disk Interface");
@@ -1674,6 +1711,7 @@ export class RSMenus {
    * Insert a held disk into the first free Disk Interface slot.
    * @returns {boolean} handled
    */
+  /** Move a disk between the player's hands and a disk interface. */
   insertDiskIntoInterface(player, deviceKey, itemStack, slotIndex) {
     const slots = this.networkManager.getDriveSlots(deviceKey);
     const free = slots.findIndex((s) => !s);
@@ -1702,6 +1740,7 @@ export class RSMenus {
    * disk OR an orphaned record from a lost disk) into a slotted destination
    * disk. Item records only fit item disks, fluid only fluid.
    */
+  /** Copy/move a disk's stored data onto another disk. */
   async _moveDiskContents(player, slots) {
     // Source candidates: mounted slots + every orphaned record on the world.
     const mounted = this._mountedIds();
@@ -1773,6 +1812,7 @@ export class RSMenus {
 
   // --- Security Manager ---
 
+  /** Security card list + per-action permission editing. */
   async openSecurityManager(player, deviceKey, network) {
     for (;;) {
       const cfg = this.deviceRegistry.getConfig(deviceKey, RS_BLOCKS.SECURITY_MANAGER);
@@ -1801,6 +1841,7 @@ export class RSMenus {
     }
   }
 
+  /** Toggle actions on one player's card. */
   async _editSecurityCard(player, deviceKey, card) {
     const modal = new ModalFormData()
       .title(`Card: ${card.playerName}`)
@@ -1836,6 +1877,7 @@ export class RSMenus {
     this.deviceRegistry.saveConfig(deviceKey, cfg);
   }
 
+  /** Toggle actions on the fallback card. */
   async _editFallbackCard(player, deviceKey, cfg) {
     const fb = cfg.fallback || { insert: false, extract: false, autocrafting: false, open: false, build: false, security: false };
     const modal = new ModalFormData()
@@ -1868,6 +1910,8 @@ export class RSMenus {
 
   // --- Autocrafter Manager ---
 
+  /** Crafter fleet overview -> per-crafter detail -> pattern ops,
+             including 'Request Craft' (plan -> confirm -> enqueue). */
   async openAutocrafterManager(player, network, dimension, viewType = "visible", searchMode = "all") {
     const crafters = (network.crafters || [])
       .map((node) => ({ node, cfg: this.deviceRegistry.getConfig(node.key) }))
@@ -1964,6 +2008,8 @@ export class RSMenus {
    * Mirrors the chest UI's confirm view for players who start crafts from
    * the Autocrafter Manager instead of a grid's request screen.
    */
+  /** Request Craft flow for one pattern: planCraft ->
+             MessageFormData confirm -> enqueueJob. */
   async _requestCraftFromManager(player, network, dimension, p, entry, viewType, searchMode) {
     const reopen = () => this.openAutocrafterManager(player, network, dimension, viewType, searchMode);
     const wanted = Math.max(1, p.count || 1);
@@ -2044,6 +2090,8 @@ export class RSMenus {
    * Lists every active keep-stocked pattern across the network's crafters
    * (produced < target = running task) and lets the player cancel it.
    */
+  /** Live job list: outputs, step progress, inputs consumed,
+             cancel-job actions, keep-stock tasks. */
   async openAutocraftingMonitor(player, network, dimension) {
     for (;;) {
       // Live chained-craft jobs (automationEngine job queue).
@@ -2122,6 +2170,7 @@ export class RSMenus {
 
   // --- Network Transmitter ---
 
+  /** Transmitter/receiver pairing form (cross-network bridging). */
   async openNetworkTransmitterConfig(player, deviceKey) {
     const cfg = this.deviceRegistry.getConfig(deviceKey, RS_BLOCKS.NETWORK_TRANSMITTER);
     const bound = cfg.receiverKey || "";

@@ -5,6 +5,7 @@
  * and arbitrary item dynamic properties.
  */
 
+/** Run fn() tolerating API calls that throw on some stack kinds. */
 function safeCall(fn, fallback = undefined) {
   try {
     return fn();
@@ -16,6 +17,7 @@ function safeCall(fn, fallback = undefined) {
 /**
  * Extract a plain JSON-serializable descriptor from a Bedrock ItemStack (excluding stack amount).
  */
+/** ItemStack -> plain-data descriptor {typeId, amount, nameTag, lore, *  * dynamicProps, enchantments, durability} safe for dynamic-property storage. */
 export function serializeItem(itemStack) {
   const data = {
     typeId: itemStack.typeId,
@@ -87,6 +89,7 @@ export function serializeItem(itemStack) {
 /**
  * Deterministic signature key for stacking identical items inside Refined Storage disks.
  */
+/** Stable identity string for matching — same item+enchant+lore+props *  * = same sig, regardless of amount. Drives dedup in listItems. */
 export function getItemSignature(serialized) {
   return JSON.stringify(serialized);
 }
@@ -98,6 +101,7 @@ export function getItemSignature(serialized) {
  * @param {Function} ItemStackCtor Bedrock ItemStack constructor
  * @param {object} [EnchantmentTypesObj] Optional EnchantmentTypes registry
  */
+/** Descriptor -> live ItemStack (with graceful fallbacks). */
 export function deserializeItem(serialized, amount, ItemStackCtor, EnchantmentTypesObj = null) {
   const stack = new ItemStackCtor(serialized.typeId, amount);
 
@@ -154,6 +158,7 @@ export function deserializeItem(serialized, amount, ItemStackCtor, EnchantmentTy
 /**
  * Split a total quantity into valid ItemStacks respecting stack.maxAmount.
  */
+/** Materialize an {item, count} table into stacked ItemStacks. */
 export function buildItemStacks(serialized, totalAmount, ItemStackCtor, EnchantmentTypesObj = null) {
   if (totalAmount <= 0) return [];
   const probe = deserializeItem(serialized, 1, ItemStackCtor, EnchantmentTypesObj);

@@ -341,3 +341,187 @@ test("LiveContainerEngine: unmaterializable recipe outputs are hidden from the b
   // Other craftable recipes still list (stone bricks/button/etc).
   assert.ok((rt.selectEntries || []).length > 0, "craftable recipes still listed");
 });
+
+// ---------- per-player screen instances ----------
+
+function makeNet(env, gridTypeId = RS_BLOCKS.CRAFTING_GRID) {
+  const { dim } = env;
+  dim.setBlock({ x: 0, y: 64, z: 0 }, RS_BLOCKS.CONTROLLER);
+  dim.setBlock({ x: 1, y: 64, z: 0 }, RS_BLOCKS.DISK_DRIVE);
+  mountDisk(env, { x: 1, y: 64, z: 0 }, "rs:64k_storage_disk");
+  const gridPos = { x: 2, y: 64, z: 0 };
+  dim.setBlock(gridPos, gridTypeId);
+  return gridPos;
+}
+
+function makePlayer(dim, name, loc) {
+  const p = new MockPlayer(loc);
+  p.name = name;
+  p.dimension = dim;
+  dim.entities.push(p);
+  return p;
+}
+
+function ownedBy(dim, playerId, entityType = "rs:crafting_grid_ui") {
+  return dim.entities.find(
+    (e) => !e._removed && e.typeId === entityType && e.getDynamicProperty("rs:owner") === playerId
+  );
+}
+
+test("LiveContainerEngine: each viewer gets their own screen entity with private state", () => {
+  const env = createEnv();
+  const { dim } = env;
+  const gridPos = makeNet(env);
+  const engine = makeEngine(env);
+  const alice = makePlayer(dim, "Alice", { x: 2.5, y: 64.5, z: -1.5 });
+  const bob = makePlayer(dim, "Bob", { x: 2.5, y: 64.5, z: 4.5 });
+
+  engine.onTerminalInteract(dim, gridPos, RS_BLOCKS.CRAFTING_GRID, alice);
+  engine.onTerminalInteract(dim, gridPos, RS_BLOCKS.CRAFTING_GRID, bob);
+
+  const aEnt = ownedBy(dim, alice.id);
+  const bEnt = ownedBy(dim, bob.id);
+  assert.ok(aEnt && bEnt, "both players should have an entity");
+  assert.notEqual(aEnt.id, bEnt.id, "distinct entities per player");
+  assert.equal(aEnt.getDynamicProperty("rs:home"), posKey(dim.id, gridPos));
+  assert.equal(bEnt.getDynamicProperty("rs:home"), posKey(dim.id, gridPos));
+
+  // Each entity sits on its owner's side of the block so raycasts separate.
+  assert.ok(aEnt.location.z < 0.5, `alice's entity biased toward her (z=${aEnt.location.z})`);
+  assert.ok(bEnt.location.z > 0.5, `bob's entity biased toward him (z=${bEnt.location.z})`);
+
+  // Re-interacting reuses the same entity rather than piling up.
+  engine.onTerminalInteract(dim, gridPos, RS_BLOCKS.CRAFTING_GRID, alice);
+  assert.equal(dim.entities.filter((e) => e.typeId === "rs:crafting_grid_ui" && !e._removed).length, 2);
+
+  // State is keyed per owner: paging one screen never touches the other.
+  engine.scanEntity(aEnt, dim);
+  engine.scanEntity(bEnt, dim);
+  const aRt = engine.runtime.get(aEnt.id);
+  const bRt = engine.runtime.get(bEnt.id);
+  aRt.state.scroll = 162;
+  aRt.state.view = "requests";
+  assert.equal(bRt.state.scroll || 0, 0);
+  assert.equal(bRt.state.view, "storage");
+});
+
+test("LiveContainerEngine: unowned screen is adopted by the first interactor", () => {
+  const env = createEnv();
+  const { dim } = env;
+  const gridPos = makeNet(env);
+  const engine = makeEngine(env);
+  const shared = engine.ensureEntity(dim, gridPos, "rs:crafting_grid_ui", RS_BLOCKS.CRAFTING_GRID);
+  assert.equal(shared.getDynamicProperty("rs:owner"), undefined);
+
+  const carol = makePlayer(dim, "Carol", { x: 2.5, y: 64.5, z: -2 });
+  engine.onTerminalInteract(dim, gridPos, RS_BLOCKS.CRAFTING_GRID, carol);
+  assert.equal(shared.getDynamicProperty("rs:owner"), carol.id, "unowned entity adopted, not replaced");
+  assert.equal(dim.entities.filter((e) => e.typeId === "rs:crafting_grid_ui").length, 1);
+});
+
+test("LiveContainerEngine: dedup preserves per-player instances, culls true dupes", () => {
+  const env = createEnv();
+  const { dim } = env;
+  const gridPos = makeNet(env);
+  const engine = makeEngine(env);
+  const alice = makePlayer(dim, "Alice", { x: 2.5, y: 64.5, z: -1.5 });
+  const bob = makePlayer(dim, "Bob", { x: 2.5, y: 64.5, z: 4.5 });
+
+  engine.onTerminalInteract(dim, gridPos, RS_BLOCKS.CRAFTING_GRID, alice);
+  engine.onTerminalInteract(dim, gridPos, RS_BLOCKS.CRAFTING_GRID, bob);
+  const aEnt = ownedBy(dim, alice.id);
+  // A true duplicate: a second entity tagged to the same block AND owner —
+  // same dedup group as Alice's, so it must be culled.
+  const dupe = makeTerminal(dim, gridPos, "rs:crafting_grid_ui");
+  dupe.setDynamicProperty("rs:home", posKey(dim.id, gridPos));
+  dupe.setDynamicProperty("rs:owner", alice.id);
+
+  // Run the tick-level dedup via a fake world wrapper.
+  engine.tick({ getDimension: (id) => (id === "overworld" ? dim : (() => { throw new Error("no"); })()) });
+
+  assert.ok(dupe._removed, "same-owner duplicate culled");
+
+  const survivors = dim.entities.filter((e) => !e._removed && e.typeId === "rs:crafting_grid_ui");
+  assert.equal(survivors.length, 2, "alice's and bob's instances both survive dedup");
+  assert.ok(survivors.some((e) => e.getDynamicProperty("rs:owner") === alice.id));
+  assert.ok(survivors.some((e) => e.getDynamicProperty("rs:owner") === bob.id));
+});
+
+test("LiveContainerEngine: instance despawns when its owner leaves, draining contents", () => {
+  const env = createEnv();
+  const { dim, networkManager } = env;
+  const gridPos = makeNet(env);
+  const engine = makeEngine(env);
+  const alice = makePlayer(dim, "Alice", { x: 2.5, y: 64.5, z: -1.5 });
+
+  engine.onTerminalInteract(dim, gridPos, RS_BLOCKS.CRAFTING_GRID, alice);
+  const aEnt = ownedBy(dim, alice.id);
+  // A real item sitting in her screen (e.g. dumped mid-sort) must be rescued.
+  const c = inv(aEnt);
+  c.setItem(3, new MockItemStack("minecraft:diamond", 5));
+
+  alice.location = { x: 200, y: 64, z: 200 }; // walked far away
+  engine.scanEntity(aEnt, dim);
+
+  assert.ok(aEnt._removed, "entity removed once owner is out of range");
+  const net = discoverNetwork(dim, gridPos);
+  const diamonds = (networkManager.listItems(net, dim) || [])
+    .filter((e) => e.item.typeId === "minecraft:diamond")
+    .reduce((s, e) => s + (e.count || e.amount || 0), 0);
+  const dropped = dim.droppedItems.filter((d) => d.item.typeId === "minecraft:diamond").reduce((s, d) => s + d.item.amount, 0);
+  assert.equal(diamonds + dropped, 5, "real items drain to the network or drop at the block");
+});
+
+test("LiveContainerEngine: breaking the block removes every player's instance", () => {
+  const env = createEnv();
+  const { dim } = env;
+  const gridPos = makeNet(env);
+  const engine = makeEngine(env);
+  const alice = makePlayer(dim, "Alice", { x: 2.5, y: 64.5, z: -1.5 });
+  const bob = makePlayer(dim, "Bob", { x: 2.5, y: 64.5, z: 4.5 });
+
+  engine.onTerminalInteract(dim, gridPos, RS_BLOCKS.CRAFTING_GRID, alice);
+  engine.onTerminalInteract(dim, gridPos, RS_BLOCKS.CRAFTING_GRID, bob);
+  engine.onBlockBreak(dim, gridPos, RS_BLOCKS.CRAFTING_GRID);
+
+  const left = dim.entities.filter((e) => !e._removed && e.typeId === "rs:crafting_grid_ui");
+  assert.equal(left.length, 0, "all per-player instances removed with the block");
+});
+
+test("LiveContainerEngine: scroll wheel pages the viewer's own screen", () => {
+  const env = createEnv();
+  const { dim } = env;
+  const gridPos = makeNet(env);
+  const engine = makeEngine(env);
+  const alice = makePlayer(dim, "Alice", { x: 2.5, y: 64.5, z: -1.5 });
+  const bob = makePlayer(dim, "Bob", { x: 2.5, y: 64.5, z: 4.5 });
+
+  engine.onTerminalInteract(dim, gridPos, RS_BLOCKS.CRAFTING_GRID, alice);
+  engine.onTerminalInteract(dim, gridPos, RS_BLOCKS.CRAFTING_GRID, bob);
+  const aEnt = ownedBy(dim, alice.id);
+  const bEnt = ownedBy(dim, bob.id);
+  engine.scanEntity(aEnt, dim);
+  engine.scanEntity(bEnt, dim);
+  const aRt = engine.runtime.get(aEnt.id);
+  const bRt = engine.runtime.get(bEnt.id);
+
+  // Scroll down (hotbar slot +1) = next page; scroll up = previous.
+  engine.onHotbarScroll(alice, 0, 1);
+  assert.equal(aRt.state.scroll, 81);
+  engine.onHotbarScroll(alice, 1, 0);
+  assert.equal(aRt.state.scroll, 0);
+  // Hotbar wraparound: 8 -> 0 still means "scrolled down one".
+  engine.onHotbarScroll(alice, 8, 0);
+  assert.equal(aRt.state.scroll, 81);
+  // Bob's screen is untouched.
+  assert.equal(bRt.state.scroll || 0, 0);
+
+  // In the confirm view the wheel adjusts batch count, clamped 1..64.
+  aRt.state.view = "confirm";
+  aRt.state.confirm = { batches: 2 };
+  engine.onHotbarScroll(alice, 0, 1);
+  assert.equal(aRt.state.confirm.batches, 3);
+  aRt.state.confirm.batches = 64;
+  engine.onHotbarScroll(alice, 0, 1);
+  assert.equal(aRt.state.confirm.batches, 64);
+});

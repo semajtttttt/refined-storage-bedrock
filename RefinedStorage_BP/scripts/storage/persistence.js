@@ -19,6 +19,7 @@ export class ChunkedStore {
   /**
    * Load and parse a JSON value by key, returning defaultValue if missing or corrupted.
    */
+  /** Read a stored value (auto-reassembles `key#len`-chunked payloads). */
   get(key, defaultValue = null) {
     if (this.cache.has(key)) {
       return this.cache.get(key);
@@ -50,6 +51,8 @@ export class ChunkedStore {
   /**
    * Serialize and persist a JSON value across chunks, removing any leftover chunks from prior writes.
    */
+  /** Write a value, splitting into sub-32k chunks when needed and
+             clearing stale trailing chunks on shrink. */
   set(key, value) {
     this.cache.set(key, value);
     const json = JSON.stringify(value);
@@ -72,6 +75,7 @@ export class ChunkedStore {
   /**
    * Delete all chunks associated with key.
    */
+  /** Drop a key and any chunk siblings. */
   delete(key) {
     this.cache.delete(key);
     const prevLen = this.backend.getDynamicProperty(`${key}:len`);
@@ -82,6 +86,7 @@ export class ChunkedStore {
     this.backend.setDynamicProperty(`${key}:len`, undefined);
   }
 
+  /** Drop the in-memory read cache (tests / world reload). */
   clearCache() {
     this.cache.clear();
   }

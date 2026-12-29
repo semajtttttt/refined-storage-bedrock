@@ -318,6 +318,7 @@ const ENCHANT_EXCLUSIVE = Object.freeze({
 });
 
 /** Classify an item typeId into an enchant pool name, or null. */
+/** Legal enchant rolls for an enchanting-table job. */
 export function enchantPoolFor(typeId) {
   const id = typeId.includes(":") ? typeId.split(":")[1] : typeId;
   if (id === "book" || id === "enchanted_book") return "book";
@@ -341,6 +342,8 @@ export function enchantPoolFor(typeId) {
  * input/output shape doesn't match any workstation recipe. The anvil is
  * deliberately excluded (repair targets can't be requested by output).
  */
+/** Pick the workstation kind a processing recipe needs
+      * (furnace/smithing/anvil/enchanting). */
 export function machineForProcessing(recipe) {
   if (!recipe || !recipe.outputTypeId) return null;
   if (recipe.machine) return recipe.machine; // explicitly encoded (e.g. enchanted_book output)
@@ -379,6 +382,7 @@ export function machineForProcessing(recipe) {
  * Reverse smelt lookup for chained planning: pick the first input typeId
  * (in table order) that smelts to `typeId`.
  */
+/** furnace output -> input (reverse lookup for jobs). */
 export function smeltInputFor(typeId) {
   for (const k of Object.keys(SMELT_RECIPES)) {
     if (SMELT_RECIPES[k] === typeId) return k;
@@ -390,6 +394,7 @@ export function smeltInputFor(typeId) {
  * Roll 1-2 enchants for an item from its pool. Returns
  * [{id, level}] honoring exclusivity vs. existing enchant ids.
  */
+/** Randomized enchant set for a job result. */
 export function rollEnchants(typeId, existingIds = [], random = Math.random) {
   const pool = ENCHANT_POOLS[enchantPoolFor(typeId)] || [];
   const have = new Set(existingIds);

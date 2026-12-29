@@ -173,6 +173,10 @@ export class MockEntity {
     this._removed = true;
   }
 
+  teleport(loc) {
+    this.location = { x: loc.x, y: loc.y, z: loc.z };
+  }
+
   getComponent(id) {
     if (id === "minecraft:inventory" && this._container) {
       return { container: this._container };

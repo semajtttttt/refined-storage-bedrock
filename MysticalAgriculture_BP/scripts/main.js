@@ -12,9 +12,11 @@ const RATES = {
 };
 const KEY = "ma:accelerators";
 
+/** Read the persisted growth-accelerator block list. */
 function getAccels() {
   try { return JSON.parse(world.getDynamicProperty(KEY) || "[]"); } catch { return []; }
 }
+/** Persist the accelerator list. */
 function setAccels(list) {
   try { world.setDynamicProperty(KEY, JSON.stringify(list.slice(0, 256))); } catch (e) {}
 }
@@ -81,6 +83,7 @@ system.runInterval(() => {
 // supports it on custom blocks.
 const CAP_BLOCKS = new Set(["minecraft:iron_bars", "minecraft:mangrove_roots"]);
 
+/** Mark an accelerator column active (water/root cap above). */
 function hydrate(dim, loc, accelBlock) {
   try { if (!accelBlock.isWaterlogged) accelBlock.setWaterlogged(true); } catch (e) {}
   let cap = null;
@@ -103,6 +106,7 @@ function hydrate(dim, loc, accelBlock) {
   }
 }
 
+/** Clear a column's hydration state. */
 function unhydrate(dim, loc) {
   try {
     const cap = dim.getBlock({ x: loc.x, y: loc.y + 1, z: loc.z });
@@ -143,6 +147,7 @@ const TREES = {
 
 const TREE_GROW_CHANCE = 0.45; // ~bonemeal
 
+/** dim.getBlock with a load guard. */
 function getB(dim, x, y, z) {
   try {
     return dim.getBlock({ x, y, z });
@@ -151,6 +156,7 @@ function getB(dim, x, y, z) {
   }
 }
 
+/** Advance one crop block in a column toward mature. */
 function columnGrow(dim, b, spec) {
   const tid = b.typeId;
   const { x, z } = b.location;
@@ -182,6 +188,7 @@ function columnGrow(dim, b, spec) {
   }
 }
 
+/** Set a growth state value without throwing on missing states. */
 function setStateSafe(b, key, val) {
   if (!b) return;
   try {
@@ -189,6 +196,7 @@ function setStateSafe(b, key, val) {
   } catch (e) {}
 }
 
+/** Grow a placed resource sapling into its tree. */
 function growTree(dim, b, spec) {
   const p = b.location;
   // Trunk base: 1x1, or find the 2x2 quad this sapling belongs to.
@@ -256,6 +264,8 @@ function growTree(dim, b, spec) {
   }
 }
 
+/** One accelerator tick: walks its crop column, applies the growth
+      * chance per covered block. */
 function tickAccel(dim, loc, chance) {
   // Same level through +3: the accelerator usually sits under or beside the
   // field, so the plants are always at or above it.
@@ -422,10 +432,12 @@ const BONSAI_KEYS = ["none", "wheat", "carrot", "potato", "beetroot", "pumpkin",
 
 const BONSAI_BY_SEED = {};
 for (const k in BONSAI_PLANTS) for (const s of BONSAI_PLANTS[k].s) BONSAI_BY_SEED[s] = k;
+/** Which BONSAI_KEYS entry a pot currently grows. */
 function bonsaiKey(perm) {
   const a = perm.getState("ma:plant_a") || 0, b = perm.getState("ma:plant_b") || 0;
   return BONSAI_KEYS[a * 8 + b] || "none";
 }
+/** Assign the pot's plant key (writes block state). */
 function bonsaiSetPlant(b, key) {
   const i = Math.max(0, BONSAI_KEYS.indexOf(key));
   const perm = b.permutation.withState("ma:plant_a", i >> 3).withState("ma:plant_b", i & 7).withState("ma:growth", 0);
@@ -433,6 +445,7 @@ function bonsaiSetPlant(b, key) {
   if (perm.getState("ma:plant_a") === i >> 3 && perm.getState("ma:plant_b") === (i & 7)) b.setPermutation(perm);
 }
 
+/** Yield table for a bonsai plant key. */
 function bonsaiStacks(plant) {
   const out = [];
   for (const [id, min, max] of plant.d) {

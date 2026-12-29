@@ -58,6 +58,8 @@ export const AUTOMATION_DEVICE_TYPES = new Set([
   RS_BLOCKS.RANCHER,
 ]);
 
+/** Fresh config for a device type — filters, rates, upgrade slots,
+      * pattern slots, redstone mode. The saveConfig shape everywhere. */
 export function defaultDeviceConfig(typeId) {
   const base = {
     typeId,
@@ -143,10 +145,12 @@ export class DeviceRegistry {
     this.store = store;
   }
 
+  /** posKey -> typeId index of every registered automation device. */
   getAllDeviceKeys() {
     return this.store.get(INDEX_KEY, {});
   }
 
+  /** Put a device in the index (placement or lazy-adopt). */
   register(key, typeId, initialConfig = null) {
     if (!AUTOMATION_DEVICE_TYPES.has(typeId)) return;
     const index = { ...this.getAllDeviceKeys() };
@@ -161,6 +165,7 @@ export class DeviceRegistry {
     }
   }
 
+  /** Drop a device (block broken or externally removed). */
   unregister(key) {
     const index = { ...this.getAllDeviceKeys() };
     if (key in index) {
@@ -173,12 +178,14 @@ export class DeviceRegistry {
     // itself after dropping the upgrade items.
   }
 
+  /** Device config, materializing defaults on first read. */
   getConfig(key, fallbackTypeId = RS_BLOCKS.IMPORTER) {
     const existing = this.store.get(`${CONFIG_PREFIX}${key}`);
     if (existing) return existing;
     return defaultDeviceConfig(fallbackTypeId);
   }
 
+  /** Persist a device config. */
   saveConfig(key, config) {
     this.store.set(`${CONFIG_PREFIX}${key}`, config);
   }

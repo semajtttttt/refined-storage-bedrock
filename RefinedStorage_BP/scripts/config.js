@@ -277,6 +277,8 @@ const _SUB_POOL = new Map();
 for (const g of SUBSTITUTION_GROUPS) for (const t of g) _SUB_POOL.set(t, g);
 
 /** All typeIds that can fill an ingredient slot asking for `typeId` (itself first). */
+/** All typeIds an ingredient can substitute for
+      * (e.g. any wood log for 'minecraft:oak_log' recipes). */
 export function substitutePool(typeId) {
   const g = _SUB_POOL.get(typeId);
   if (!g) return [typeId];
@@ -292,16 +294,19 @@ export const ALL_DIRECTIONS = Object.freeze([
   "down",
 ]);
 
+/** Canonical 'dim|x,y,z' key for block-anchored world objects. */
 export function posKey(dimensionId, loc) {
   return `${dimensionId}|${Math.floor(loc.x)},${Math.floor(loc.y)},${Math.floor(loc.z)}`;
 }
 
+/** Inverse of posKey. */
 export function parsePosKey(key) {
   const [dimensionId, coords] = key.split("|");
   const [x, y, z] = coords.split(",").map(Number);
   return { dimensionId, location: { x, y, z } };
 }
 
+/** Vector add. */
 export function addVec(loc, offset) {
   return {
     x: Math.floor(loc.x) + offset.x,
@@ -314,6 +319,7 @@ export function addVec(loc, offset) {
  * Resolve the target direction for a directional RS device.
  * Prefers explicit saved config direction, falling back to block's cardinal_direction state.
  */
+/** Which neighbor cell a device acts on (facing or override). */
 export function getDeviceTargetOffset(block, savedDirection) {
   if (savedDirection && CARDINAL_OFFSETS[savedDirection]) {
     return CARDINAL_OFFSETS[savedDirection];
@@ -335,6 +341,7 @@ export function getDeviceTargetOffset(block, savedDirection) {
   return CARDINAL_OFFSETS.north;
 }
 
+/** 1_234_567 -> '1.2M' style display. */
 export function formatNumber(n) {
   if (n >= Number.MAX_SAFE_INTEGER / 2) return "Infinite";
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;

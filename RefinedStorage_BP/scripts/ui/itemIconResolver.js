@@ -122,6 +122,7 @@ export class ItemIconResolver {
     this.customIcons = store ? store.get(CUSTOM_ICONS_KEY, {}) : {};
   }
 
+  /** Register a display icon for a typeId (custom renders). */
   registerIcon(typeId, texturePath) {
     if (!typeId || !texturePath) return;
     this.customIcons[typeId] = texturePath;
@@ -130,6 +131,8 @@ export class ItemIconResolver {
     }
   }
 
+  /** typeId -> ItemStack to show in a UI slot (vanilla item,
+        * custom item, or a generic stand-in). */
   resolve(typeId) {
     if (!typeId) return "textures/ui/rs_btn_empty";
 
@@ -166,6 +169,7 @@ export class ItemIconResolver {
     return "textures/ui/rs_modded_item";
   }
 
+  /** fluidId -> representative icon (its bucket). */
   resolveFluid(fluidId) {
     if (fluidId === "minecraft:water") return "textures/items/bucket_water";
     if (fluidId === "minecraft:lava") return "textures/items/bucket_lava";
@@ -178,6 +182,7 @@ export class ItemIconResolver {
 /**
  * Compact Java Refined Storage stack count formatter (e.g. 1600 -> "1.6K", 941 -> "941").
  */
+/** Java-style slot count text (64, 32k, 1.2M). */
 export function formatSlotCount(n) {
   if (n <= 0) return "";
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, "")}M`;

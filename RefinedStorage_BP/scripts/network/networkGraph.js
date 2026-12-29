@@ -30,6 +30,7 @@ let _getDeviceConfig = null;
  *   getDimension(dimId) -> Dimension|null
  *   getDeviceConfig(posKey) -> device config object|null
  */
+/** Inject the RS_BLOCKS table + device registry handle used by the *  * BFS (avoids an import cycle with config.js). */
 export function configureNetworkGraph(deps) {
   _getDimension = deps.getDimension || null;
   _getDeviceConfig = deps.getDeviceConfig || null;
@@ -38,6 +39,7 @@ export function configureNetworkGraph(deps) {
 /**
  * Whether a relay (or any gated conductor) currently lets the signal pass.
  */
+/** A cable/device conducts the network unless dyed-cut, disabled, or *  * gated by relay/redstone state. */
 function isConductorOpen(key, block) {
   const cfg = _getDeviceConfig ? _getDeviceConfig(key) : null;
   if (!cfg) return true;
@@ -58,6 +60,7 @@ function isConductorOpen(key, block) {
 /**
  * Traverse connected RS network nodes starting at `startLocation` in `dimension`.
  */
+/** BFS from a position over conductors -> {active, blocks, controllers, *  * devices, securityManagers}. Flags dual-controller conflict as inactive. */
 export function discoverNetwork(dimension, startLocation, maxNodes = MAX_NETWORK_NODES) {
   const dimensionId = dimension.id;
   const visited = new Set();

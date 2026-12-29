@@ -26,6 +26,8 @@ export class InventoryAdapter {
    * Locate an inventory container at `location` in `dimension`.
    * Returns `{ kind: "block"|"entity", container, owner }` or `null`.
    */
+  /** The container interface at a position — works for vanilla block
+            chests AND entity-backed modded machines. */
   getInventoryAt(dimension, location) {
     // 1. Check native block inventory first
     try {
@@ -64,6 +66,7 @@ export class InventoryAdapter {
    * item itself or on the owner entity keyed by slot index. Returns a
    * { get, set, propId } accessor when such a backing prop is found.
    */
+  /** Read/write wrapper that reports 'how many items' for a container. */
   _countAccessor(handle, slot, stack) {
     const { container, owner } = handle;
     try {
@@ -111,6 +114,7 @@ export class InventoryAdapter {
   }
 
   /** Serialize a stack, dropping prop ids that encode a backing count. */
+  /** Serialize minus UI lore — what gets stored for modded containers. */
   _stripSerialize(stack, dropPropIds = null) {
     const s = serializeItem(stack);
     if (dropPropIds?.length && s.dynamicProperties) {
@@ -126,6 +130,7 @@ export class InventoryAdapter {
    * `dropPropIds` lists dynamic props to strip when serializing for storage.
    * @returns {Array<{ slot: number, stack: object, count: number, dropPropIds: string[] }>}
    */
+  /** Every non-empty slot -> [{signature, item, count}] aggregate. */
   readAllItems(handle) {
     const results = [];
     const { container } = handle;
@@ -145,6 +150,7 @@ export class InventoryAdapter {
    * Prop-backed matching slots are topped up via their count accessor first.
    * Returns the actual number of items inserted.
    */
+  /** Insert a live stack into a foreign container (merge then empty). */
   insertStack(handle, itemStack) {
     const { container } = handle;
     if (!container || !itemStack || itemStack.amount <= 0) return 0;
@@ -174,6 +180,7 @@ export class InventoryAdapter {
    * Optional `typeFilter(typeId)` further restricts which stacks may leave.
    * @returns {{ extracted: number, item: object|null }}
    */
+  /** Pull matching items out of a foreign container. */
   extractBySignature(handle, signature, amount, typeFilter = null) {
     const { container } = handle;
     if (!container || amount <= 0) return { extracted: 0, item: null };
@@ -216,6 +223,7 @@ export class InventoryAdapter {
   /**
    * Remove `amount` items from a specific slot in `handle.container`.
    */
+  /** Take N items out of one slot. */
   consumeFromSlot(handle, slot, amount) {
     const { container } = handle;
     const stack = container.getItem(slot);
@@ -234,6 +242,7 @@ export class InventoryAdapter {
 /**
  * Evaluate whether `typeId` passes a device's whitelist/blacklist filter.
  */
+/** Device filter predicate: whitelist/blacklist vs item id. *  * (Exported — used by every tick* handler.) */
 export function matchesFilter(typeId, filterMode = "blacklist", filters = []) {
   const list = Array.isArray(filters) ? filters : [];
   if (list.length === 0) {

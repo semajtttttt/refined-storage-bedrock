@@ -29,10 +29,12 @@ const PERMISSION_LABELS = {
   security: "Manage security",
 };
 
+/** Human label for a permission action (chat messages). */
 export function permissionLabel(perm) {
   return PERMISSION_LABELS[perm] || perm;
 }
 
+/** Mint a card that grants a player permissions at a security manager. */
 export function createSecurityCard(playerName) {
   return {
     playerName,
@@ -45,6 +47,7 @@ export function createSecurityCard(playerName) {
   };
 }
 
+/** The always-allowed card (owner backup). */
 export function createFallbackCard() {
   return {
     insert: false,
@@ -56,6 +59,7 @@ export function createFallbackCard() {
   };
 }
 
+/** Operator check (op-level players bypass permission requirements). */
 function isOp(player) {
   try {
     return Boolean(player.isOp && player.isOp());
@@ -68,6 +72,7 @@ function isOp(player) {
  * Check whether `player` may perform `perm` on `network`.
  * @returns {boolean}
  */
+/** The single gate: player vs network's security managers for an *  * action ('open'/'insert'/'extract'/'modify'). No manager = open access. */
 export function hasPermission(player, network, perm, deviceRegistry) {
   if (isOp(player)) return true;
   const managers = (network && network.securityManagers) || [];
@@ -114,6 +119,7 @@ export function hasPermission(player, network, perm, deviceRegistry) {
  * Whether the player may open a specific Security Manager's interface.
  * The placer (owner) always can; ops always can; others need "security".
  */
+/** Whether a player may open the security manager's own config UI. */
 export function canOpenSecurityManager(player, cfg, ownerName) {
   if (isOp(player)) return true;
   if (ownerName && player.name === ownerName) return true;

@@ -57,6 +57,7 @@ export class FluidRegistry {
   /**
    * Register or update a custom fluid (e.g. from another Bedrock add-on).
    */
+  /** Register a fluid definition (id, name, bucket item, containers). */
   registerFluid(def) {
     if (!def || typeof def.id !== "string" || !def.id.includes(":")) {
       throw new Error("Fluid definition requires a namespaced 'id' (e.g. 'myaddon:oil').");
@@ -74,6 +75,7 @@ export class FluidRegistry {
     return normalized;
   }
 
+  /** Every registered fluid definition. */
   getAllDefinitions() {
     const map = new Map();
     for (const def of BUILTIN_FLUIDS) {
@@ -85,6 +87,7 @@ export class FluidRegistry {
     return map;
   }
 
+  /** One fluid definition by id. */
   getFluidById(fluidId) {
     const all = this.getAllDefinitions();
     if (all.has(fluidId)) return all.get(fluidId);
@@ -104,6 +107,7 @@ export class FluidRegistry {
    * Resolve a bucket/container item ID to its fluid definition.
    * Automatically supports ANY add-on's `<ns>:<fluid>_bucket` item without prior registration!
    */
+  /** Item id -> fluid id + mB (vanilla buckets AND custom *_bucket items). */
   resolveBucketItem(itemTypeId) {
     if (!itemTypeId || itemTypeId === "minecraft:bucket") return null;
 
@@ -144,6 +148,7 @@ export class FluidRegistry {
    * Matches vanilla fluids, explicitly registered custom fluid blocks, and blocks
    * tagged with `fluid` or `rs:fluid`.
    */
+  /** World fluid block -> fluid id (sources and flowing). */
   resolveFluidBlock(block) {
     if (!block) return null;
     const typeId = block.typeId;

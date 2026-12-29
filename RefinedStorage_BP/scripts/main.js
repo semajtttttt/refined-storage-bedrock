@@ -72,6 +72,9 @@ const DYE_COLOR_CODES = Object.freeze({
   purple: "§5", blue: "§9", brown: "§6", green: "§2", red: "§4", black: "§0",
 });
 
+/** Recompute a cable block's connection states from its six neighbors *  * (connects to conductors/devices of the same dye color). */
+/** Recompute a cable block's connection states from its six neighbors
+      * (connects to conductors/devices of the same dye color). */
 function updateCableConnections(block) {
   if (!block || !block.isValid) return;
   let perm = block.permutation;
@@ -407,6 +410,7 @@ system.run(() => {
     }
   });
 
+  /** Spawn a drive's disk items into the world on break. */
   function dropDiskDriveContents(dimension, location, key) {
     const slots = networkManager.getDriveSlots(key);
     for (const entry of slots) {
@@ -935,6 +939,8 @@ system.run(() => {
    * base 16 blocks, +8 per Range Upgrade, infinite with a Creative Range
    * Upgrade. At least one powered transmitter must be in range.
    */
+  /** Whether a bound wireless terminal still reaches its controller
+          * (distance vs network's wireless-transmitter coverage). */
   function wirelessInRange(player, network) {
     const transmitters = network.wirelessTransmitters || [];
     if (!transmitters.length) {
@@ -956,6 +962,7 @@ system.run(() => {
     return { ok: false, reason: "out of Wireless Transmitter range" };
   }
 
+  /** Remove a player's follow-entity (unbound/out-of-range terminal). */
   function dropWirelessEntity(playerId) {
     const ent = wirelessEntities.get(playerId);
     if (!ent) return;

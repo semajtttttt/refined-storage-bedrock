@@ -28,6 +28,7 @@ export class NetworkManager {
 
   // --- Disk Drive Slot Storage ---
 
+  /** Persisted 8-slot disk table for a drive block (diskId + typeId per bay). */
   getDriveSlots(driveKey) {
     const raw = this.store.get(`${DRIVE_DATA_PREFIX}${driveKey}`);
     if (Array.isArray(raw) && raw.length === DRIVE_SLOT_COUNT) {
@@ -42,6 +43,7 @@ export class NetworkManager {
     return Array(DRIVE_SLOT_COUNT).fill(null);
   }
 
+  /** Persist the drive's disk table and refresh mounted-disk markers. */
   saveDriveSlots(driveKey, slots) {
     this.store.set(`${DRIVE_DATA_PREFIX}${driveKey}`, slots);
     this._syncMountMarkers(driveKey, slots);
@@ -52,6 +54,7 @@ export class NetworkManager {
    * (or storage block) owns that record. Orphan recovery uses this to never
    * hand a live record to a fresh disk.
    */
+  /** Rebuild the 'this disk is mounted in a drive' index after a slot change. */
   _syncMountMarkers(deviceKey, slots) {
     const listKey = `rs:mnt_by:${deviceKey}`;
     let prev = this.store.get(listKey);
@@ -70,15 +73,18 @@ export class NetworkManager {
     else this.store.delete(listKey);
   }
 
+  /** Flag a diskId as mounted so orphaned-disk sweeps skip it. */
   markMounted(diskId) {
     if (typeof diskId === "string" && diskId) this.store.set(`rs:mnt:${diskId}`, 1);
   }
 
+  /** Clear a diskId's mounted flag. */
   unmarkMounted(diskId) {
     if (typeof diskId === "string" && diskId) this.store.delete(`rs:mnt:${diskId}`);
   }
 
   /** All diskIds currently mounted (drive bays, interfaces, storage blocks). */
+  /** All diskIds currently mounted in some drive. */
   getMountedDiskIds() {
     const mounted = new Set();
     try {
@@ -91,6 +97,7 @@ export class NetworkManager {
     return mounted;
   }
 
+  /** Drop a drive's persisted slot table (block broken). */
   deleteDriveData(driveKey) {
     this.store.delete(`${DRIVE_DATA_PREFIX}${driveKey}`);
     this._syncMountMarkers(driveKey, null);
@@ -100,6 +107,8 @@ export class NetworkManager {
    * Return all mounted disk descriptors ({ driveKey, slot, diskId, typeId, kind, capacity, creative })
    * across every Disk Drive in the network.
    */
+  /** Every disk mounted across the network's drives (and storage-block
+            proxies), filtered to item/fluid kind. */
   getNetworkDisks(network, kindFilter = null) {
     this._sweepPhantomDiskRecord(network);
     const disks = [];
@@ -145,6 +154,7 @@ export class NetworkManager {
    * "rs:disk:[object Object]". Redistribute its entries into the real
    * per-disk records, then clear it.
    */
+  /** Remove a stored entry that no longer maps to a live disk record. */
   _sweepPhantomDiskRecord(network) {
     if (this._phantomSwept) return;
     this._phantomSwept = true;
@@ -180,6 +190,8 @@ export class NetworkManager {
   /**
    * Resolve adjacent external storage containers mounted onto the network.
    */
+  /** External-storage mounts: the modded/vanilla containers exposed as
+            network capacity. */
   getExternalContainers(network, dimension) {
     const containers = [];
     for (const ext of network.externalStorages) {
@@ -223,6 +235,8 @@ export class NetworkManager {
    * Aggregate all items across Disk Drives and External Storage containers.
    * Returns an array of `{ signature, item, count, sources }`.
    */
+  /** Aggregate every network item: disks + external containers, deduped
+            by signature -> [{signature, item, count}]. */
   listItems(network, dimension) {
     const aggregated = new Map();
 
@@ -268,6 +282,9 @@ export class NetworkManager {
    * Prefers disks already storing that item, then remaining disks, then External Storage.
    * @returns {{ inserted: number, remaining: number }}
    */
+  /** Insert a serialized item into the network: prefer disks already
+            holding the sig, then empty capacity, then external containers.
+            Returns {inserted, remaining}. */
   insertSerializedItem(network, dimension, serializedItem, amount, ItemStackCtor = null, EnchantmentTypesObj = null) {
     if (!network.active || amount <= 0) {
       return { inserted: 0, remaining: amount };
@@ -311,6 +328,7 @@ export class NetworkManager {
   /**
    * Convenience helper to insert a live Bedrock ItemStack into the network.
    */
+  /** Insert a live ItemStack (serializes first). */
   insertItemStack(network, dimension, itemStack, amount = itemStack.amount, ItemStackCtor = null, EnchantmentTypesObj = null) {
     const serialized = serializeItem(itemStack);
     return this.insertSerializedItem(network, dimension, serialized, amount, ItemStackCtor, EnchantmentTypesObj);
@@ -320,6 +338,8 @@ export class NetworkManager {
    * Extract up to `amount` items matching `signature` from Disk Drives (and then External Storage).
    * @returns {{ extracted: number, item: object|null }}
    */
+  /** Pull `amount` of a signature from the network (disks, then
+            externals). Returns {extracted, item}. */
   extractBySignature(network, dimension, signature, amount) {
     if (!network.active || amount <= 0) {
       return { extracted: 0, item: null };
@@ -358,6 +378,7 @@ export class NetworkManager {
   /**
    * Extract by item typeId (ignoring signature differences; useful for Exporters & Crafting).
    */
+  /** Extract by plain typeId — resolves the first matching signature. */
   extractByTypeId(network, dimension, typeId, amount) {
     if (!network.active || amount <= 0) {
       return { extracted: 0, items: [] };
@@ -381,6 +402,7 @@ export class NetworkManager {
 
   // --- Fluid Network Operations ---
 
+  /** Aggregate every stored fluid -> [{fluidId, amountMb}]. */
   listFluids(network) {
     const fluids = new Map();
     for (const disk of this.getNetworkDisks(network, "fluid")) {
@@ -393,6 +415,7 @@ export class NetworkManager {
     return Array.from(fluids.entries()).map(([fluidId, amountMb]) => ({ fluidId, amountMb }));
   }
 
+  /** Insert fluid mB into fluid disks / external tanks. */
   insertFluid(network, fluidId, amountMb) {
     if (!network.active || amountMb <= 0) {
       return { inserted: 0, remaining: amountMb };
@@ -416,6 +439,7 @@ export class NetworkManager {
     return { inserted: amountMb - remaining, remaining };
   }
 
+  /** Drain fluid mB from the network. */
   extractFluid(network, fluidId, amountMb) {
     if (!network.active || amountMb <= 0) {
       return { extracted: 0 };
@@ -431,6 +455,8 @@ export class NetworkManager {
 
   // --- Diagnostics ---
 
+  /** Network capacity report: used/capacity per item+fluid kind plus
+            creative flags — backs the controller UI. */
   getStats(network) {
     const itemDisks = this.getNetworkDisks(network, "item");
     const fluidDisks = this.getNetworkDisks(network, "fluid");

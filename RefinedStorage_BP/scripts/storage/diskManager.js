@@ -15,18 +15,22 @@ import { getItemSignature } from "./itemSerializer.js";
 
 export const DISK_ID_PROP = "rs:disk_id";
 
+/** True for item storage disk typeIds (1k-64k, creative, storage blocks). */
 export function isItemDiskType(typeId) {
   return Object.prototype.hasOwnProperty.call(ITEM_DISK_CAPACITIES, typeId);
 }
 
+/** True for fluid storage disk typeIds. */
 export function isFluidDiskType(typeId) {
   return Object.prototype.hasOwnProperty.call(FLUID_DISK_CAPACITIES, typeId);
 }
 
+/** Any disk — item or fluid. */
 export function isAnyDiskType(typeId) {
   return isItemDiskType(typeId) || isFluidDiskType(typeId);
 }
 
+/** Capacity/kind metadata for a disk typeId (entries, mB, creative). */
 export function getDiskSpec(typeId) {
   if (isItemDiskType(typeId)) {
     return {
@@ -55,6 +59,7 @@ export class DiskManager {
     this.store = store;
   }
 
+  /** Store key for a disk's contents. */
   _diskKey(diskId) {
     return `rs:disk:${diskId}`;
   }
@@ -62,6 +67,8 @@ export class DiskManager {
   /**
    * Ensure a disk ItemStack has a unique diskId dynamic property and return its metadata.
    */
+  /** Every physical disk carries a unique diskId in its dynamic
+            properties — mint one when missing so contents survive the item. */
   ensureDiskIdentity(itemStack) {
     const spec = getDiskSpec(itemStack.typeId);
     if (!spec) return null;
@@ -86,6 +93,7 @@ export class DiskManager {
     return { diskId, ...spec };
   }
 
+  /** Load a disk's content table ({entries: sig -> {item, count}}). */
   getDiskData(diskId, fallbackKind = "item", fallbackTypeId = "rs:1k_storage_disk") {
     let data = this.store.get(this._diskKey(diskId));
     if (data && data.entries && typeof data.entries === "object") {
@@ -111,6 +119,7 @@ export class DiskManager {
     return data;
   }
 
+  /** Persist a disk's content table. */
   saveDiskData(diskId, data) {
     this.store.set(this._diskKey(diskId), data);
   }
@@ -121,6 +130,8 @@ export class DiskManager {
    * Used to recover contents after a disk lost its persisted id.
    * @returns {string|null} diskId of an orphan with contents
    */
+  /** Recover a diskId whose item was lost — matches on stored typeId
+            + content signature. */
   findOrphanedDiskId(typeId, mountedIds = null) {
     let best = null;
     let bestUsed = 0;
@@ -146,6 +157,7 @@ export class DiskManager {
    * mounted anywhere (lost/broken disk, stale identity, etc).
    * @returns {Array<{diskId: string, typeId: string, kind: string, used: number}>}
    */
+  /** All diskIds with stored data but no mounted home. */
   listOrphanedDisks(mountedIds = null) {
     const out = [];
     try {
@@ -176,6 +188,7 @@ export class DiskManager {
    * Kinds must match: item records only into item disks, fluid into fluid.
    * @returns {{ moved: number, complete: boolean, error?: string }}
    */
+  /** Move all contents disk-to-disk (drive upgrade path). */
   transferDiskContents(srcDiskId, dstDiskId, dstTypeId) {
     const src = this.store.get(this._diskKey(srcDiskId));
     const dstSpec = getDiskSpec(dstTypeId);
@@ -223,6 +236,7 @@ export class DiskManager {
    * first try to adopt an orphaned record of the same disk type so contents
    * aren't lost when a disk loses its id, then fall back to a fresh identity.
    */
+  /** Mint a fresh identity for a newly crafted disk. */
   identityForNewDisk(itemStack, mountedIds = null) {
     if (typeof itemStack.getDynamicProperty(DISK_ID_PROP) !== "string") {
       const orphan = this.findOrphanedDiskId(itemStack.typeId, mountedIds);
@@ -235,6 +249,7 @@ export class DiskManager {
     return this.ensureDiskIdentity(itemStack);
   }
 
+  /** Total stored entries on a disk (capacity bar). */
   getUsedAmount(diskId) {
     const data = this.store.get(this._diskKey(diskId));
     if (!data || !data.entries) return 0;
@@ -244,6 +259,7 @@ export class DiskManager {
     return Object.values(data.entries).reduce((sum, e) => sum + (e && typeof e === "object" ? e.count || 0 : 0), 0);
   }
 
+  /** Rewrite the disk item's tooltip lore (used/capacity). */
   refreshDiskLore(itemStack, diskId, spec = getDiskSpec(itemStack.typeId)) {
     if (!spec) return;
     const used = this.getUsedAmount(diskId);
@@ -259,6 +275,8 @@ export class DiskManager {
    * Insert serialized items into a single item disk.
    * @returns {{ inserted: number, remaining: number }}
    */
+  /** Write `amount` of a serialized item onto a disk.
+            Returns {inserted, remaining}. */
   insertItem(diskId, typeId, serializedItem, amount) {
     const spec = getDiskSpec(typeId);
     if (!spec || spec.kind !== "item" || amount <= 0 || !serializedItem || !serializedItem.typeId) {
@@ -288,6 +306,8 @@ export class DiskManager {
    * Extract items matching signature from a single item disk.
    * @returns {{ extracted: number, item: object|null }}
    */
+  /** Remove `amount` of a signature from a disk.
+            Returns {extracted, item}. */
   extractItem(diskId, typeId, signature, amount) {
     const spec = getDiskSpec(typeId);
     if (!spec || spec.kind !== "item" || amount <= 0) {
@@ -317,6 +337,7 @@ export class DiskManager {
    * Insert fluid (in mB) into a single fluid disk.
    * @returns {{ inserted: number, remaining: number }}
    */
+  /** Write fluid mB onto a fluid disk. */
   insertFluid(diskId, typeId, fluidId, amountMb) {
     const spec = getDiskSpec(typeId);
     if (!spec || spec.kind !== "fluid" || amountMb <= 0) {
@@ -342,6 +363,7 @@ export class DiskManager {
    * Extract fluid (in mB) from a single fluid disk.
    * @returns {{ extracted: number }}
    */
+  /** Remove fluid mB from a fluid disk. */
   extractFluid(diskId, typeId, fluidId, amountMb) {
     const spec = getDiskSpec(typeId);
     if (!spec || spec.kind !== "fluid" || amountMb <= 0) {

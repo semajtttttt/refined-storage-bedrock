@@ -410,23 +410,27 @@ export class AutomationEngine {
    */
   // ---------- power ----------
 
+  /** Dynamic-property key prefix for a device's stored energy buffer. */
   _powerKey(network) {
     const c = (network.controllers || [])[0];
     return c ? `rs:power:${c.key}` : null;
   }
 
+  /** Stored-energy capacity for a device — passive reserves buffer solar/lunar/wind output. */
   _energyCap(network) {
     const c = (network.controllers || [])[0];
     if (!c) return 0;
     return c.typeId === RS_BLOCKS.CREATIVE_CONTROLLER ? POWER.CREATIVE_CAPACITY : POWER.CONTROLLER_CAPACITY;
   }
 
+  /** Current stored energy of a device (0 when unknown). */
   energyOf(network) {
     const key = this._powerKey(network);
     const stored = key ? Number(this.store.get(key, 0)) || 0 : 0;
     return { stored, cap: this._energyCap(network) };
   }
 
+  /** Add generated power to a device's buffer, clamped to capacity. */
   _addPower(network, n) {
     const key = this._powerKey(network);
     if (!key || n <= 0) return;
@@ -436,6 +440,7 @@ export class AutomationEngine {
     this.store.set(key, Math.min(cap, stored + n));
   }
 
+  /** Try to draw `amount` from a device's buffer; returns true when affordable. */
   _spendPower(network, n) {
     if (!n) return true;
     const key = this._powerKey(network);
@@ -489,6 +494,10 @@ export class AutomationEngine {
     return 0.2 + 0.8 * f;
   }
 
+  /** The 20-tick device loop: walks every registered device, skips passive/
+            form-only types, unregisters vanished blocks, honors enabled/redstone
+            gates, then dispatches to the per-type tick* handlers. Crafters run
+            first, highest priority value first (RS priority semantics). */
   tickAll(getDimension) {
     const tickT0 = Date.now();
     this._getDimension = getDimension;
@@ -713,6 +722,7 @@ export class AutomationEngine {
     return Math.ceil(20 / interval);
   }
 
+  /** How many copies of an upgrade a device has installed. */
   _upCount(cfg, upgradeTypeId) {
     const ups = cfg && cfg.upgrades;
     if (!ups || typeof ups !== "object") return 0;
@@ -740,6 +750,8 @@ export class AutomationEngine {
     try { this.deviceRegistry.saveConfig(key, cfg); } catch (e) {}
   }
 
+  /** Redstone-mode gate: cfg.redstoneMode (ignore/high/low/pulse) vs the
+            block's current power. Gate state is surfaced via _setGate. */
   _allowedByRedstone(block, cfg) {
     const mode = cfg && cfg.redstoneMode;
     if (!mode || mode === "ignore") return true;
@@ -785,6 +797,7 @@ export class AutomationEngine {
     this._setDetectorPowered(block, active);
   }
 
+  /** Write the detector's powered state back to its block permutation. */
   _setDetectorPowered(block, powered) {
     try {
       const cur = block.permutation.getState("rs:powered");
@@ -1020,6 +1033,9 @@ export class AutomationEngine {
    * Java mod's processing-pattern behavior (an Importer must collect the
    * machine's output).
    */
+  /** Crafter tick: for each encoded pattern, pull inputs from the network,
+            produce the output (crafting recipe or processing machine job) at
+            craftsPerTick cadence, insert result back. Upgrade slots scale rate. */
   tickCrafter(network, dimension, key, location, block, cfg) {
     const patterns = Array.isArray(cfg.patterns) ? cfg.patterns : [];
     if (!patterns.length) return 0;
@@ -1348,6 +1364,8 @@ export class AutomationEngine {
     return res.inserted;
   }
 
+  /** Importer tick: pull items matching the filter out of the facing
+            container into the network, rate-limited by transferRate/upgrades. */
   tickImporter(network, dimension, targetLoc, cfg) {
     const handle = this.inventoryAdapter.getInventoryAt(dimension, targetLoc);
     if (!handle) return 0;
@@ -1399,6 +1417,8 @@ export class AutomationEngine {
     return totalMoved;
   }
 
+  /** Exporter tick: push filtered network items into the facing container;
+            with an autocrafting upgrade, missing items trigger _requestAutocraft. */
   tickExporter(network, dimension, targetLoc, cfg) {
     const filters = Array.isArray(cfg.filters) ? cfg.filters : [];
     if (filters.length === 0) return 0;
@@ -1456,6 +1476,8 @@ export class AutomationEngine {
     return totalMoved;
   }
 
+  /** Fluid importer: drain a fluid source/container in the facing position
+            into the fluid registry, honoring filters. */
   tickFluidImporter(network, dimension, targetLoc, cfg) {
     const fluidFilter = (cfg.fluidFilter || "").trim();
 
@@ -1508,6 +1530,8 @@ export class AutomationEngine {
     return 0;
   }
 
+  /** Fluid exporter: place/pour stored fluids matching the filter at the
+            facing position. */
   tickFluidExporter(network, dimension, targetLoc, cfg) {
     const fluidId = (cfg.fluidFilter || "").trim();
     if (!fluidId) return 0;
@@ -1578,6 +1602,8 @@ export class AutomationEngine {
    * container into the RS network, and keeps filtered items stocked in the adjacent container
    * for other add-ons' hoppers/pipes/machines to pull from.
    */
+  /** Interface tick: keeps its internal buffer stocked with the configured
+            keep-items, and exports buffered items to the network. */
   tickInterface(network, dimension, targetLoc, cfg) {
     const handle = this.inventoryAdapter.getInventoryAt(dimension, targetLoc);
     if (!handle) return 0;
@@ -1687,6 +1713,7 @@ export class AutomationEngine {
     }
   }
 
+  /** Find the active crafting job working on `out` (output typeId), if any. */
   _jobOf(cfg) {
     if (!cfg.job || typeof cfg.job !== "object") cfg.job = {};
     return cfg.job;
@@ -2041,6 +2068,8 @@ export class AutomationEngine {
    *     inputs:[{typeId,count}] }
    * ]}
    */
+  /** Queue a chained autocraft job (plan + batches + player). Capped at 64
+            — each running job costs a network BFS per tick. */
   enqueueJob(spec) {
     // Hard cap on queued jobs — a runaway producer must never let the list
     // grow without bound (each running job costs a network BFS per tick).
@@ -2150,6 +2179,9 @@ export class AutomationEngine {
     }));
   }
 
+  /** Advance every queued job one step: craft steps debit inputs and run
+            through crafters; processing steps lease a workstation. Also ticks
+            keep-in-stock tasks. */
   _tickJobs(getDimension) {
     for (const job of this._jobs) {
       if (job.status !== "running") continue;
@@ -2189,17 +2221,22 @@ export class AutomationEngine {
     });
   }
 
+  /** Abort a job: refund held inputs to the network, release station lease,
+            notify the player. */
   _failJob(job, dim, why) {
     job.status = "failed";
     job.note = why;
     this._messagePlayer(job, dim, `§c[RS] Craft of ${job.outCount}x ${prettyId(job.out)} failed: ${why}.`);
   }
 
+  /** Complete a job: insert the produced output, release the station,
+            notify, run any queued next-batch. */
   _finishJob(job, dim) {
     job.status = "done";
     this._messagePlayer(job, dim, `§a[RS] ${job.outCount}x ${prettyId(job.out)} delivered to network storage.`);
   }
 
+  /** Send a status line to the job's player by name (best-effort). */
   _messagePlayer(job, dim, text) {
     if (!job.playerName || !dim) return;
     try {
@@ -2218,6 +2255,8 @@ export class AutomationEngine {
    * crafter's speed allows. One craft per interval pulls one set of inputs
    * and deposits one batch of output, so materials drain as the job goes.
    */
+  /** Advance one crafting-table step of a job: reserve/debit inputs,
+            request the craft through the owning crafter, credit output on success. */
   _jobCraftStep(job, step, network, dim) {
     // Bind the step to the crafter that owns its pattern (once per job-step).
     if (job.crafterKey === undefined || job.crafterKey === null) {
@@ -2286,6 +2325,7 @@ export class AutomationEngine {
     return null;
   }
 
+  /** Claim a free compatible workstation block for a processing step. */
   _stationFree(spec, container) {
     for (const s of [...spec.inSlots, ...spec.outSlots]) {
       if (container.getItem(s)) return false;
@@ -2313,6 +2353,8 @@ export class AutomationEngine {
    * matching kind, then wait for its work slots to empty (output drains into
    * the network on its own tick).
    */
+  /** Advance one processing (furnace/smithing/anvil/enchant) step: feed
+            inputs to the leased station, collect output when done. */
   _jobProcessStep(job, step, network, dim, getDimension) {
     const spec = this._wsSpec(step.machine);
     if (!spec) { this._failJob(job, dim, `no ${step.machine} machine`); return true; }
@@ -2933,6 +2975,7 @@ export class AutomationEngine {
     }
   }
 
+  /** Insert a live ItemStack into the network (serialize-clean path). */
   _insertLive(network, dim, stack) {
     return this.networkManager.insertItemStack(network, dim, stack, stack.amount, this.ItemStack, this.EnchantmentTypes);
   }
@@ -2968,6 +3011,7 @@ export class AutomationEngine {
     return null;
   }
 
+  /** True when a growing-state block reached its max (crop fully grown). */
   _stateAtMax(block, name) {
     let v;
     try { v = block.permutation.getState(name); } catch (e) { return true; }
@@ -3055,10 +3099,12 @@ export class AutomationEngine {
     if (ms > 100) console.warn(`[RS-Auto] slow tickFast(${dim.id}): ${ms}ms`);
   }
 
+  /** Cardinal facing of a device block -> unit offset of the acted-on position. */
   _facingDir(block, cfg) {
     return getDeviceTargetOffset(block, cfg && cfg.direction);
   }
 
+  /** Fan tick: pushes entities in front of it in the facing direction. */
   _tickFan(dim, loc, block, cfg) {
     const dir = this._facingDir(block, cfg);
     const range = 3 + this._upCount(cfg, "rs:range_upgrade") * 2;
@@ -3077,6 +3123,7 @@ export class AutomationEngine {
     }
   }
 
+  /** Conveyor tick: slides item entities standing on it one step. */
   _tickConveyor(dim, loc, block, cfg) {
     const dir = this._facingDir(block, cfg);
     let ents = [];
@@ -3091,6 +3138,7 @@ export class AutomationEngine {
     }
   }
 
+  /** Elevator tick: teleport player up/down between stacked elevator blocks. */
   _tickElevator(dim, key, loc, cfg) {
     let players = [];
     try {

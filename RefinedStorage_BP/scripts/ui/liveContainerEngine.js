@@ -402,6 +402,12 @@ function compactCount(n) {
 }
 
 export class LiveContainerEngine {
+  /**
+   * @param {object} deps Injected services: the dynamic-property store,
+   *   networkManager (insert/extract/list), diskManager (disk contents),
+   *   fluidRegistry, deviceRegistry (device configs), iconResolver,
+   *   plus the real ItemStack/EnchantmentTypes bindings from main.js.
+   */
   constructor(deps) {
     this.store = deps.store;
     this.networkManager = deps.networkManager;
@@ -417,20 +423,27 @@ export class LiveContainerEngine {
 
   // ---------- helpers ----------
 
+  /** Engine logger. `warn` promotes to console.warn so it raises the in-game
+      content-log toast; routine diagnostics stay info-level (on-disk only). */
   _log(msg, warn = false) {
     // console.warn raises the in-game content-log toast; routine diagnostics
     // stay at info level so they only appear in the on-disk log.
     (warn ? console.warn : console.log)(`[RS-LiveUI] ${msg}`);
   }
 
+  /** Same as _log but prefixes the entity's block position tag (rt.posTag). */
   _logAt(rt, msg, warn = false) {
     (warn ? console.warn : console.log)(`[RS-LiveUI] ${rt.posTag || "?"} ${msg}`);
   }
 
+  /** Dynamic-property key for one screen's persisted UI state. */
   _stateKey(key) {
     return `${STATE_PREFIX}${key}`;
   }
 
+  /** Load persisted UI state for `key` ("dim:x,y,z" or "...|owner:id").
+      NOTE: returns a fresh copy — the authoritative in-session state lives on
+      rt.state (see scanEntity) so mid-scan mutations aren't discarded. */
   getState(key) {
     const def = { scroll: 0, sortMode: "count", sortDir: "desc", stackSize: 64, query: "", view: "storage" };
     const raw = this.store.get(this._stateKey(key));
@@ -455,6 +468,9 @@ export class LiveContainerEngine {
     this.store.delete(this._stateKey(key));
   }
 
+  /** Per-entity scan runtime: last-rendered slot map, network cache, cursor
+      take bookkeeping, tick counter, and the session-cached `state` object
+      that survives between scans (view/scroll/confirm all mutate it). */
   _runtimeFor(entityId) {
     let rt = this.runtime.get(entityId);
     if (!rt) {
@@ -477,6 +493,7 @@ export class LiveContainerEngine {
     return rt;
   }
 
+  /** Build a labeled control icon (a real rs:ui_* item with a display name). */
   _controlStack(typeId, name, amount = 1) {
     const stack = new this.ItemStack(typeId, 1);
     stack.nameTag = name;
@@ -505,16 +522,21 @@ export class LiveContainerEngine {
     return clone;
   }
 
+  /** True when the stack carries the hidden DISPLAY_MARKER lore line —
+      i.e. it's a fake network-contents entry, not a player-owned item. */
   _isDisplayItem(item) {
     if (!item || typeof item.getLore !== "function") return false;
     const lore = item.getLore() || [];
     return lore.length > 0 && typeof lore[0] === "string" && lore[0].startsWith(DISPLAY_MARKER);
   }
 
+  /** Serialize an item for network storage, without any UI-only lore. */
   _serializeClean(item) {
     return serializeItem(this._stripDisplayLore(item));
   }
 
+  /** Stable identity sig of the stack's stored form (null if it can't be
+      serialized — e.g. an air slot). */
   _sigOf(item) {
     if (!item) return null;
     try {
@@ -539,6 +561,8 @@ export class LiveContainerEngine {
     }
   }
 
+  /** Entity of `entityType` physically inside the block at `center`
+      (0.55-block radius keeps it strictly inside this block). */
   findEntityAt(dimension, center, entityType) {
     try {
       // 0.55 keeps the lookup inside this block — adjacent device entities
@@ -648,6 +672,10 @@ export class LiveContainerEngine {
     }
   }
 
+  /** Find-or-spawn the SHARED UI entity for a block (device screens and the
+      unowned placeholder placed alongside a new block). Player-facing grid
+      screens go through ensureEntityFor instead. Also rebuilds persisted
+      contents (drive disks, crafter patterns/upgrades) into fresh entities. */
   ensureEntity(dimension, blockPos, entityType, blockTypeId) {
     const center = { x: blockPos.x + 0.5, y: blockPos.y + 0.5, z: blockPos.z + 0.5 };
     const homeKey = posKey(dimension.id, blockPos);
@@ -742,6 +770,8 @@ export class LiveContainerEngine {
     }
   }
 
+  /** discoverNetwork() cached per entity for NETWORK_CACHE_TTL ticks — a BFS
+      per entity per scan would compound badly on dense networks. */
   _getNetwork(dim, pos, rt, currentTick) {
     if (rt.network && currentTick - rt.networkTick < NETWORK_CACHE_TTL) return rt.network;
     try {
@@ -753,6 +783,8 @@ export class LiveContainerEngine {
     return rt.network;
   }
 
+  /** Best-guess "who clicked": closest player near the block, falling back to
+      a wider bound so click feedback (chat messages) never silently drops. */
   _nearestPlayer(dim, blockPos, maxDistance = 8) {
     try {
       const center = { x: blockPos.x + 0.5, y: blockPos.y + 0.5, z: blockPos.z + 0.5 };
@@ -796,6 +828,9 @@ export class LiveContainerEngine {
 
   // ---------- main tick ----------
 
+  /** Wire the engine into the live world: the per-SCAN_INTERVAL tick loop
+      plus the cursor/icon safety net (UI items that leak into a player
+      inventory are stripped or demoted to their real counterpart). */
   start(system, world) {
     this._system = system;
     this._world = world;
@@ -825,6 +860,11 @@ export class LiveContainerEngine {
     } catch (e) {}
   }
 
+  /** One engine pass over every RS UI entity in all three dimensions:
+      1. O(N) per-block dedup (groups by rs:home + rs:owner — per-player
+         instances group separately so they never eat each other),
+      2. scanEntity() per survivor (render + interaction detection),
+      3. slow-tick/dedup telemetry to the content log. */
   tick(world) {
     const t0 = Date.now();
     let scanned = 0, deduped = 0;
@@ -915,6 +955,12 @@ export class LiveContainerEngine {
     }
   }
 
+  /** The whole per-entity screen loop for one scan (~every 150ms):
+      - resolve the owning block via rs:home (self-healing teleports),
+      - per-player owner check (despawn + drain when the viewer leaves),
+      - device screens -> disk drive / generic device handlers,
+      - grid screens -> control repair, click detection, view dispatch
+        (storage / item-detail / recipes / requests / confirm / search). */
   scanEntity(entity, dim) {
     // While a modal form is in flight the entity is temporarily teleported
     // away; skip all processing so the moved entity is not mistaken for
@@ -1211,6 +1257,9 @@ export class LiveContainerEngine {
     }
   }
 
+  /** Move real (non-UI, non-display) items out of a culled duplicate entity —
+      into the surviving keeper's container when it has room, else dropped at
+      the block. Keeps dedup from destroying items. */
   _drainRealItemsToKeeperOrWorld(entity, container, keeper, dim, center) {
     try {
       const kc = keeper.getComponent("minecraft:inventory")?.container;
@@ -1237,6 +1286,11 @@ export class LiveContainerEngine {
 
   // ---------- controls ----------
 
+  /** Reconcile the control slots (prev/next/sort/deposit/search/requests
+      buttons) against what the player actually sees. A control slot that's
+      missing its icon or holds a foreign stack = the player took it = a
+      click. Returns the list of clicked control names for dispatch, and
+      rewrites any icons that were disturbed. */
   _repairControls(container, layout, rt, dim, dropPos, active, network, entity) {
     const clicks = [];
     const c = layout.controls;
@@ -1331,6 +1385,9 @@ export class LiveContainerEngine {
     relabel(c.next, `§bPage ${curPage}/${pageCount} ▶`);
   }
 
+  /** The item the player is carrying on their cursor (cursorInventory), or
+      null. Bedrock exposes it as { item, clear() } — empty slot yields
+      undefined item. */
   _cursorOf(player) {
     try {
       if (player.cursorInventory) return player.cursorInventory;
@@ -1346,6 +1403,9 @@ export class LiveContainerEngine {
     }
   }
 
+  /** Periodically sweep players near the block: any rs:ui_* control icon in
+      a real inventory slot is confiscated (UI items must never leave the
+      screen). Runs every ~4 ticks from scanEntity. */
   _confiscateUiItems(dim, blockPos) {
     let players = [];
     try {
@@ -1388,6 +1448,9 @@ export class LiveContainerEngine {
 
   // ---------- item view ----------
 
+  /** The display list for the storage view: network contents filtered by the
+      player's search query and ordered by their sort mode/direction
+      (count/name/mod, asc/desc). */
   _sortedFilteredEntries(network, dim, state) {
     let entries = this.networkManager.listItems(network, dim) || [];
     if (state.query) {
@@ -1422,6 +1485,9 @@ export class LiveContainerEngine {
   // Take bookkeeping. `entry` is the rt.view record the take saw — once the
   // engine re-renders that slot the entry object is replaced, and a same-sig
   // display stack there is the RENDER, not a return.
+  /** Note that the player just took a display stack for `sig` — the follow-up
+      "did they put it back / move it to the cursor" bookkeeping so a take is
+      only debited once and can be refunded on a quick put-back. */
   _recordTake(rt, sig, slot, entry) {
     if (!sig) return;
     if (!rt.takes) rt.takes = [];
@@ -1429,10 +1495,13 @@ export class LiveContainerEngine {
     if (rt.takes.length > 32) rt.takes.shift();
   }
 
+  /** Peek at a pending take record for `sig` without consuming it. */
   _takePending(rt, sig) {
     return Boolean(sig && rt.takes && rt.takes.some((t) => t.sig === sig));
   }
 
+  /** Fetch and clear a pending take record — called once the withdrawal has
+      been fully accounted for (debited or refunded). */
   _consumeTake(rt, sig) {
     if (!sig || !rt.takes) return false;
     const i = rt.takes.findIndex((t) => t.sig === sig);
@@ -1514,6 +1583,9 @@ export class LiveContainerEngine {
     return false;
   }
 
+  /** Scan loop for the item-detail view (a single network entry enlarged):
+      detects the take amount picked (x1/x16/stack), debits from the network,
+      and returns to the storage view on Back. */
   _scanItemView(entity, container, layout, network, dim, state, rt, dropPos) {
     const active = network && network.active;
     let handled = false;
@@ -1609,6 +1681,9 @@ export class LiveContainerEngine {
     return handled;
   }
 
+  /** Player dropped a real item into a display slot: insert it into the
+      network, refund the remainder back to the slot, and mark the render
+      dirty. Returns true when anything was handled. */
   _depositStack(container, slot, phys, network, dim, entity, active, depositAmount = phys.amount) {
     // Clear the slot in the same scan so nothing else re-reads the stack.
     try {
@@ -1674,6 +1749,9 @@ export class LiveContainerEngine {
     return true;
   }
 
+  /** Debit a take against the network: the player grabbed `grabbed` (the
+      physical stack they now hold) whose declared value was `expected`.
+      Extracts the real items so the grab can't be duplicated. */
   _debitTake(expected, grabbed, network, dim, entity, blockPos) {
     const active = network && network.active;
     const player = this._nearestPlayer(dim, blockPos, 8);
@@ -1988,6 +2066,11 @@ export class LiveContainerEngine {
     return handled;
   }
 
+  /** Handle a click on a select-view entry (recipes / requests / confirm /
+      search views): takes an entry's icon, then dispatches on entry.kind —
+      pattern → plan + confirm view, recipe → fill matrix, start/cancel/adj/
+      keep → confirm actions, material/step entries → informational only.
+      Every silent path logs `selectEntry:` so a dead click is traceable. */
   _selectEntry(expected, bulk, entity, container, layout, network, dim, state, rt, dropPos) {
     const entries = rt.selectEntries || [];
     const entry = entries[expected.selIndex];
@@ -2327,6 +2410,9 @@ export class LiveContainerEngine {
 
   // ---------- fluid view ----------
 
+  /** Fluid-grid variant of the storage scan: entries are fluids/buckets
+      rather than item stacks — take/put detection works on the container's
+      displayed bucket rows. */
   _scanFluidView(entity, container, layout, network, dim, state, rt, dropPos) {
     const active = network && network.active;
     const MB = 1000;
@@ -3300,6 +3386,9 @@ export class LiveContainerEngine {
 
   // ---------- disk drive ----------
 
+  /** Disk Drive scan: the 8 bays hold REAL disk items (not display fakes) —
+      watches for inserts/removals and mirrors them into the persisted drive
+      slot table so networkManager always sees live contents. */
   scanDiskDrive(entity, container, blockPos, key, dim) {
     // The drive remembers which record owned each slot (saved every scan). A
     // disk whose rs:disk_id was stripped (entity-inventory round-trip, chunk
@@ -3997,6 +4086,9 @@ export class LiveContainerEngine {
 
   // ---------- lifecycle ----------
 
+  /** A terminal block was placed: make sure it has a UI entity. The unowned
+      instance doubles as the first-click fast path — the first player to
+      open it adopts it via ensureEntityFor. */
   onBlockPlaced(dim, blockPos, blockTypeId) {
     this.ensureEntity(dim, blockPos, entityTypeForBlock(blockTypeId), blockTypeId);
   }

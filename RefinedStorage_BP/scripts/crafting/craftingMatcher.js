@@ -287,6 +287,7 @@ const ALL_SHAPELESS = _dedupe(
 /**
  * Trim empty border rows/columns from a 3x3 array of typeIds.
  */
+/** Trim a 3x3 matrix to its bounding box (shaped recipes translate). */
 function normalizeGrid(grid9) {
   let minR = 3, maxR = -1, minC = 3, maxC = -1;
   for (let r = 0; r < 3; r++) {
@@ -311,6 +312,7 @@ function normalizeGrid(grid9) {
   return rows;
 }
 
+/** Grid matches a shaped pattern (translated, exact slots). */
 function matchesShaped(normRows, recipe) {
   const h = recipe.pattern.length;
   const w = Math.max(...recipe.pattern.map((row) => row.length));
@@ -328,6 +330,7 @@ function matchesShaped(normRows, recipe) {
   return true;
 }
 
+/** Grid matches a shapeless multiset (any arrangement). */
 function matchesShapeless(presentIds, requiredIds) {
   if (presentIds.length !== requiredIds.length) return false;
   // Backtracking assignment: each required entry is an item id or an array
@@ -359,6 +362,8 @@ function matchesShapeless(presentIds, requiredIds) {
  * @param {Array<{ outputTypeId: string, outputCount: number, inputs: Array<{ typeId: string, count: number }> }>} [customRecipes]
  * @returns {{ outputTypeId: string, outputCount: number } | null}
  */
+/** Matrix -> matched recipe: vanilla, pack-registered, and custom
+      * (encoded patterns) sources; handles substitution pools. */
 export function matchCraftingGrid(grid9, customRecipes = []) {
   const norm = normalizeGrid(grid9);
   if (norm.length === 0) return null;
@@ -398,6 +403,7 @@ export function matchCraftingGrid(grid9, customRecipes = []) {
  * @returns {{ outputTypeId: string, outputCount: number, inputs: Array<string|string[]> } | null}
  *   Each input is an item id, or an array of acceptable ids (item tag).
  */
+/** typeId -> recipe producing it (autocraft planning, pattern encoding). */
 export function findRecipeByOutput(outputTypeId, customRecipes = []) {
   for (const r of ALL_SHAPED) {
     if (r.out !== outputTypeId) continue;
@@ -451,6 +457,7 @@ export function findRecipeByOutput(outputTypeId, customRecipes = []) {
  * Resolve a recipe input spec (item id, or array of acceptable ids / item tag)
  * to one concrete item id, preferring ids actually available in `avail`.
  */
+/** Does an ingredient spec accept this item (substitutions included)? */
 function resolveInput(input, avail) {
   if (Array.isArray(input)) {
     for (const id of input) {
@@ -467,6 +474,8 @@ function resolveInput(input, avail) {
  * `Array(9)` of typeId|null suitable for placing directly into a 3x3 matrix.
  * @returns {Array<{ outputTypeId: string, outputCount: number, grid: Array<string|null> }>}
  */
+/** Recipes whose inputs are fully satisfiable from a sig->count
+      * stock map — feeds the 'craftable now' recipe book. */
 export function listCraftableRecipes(avail, customRecipes = []) {
   const fits = (ids) => {
     const want = new Map();
@@ -536,6 +545,7 @@ export function listCraftableRecipes(avail, customRecipes = []) {
  * Used by the Pattern Terminal's encode picker.
  * @returns {Array<{ outputTypeId: string, outputCount: number, inputs: Array<{typeId:string,count:number}> }>}
  */
+/** Every known recipe (recipe book 'all' view + tests). */
 export function listAllRecipes() {
   const seen = new Set();
   const out = [];
