@@ -4,7 +4,7 @@
     "description": {
       "identifier": "orchard:emerald_sapling",
       "menu_category": {
-        "category": "none"
+        "category": "nature"
       },
       "states": {
         "orchard:growth": [

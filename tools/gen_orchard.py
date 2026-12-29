@@ -149,7 +149,7 @@ def sapling_json(t):
         "minecraft:block": {
             "description": {
                 "identifier": f"orchard:{t}_sapling",
-                "menu_category": {"category": "none"},
+                "menu_category": {"category": "nature"},
                 "states": {"orchard:growth": [0, 1, 2, 3]},
             },
             "components": {
