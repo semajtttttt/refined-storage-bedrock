@@ -360,6 +360,7 @@ export class AutomationEngine {
   }
 
   _lazyRescan() {
+    const rescanT0 = Date.now();
     const known = this.deviceRegistry.getAllDeviceKeys();
     // Pass 1: re-register at every stored device-config position. Configs
     // survive index loss, so a device that got unregistered self-heals
@@ -396,6 +397,10 @@ export class AutomationEngine {
           }
         }
       }
+    }
+    const rescanMs = Date.now() - rescanT0;
+    if (rescanMs > 100) {
+      console.warn(`[RS-Auto] slow _lazyRescan: ${rescanMs}ms devices=${Object.keys(known).length}`);
     }
   }
 
@@ -485,6 +490,7 @@ export class AutomationEngine {
   }
 
   tickAll(getDimension) {
+    const tickT0 = Date.now();
     this._getDimension = getDimension;
     this._tick += 1;
     const index = this.deviceRegistry.getAllDeviceKeys();
@@ -555,6 +561,7 @@ export class AutomationEngine {
       this._setGate(key, cfg, "ok");
 
       try {
+      const devT0 = Date.now();
       switch (typeId) {
         case RS_BLOCKS.SOLAR_PANEL:
         case RS_BLOCKS.SOLAR_PANEL_2:
@@ -680,6 +687,10 @@ export class AutomationEngine {
           if (!powerCost || this._spendPower(network, powerCost)) this.tickEnchanting(network, dimension, key, location, cfg);
           break;
       }
+      const devMs = Date.now() - devT0;
+      if (devMs > 50) {
+        console.warn(`[RS-Auto] slow device ${typeId} ${key}: ${devMs}ms`);
+      }
       } catch (e) {
         this._setGate(key, cfg, `err:${String(e && e.message || e).slice(0, 60)}`);
       }
@@ -687,6 +698,12 @@ export class AutomationEngine {
 
     this._tickJobs(getDimension);
     this._tickKeepStock(getDimension);
+    const tickMs = Date.now() - tickT0;
+    if (tickMs > 200) {
+      console.warn(
+        `[RS-Auto] slow tickAll: ${tickMs}ms devices=${entries.length} jobs=${this._jobs.length}`
+      );
+    }
   }
 
   /** Number of times a device performs its op per engine tick, given speed upgrades. */
@@ -2025,6 +2042,12 @@ export class AutomationEngine {
    * ]}
    */
   enqueueJob(spec) {
+    // Hard cap on queued jobs — a runaway producer must never let the list
+    // grow without bound (each running job costs a network BFS per tick).
+    if (this._jobs.length >= 64) {
+      console.warn(`[RS-Auto] job queue full (${this._jobs.length}) — dropping enqueue for ${spec && spec.out}`);
+      return null;
+    }
     const job = {
       id: generateId("job"),
       status: "running",
@@ -3010,6 +3033,7 @@ export class AutomationEngine {
   // ---------- fast loop (fan / conveyor / elevator) — every 5 ticks ----------
 
   tickFast(dim) {
+    const t0 = Date.now();
     this._fastTick = (this._fastTick || 0) + 1;
     const index = this.deviceRegistry.getAllDeviceKeys();
     for (const [key, typeId] of Object.entries(index)) {
@@ -3027,6 +3051,8 @@ export class AutomationEngine {
         else this._tickElevator(dim, key, location, cfg);
       } catch (e) {}
     }
+    const ms = Date.now() - t0;
+    if (ms > 100) console.warn(`[RS-Auto] slow tickFast(${dim.id}): ${ms}ms`);
   }
 
   _facingDir(block, cfg) {

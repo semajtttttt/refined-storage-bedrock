@@ -738,6 +738,8 @@ export class LiveContainerEngine {
   }
 
   tick(world) {
+    const t0 = Date.now();
+    let scanned = 0, deduped = 0;
     for (const dimId of ["overworld", "nether", "the_end"]) {
       let dim;
       try {
@@ -752,14 +754,70 @@ export class LiveContainerEngine {
         } catch (e) {
           continue;
         }
+        // One O(N) pass: group entities by owning block key (rs:home tag, or
+        // floor location for untagged strays) and remove all but one per
+        // block. Tagged entities are preferred as keepers. This replaces the
+        // old per-entity getEntities dedup, which made the scan O(N^2) and
+        // could hang the tick when stale duplicate entities accumulated.
+        if (entities.length > 1) {
+          const groups = new Map();
+          for (const entity of entities) {
+            let home = null;
+            try {
+              const h = entity.getDynamicProperty("rs:home");
+              if (typeof h === "string" && h) home = h;
+            } catch (e) {}
+            let key;
+            if (home) {
+              key = `h|${home}`;
+            } else {
+              const l = entity.location;
+              key = `p|${dim.id}|${Math.floor(l.x)},${Math.floor(l.y)},${Math.floor(l.z)}`;
+            }
+            const g = groups.get(key);
+            if (g) g.push(entity);
+            else groups.set(key, [entity]);
+          }
+          for (const group of groups.values()) {
+            if (group.length <= 1) continue;
+            group.sort((a, b) => {
+              const aTagged = (() => { try { return !!a.getDynamicProperty("rs:home"); } catch (e) { return false; } })();
+              const bTagged = (() => { try { return !!b.getDynamicProperty("rs:home"); } catch (e) { return false; } })();
+              if (aTagged !== bTagged) return aTagged ? -1 : 1;
+              return a.id < b.id ? -1 : 1;
+            });
+            const keeper = group[0];
+            for (let i = 1; i < group.length; i++) {
+              const dupe = group[i];
+              try {
+                const inv = dupe.getComponent("minecraft:inventory");
+                const container = inv && inv.container;
+                if (container) {
+                  this._drainRealItemsToKeeperOrWorld(dupe, container, keeper, dim, keeper.location);
+                }
+              } catch (e) {}
+              try { dupe.remove(); } catch (e) {}
+              this.runtime.delete(dupe.id);
+              deduped++;
+            }
+          }
+        }
         for (const entity of entities) {
           try {
+            if (!entity.isValid) continue;
+          } catch (e) { continue; }
+          try {
             this.scanEntity(entity, dim);
+            scanned++;
           } catch (e) {
             this._log(`scan error ${entityType}: ${e?.message || e}`, true);
           }
         }
       }
+    }
+    const ms = Date.now() - t0;
+    if (ms > 150 || deduped > 0) {
+      this._log(`tick: ${ms}ms, scanned=${scanned} deduped=${deduped}`, true);
     }
   }
 
@@ -838,34 +896,9 @@ export class LiveContainerEngine {
     rt.tick += 1;
     rt.posTag = `${blockPos.x},${blockPos.y},${blockPos.z}`;
 
-    // Dedup: if multiple same-type entities are OWNED BY THIS BLOCK, keep one.
-    // An entity tagged for a different block is never a dupe here, no matter
-    // how close it sits — adjacent devices each own their entity.
-    try {
-      const center = { x: blockPos.x + 0.5, y: blockPos.y + 0.5, z: blockPos.z + 0.5 };
-      const dupes = (dim.getEntities({ type: entity.typeId, location: center, maxDistance: 0.55 }) || [])
-        .filter((e) => {
-          try {
-            const h = e.getDynamicProperty("rs:home");
-            return !h || h === key;
-          } catch (e) {
-            return true;
-          }
-        });
-      if (dupes.length > 1) {
-        dupes.sort((a, b) => (a.id < b.id ? -1 : 1));
-        const keeper = dupes[0];
-        if (entity.id !== keeper.id) {
-          this._log(`dedup: removing duplicate ${entity.typeId} at ${rt.posTag}`, true);
-          this._drainRealItemsToKeeperOrWorld(entity, container, keeper, dim, center);
-          try {
-            entity.remove();
-          } catch (e) {}
-          this.runtime.delete(entity.id);
-          return;
-        }
-      }
-    } catch (e) {}
+    // Dedup lives in tick(): one O(N) pass groups entities by owning block and
+    // removes extras before scanning, so no per-entity getEntities query runs
+    // here.
 
     if (block.typeId === "rs:disk_drive") {
       this.scanDiskDrive(entity, container, blockPos, key, dim);
