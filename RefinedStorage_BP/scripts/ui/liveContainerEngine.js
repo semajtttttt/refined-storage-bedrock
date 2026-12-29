@@ -1708,7 +1708,7 @@ export class LiveContainerEngine {
         // output still lands in the matrix when the recipe is filled/crafted.
         try {
           stack = new this.ItemStack("rs:ui_craft_arrow", 1);
-          stack.nameTag = `§f${r.outputCount || 1}x ${prettyId(r.outputTypeId)}`;
+          stack.nameTag = r.outputTypeId ? `§f${r.outputCount || 1}x ${prettyId(r.outputTypeId)}` : "§faction";
         } catch (e2) {
           try {
             container.setItem(slot, undefined);
@@ -1767,9 +1767,14 @@ export class LiveContainerEngine {
                     : "§8missing items";
       try {
         const baseLore = typeof stack.getLore === "function" ? stack.getLore() || [] : [];
+        // Entries without a recipe (start/cancel/adj/keep/summary) have no
+        // outputTypeId — prettyId(undefined) throws and would skip the icon.
+        const loreLabel = r.outputTypeId
+          ? `${r.outputCount || 1}x ${prettyId(r.outputTypeId)}`
+          : (stack.nameTag || "action");
         stack.setLore([
           `${DISPLAY_MARKER}${targetSig}`,
-          `${ENGINE_LORE_PREFIX}${r.outputCount || 1}x ${prettyId(r.outputTypeId)}`,
+          `${ENGINE_LORE_PREFIX}${loreLabel}`,
           hint,
           ...baseLore,
         ]);
