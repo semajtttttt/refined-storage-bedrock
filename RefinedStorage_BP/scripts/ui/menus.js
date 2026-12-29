@@ -101,6 +101,8 @@ function uiInvIdxToBedrockSlot(uiIdx) {
 }
 
 export class RSMenus {
+  /** All form-based (ActionFormData/ModalFormData) RS screens. `deps` wires
+      the engine services the menus read/mutate. */
   constructor(deps) {
     this.store = deps.store;
     this.diskManager = deps.diskManager;
@@ -637,6 +639,7 @@ export class RSMenus {
 
     let amount = [1, 16, 64][res.selection];
     if (res.selection === 3) {
+      // "Custom Amount..." — a modal for arbitrary counts.
       const modal = new ModalFormData()
         .title("Custom Withdraw Amount")
         .textField(`Amount (max ${entry.count})`, "64", { defaultValue: "64" });
@@ -647,12 +650,14 @@ export class RSMenus {
 
     if (!amount || amount <= 0) return;
 
+    // Take the stack out of the network by signature (exact match incl. NBT).
     const pull = this.networkManager.extractBySignature(network, dimension, entry.signature, amount);
     if (pull.extracted <= 0 || !pull.item) {
       player.sendMessage("§c[RS] Item no longer available.");
       return;
     }
 
+    // Give what fits; push the overflow back into the network.
     const stacks = buildItemStacks(pull.item, pull.extracted, this.ItemStack, this.EnchantmentTypes);
     const unadded = giveStacksToPlayer(player, stacks);
     if (unadded > 0) {
@@ -685,6 +690,9 @@ export class RSMenus {
     if (res.canceled || res.selection === undefined) return;
 
     if (res.selection === 0) {
+      // "Encode New Recipe" — free-form modal: output id/count + inputs as
+      // "id*count" tokens. Saved into the shared CUSTOM_RECIPES_KEY store the
+      // grids' request view and crafters both read.
       const modal = new ModalFormData()
         .title("Encode Network Recipe")
         .textField("Output Item ID (vanilla or modded)", "e.g. minecraft:chest or myaddon:gear")
@@ -701,6 +709,7 @@ export class RSMenus {
         .map((s) => s.trim())
         .filter(Boolean);
 
+      // Parse "id*count" tokens; entries without a namespace are dropped.
       const inputs = [];
       for (const token of rawInputs) {
         const [id, cntStr] = token.split("*");
@@ -1386,6 +1395,9 @@ export class RSMenus {
    */
   /** Attach an encoded pattern to a specific crafter slot. */
   async bindCrafterPattern(player, deviceKey) {
+    // Called when a player uses an encoded pattern item on a crafter: loads
+    // the pattern into the crafter's keep-stocked list and registers the
+    // recipe so it appears in request views.
     const inv = player.getComponent("minecraft:inventory")?.container;
     const slot = player.selectedSlotIndex ?? 0;
     const held = inv?.getItem(slot);
@@ -1408,6 +1420,7 @@ export class RSMenus {
     if (res.canceled || !res.formValues) return;
     const target = Math.max(1, Math.floor(Number(res.formValues[0]) || 1));
 
+    // Upsert the pattern into the crafter config (keyed on output typeId).
     const cfg = this.deviceRegistry.getConfig(deviceKey, RS_BLOCKS.CRAFTER);
     const patterns = (cfg.patterns || []).map((p) => ({ ...p }));
     const existing = patterns.findIndex((p) => p.out === data.out);
@@ -1478,6 +1491,8 @@ export class RSMenus {
       if (res.canceled || res.selection === undefined || res.selection === patterns.length + 1) break;
 
       if (res.selection === 0) {
+        // "Add Recipe": list only recipes whose inputs the network can cover
+        // right now (vanilla + pack + custom recipes).
         const avail = this._networkItemCounts(network, dimension);
         let customRecipes = [];
         try {
@@ -1505,6 +1520,7 @@ export class RSMenus {
         const aRes = await amt.show(player);
         if (aRes.canceled || !aRes.formValues) continue;
         const target = Math.max(1, Math.floor(Number(aRes.formValues[0]) || 1));
+        // Upsert: same output updates its target, new output appends.
         const existing = patterns.findIndex((p) => p.out === recipe.outputTypeId);
         if (existing >= 0) {
           patterns[existing].target = target;
@@ -1514,6 +1530,7 @@ export class RSMenus {
         continue;
       }
 
+      // Any other selection = tap on a pattern row -> remove it.
       patterns.splice(res.selection - 1, 1);
     }
     return patterns;
@@ -1545,6 +1562,7 @@ export class RSMenus {
     let resource = String(res.formValues[1] || "").trim();
     let isFluid = Boolean(res.formValues[2]);
     if (resource.toLowerCase() === "held") {
+      // "held" resolves the currently held item (or its fluid for buckets).
       const { item } = getHeldItem(player);
       const def = item ? this.fluidRegistry.resolveBucketItem(item.typeId) : null;
       if (def) {
@@ -1635,6 +1653,7 @@ export class RSMenus {
     let monitored = String(res.formValues[1] || "").trim();
     let isFluid = Boolean(res.formValues[2]);
     if (monitored.toLowerCase() === "held") {
+      // "held" resolves the currently held item (or its fluid for buckets).
       const { item } = getHeldItem(player);
       const def = item ? this.fluidRegistry.resolveBucketItem(item.typeId) : null;
       if (def) {
@@ -1685,6 +1704,7 @@ export class RSMenus {
 
     const res = await menu.show(player);
     if (res.canceled || res.selection === undefined) return;
+    // Trailing buttons: "Move Contents" then "Device Settings".
     if (res.selection === slots.length) {
       await this._moveDiskContents(player, slots);
       return this.openDiskInterface(player, deviceKey, network, dimension);
@@ -1692,6 +1712,7 @@ export class RSMenus {
     if (res.selection === slots.length + 1) {
       return this.openDeviceConfig(player, deviceKey, RS_BLOCKS.DISK_INTERFACE, network, dimension);
     }
+    // Slot button tapped -> eject that disk back to the player as an item.
     const entry = slots[res.selection];
     if (!entry) return;
     slots[res.selection] = null;
@@ -2026,6 +2047,7 @@ export class RSMenus {
       return reopen();
     }
     if (!plan.steps.length) {
+      // No steps = item is already in stock (or unknown) — take it directly.
       const pull = this.networkManager.extractByTypeId(network, dimension, p.out, wanted);
       if (pull.extracted > 0) {
         const stacks = [];
@@ -2041,6 +2063,7 @@ export class RSMenus {
       }
       return reopen();
     }
+    // Build the confirm dialog: stock coverage, craft totals, missing count.
     const avail = new Map();
     for (const it of this.networkManager.listItems(network, dimension) || []) {
       if (it && it.item && it.item.typeId) {
@@ -2067,6 +2090,7 @@ export class RSMenus {
       .button2("§8Cancel");
     const cRes = await confirm.show(player);
     if (!cRes.canceled && cRes.selection === 0) {
+      // Confirmed — queue the job; the automation engine works the steps.
       this.automation.enqueueJob({
         playerName: player.name,
         dimId: dimension.id,

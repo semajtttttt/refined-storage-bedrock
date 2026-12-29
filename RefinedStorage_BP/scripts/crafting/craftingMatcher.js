@@ -340,6 +340,8 @@ function matchesShapeless(presentIds, requiredIds) {
     .map((req, i) => [Array.isArray(req) ? req.length : 1, i])
     .sort((a, b) => a[0] - b[0])
     .map(([, i]) => i);
+  /** Recursive matcher: assign required ingredient `order[k]` to an unused
+      matrix position, backtracking on conflict. Returns true if all reqs fit. */
   function place(k) {
     if (k === order.length) return true;
     const req = requiredIds[order[k]];

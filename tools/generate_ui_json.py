@@ -10,10 +10,12 @@ UI_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def write_json(path: Path, data):
+    """Write a JSON file with indent + trailing newline."""
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
 def fixed_slot(name: str, index: int, x: int, y: int, template: str = "rs_ui.rs_fixed_slot_button"):
+    """Emit a fixed-slot control: name, inventory index, pixel pos."""
     """Place a single form_buttons slot at exact (x, y) bound to collection_index."""
     return {
         f"{name}@{template}": {
@@ -27,6 +29,7 @@ def fixed_slot(name: str, index: int, x: int, y: int, template: str = "rs_ui.rs_
 
 
 def make_player_inventory_controls(main_start_idx: int, hotbar_start_idx: int, y_label: int):
+    """Emit the player-inventory + hotbar grid controls."""
     """Build 'Inventory' label + 9x3 main inventory + 4px gap + 9x1 hotbar controls."""
     controls = [
         {
@@ -58,10 +61,12 @@ def make_player_inventory_controls(main_start_idx: int, hotbar_start_idx: int, y
 
 
 def false_val():
+    """Constant-false binding used to hide optional cells."""
     return False
 
 
 def make_sidebar_and_tabs_controls(sidebar_start: int, tabs_start: int, panel_x: int, panel_w: int):
+    """Emit sidebar buttons + tab-strip controls."""
     """Build 6 Java RS left sidebar buttons + 3 right-side view tabs."""
     controls = []
     # 6 Left Sidebar buttons attached to left edge of main panel
@@ -90,6 +95,7 @@ def make_sidebar_and_tabs_controls(sidebar_start: int, tabs_start: int, panel_x:
 
 
 def build_rs_grid_ui():
+    """Assemble the full rs_grid screen json-ui tree."""
     button_mappings = [
         {
             "from_button_id": "button.menu_select",
@@ -111,6 +117,7 @@ def build_rs_grid_ui():
     ]
 
     def icon_bindings():
+        """Bindings mapping entity inventory slots to slot icons."""
         return [
             {
                 "binding_name": "#form_button_texture",
@@ -132,6 +139,7 @@ def build_rs_grid_ui():
         ]
 
     def text_bindings():
+        """Bindings mapping slots to count/label text."""
         return [
             {
                 "binding_name": "#form_button_text",

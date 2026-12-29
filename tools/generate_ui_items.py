@@ -34,10 +34,12 @@ UI_ITEMS = [
 
 
 def save_icon(img: Image.Image, name: str):
+    """Write a 16x16 icon PNG into the ui item texture set."""
     img.save(RP_ITEM_TEX / f"{name}.png")
 
 
 def build_ui_item_textures():
+    """Compose every rs:ui_* icon sprite (arrows, tabs, toggles)."""
     # Reuse existing crisp Java RS icons where available
     copy_map = {
         "rs_ui_search": "rs_btn_search.png",
@@ -122,6 +124,7 @@ def build_ui_item_textures():
 
 
 def write_ui_item_definitions():
+    """Emit item JSONs for all rs:ui_* marker items."""
     # Load existing item_texture.json
     tex_data = json.loads(RP_ITEM_TEX_JSON.read_text(encoding="utf-8"))
     lang_lines = RP_LANG.read_text(encoding="utf-8").splitlines()

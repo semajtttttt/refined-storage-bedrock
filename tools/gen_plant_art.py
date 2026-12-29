@@ -39,16 +39,19 @@ SOUL_COL = (222, 214, 190)
 
 
 def is_gray(p):
+    """Pixel is near-grayscale (background/edge artifact)."""
     r, g, b, a = p
     return a > 0 and max(r, g, b) - min(r, g, b) < 28 and r > 120
 
 
 def is_dirt(p):
+    """Pixel matches the dirt-brown palette."""
     r, g, b, a = p
     return a > 0 and r > g > b and r - g > 8 and g - b > 3 and 18 < r < 205
 
 
 def extract_stage(im, col):
+    """Crop one growth-stage cell out of the source sheet."""
     """Cut one growth-stage plant: strip gray bg + dirt cube, keep connected mass."""
     W, H = im.size
     px = im.load()
@@ -133,6 +136,7 @@ def extract_stage(im, col):
 
 
 def to_sprite(img, size=SIZE, center=False):
+    """Fit a crop region into a 16x16 sprite (optionally centered)."""
     img = img.copy()
     img.thumbnail((size, size), Image.LANCZOS)
     cv = Image.new("RGBA", (size, size), (0, 0, 0, 0))
@@ -142,10 +146,12 @@ def to_sprite(img, size=SIZE, center=False):
 
 
 def lum(c):
+    """Luminance of an RGB tuple."""
     return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
 
 
 def lift(col):
+    """Lighten a color for highlight pixels."""
     """Raise a dark tint color to MIN_LUM perceived luminance, hue preserved."""
     L = lum(col)
     if L >= MIN_LUM:
@@ -155,6 +161,7 @@ def lift(col):
 
 
 def luminance_tint(img, col):
+    """Re-hue sprite pixels toward a color by luminance."""
     px = img.load()
     lums = [0.299 * px[x, y][0] + 0.587 * px[x, y][1] + 0.114 * px[x, y][2]
             for y in range(img.height) for x in range(img.width) if px[x, y][3] > 0]
@@ -175,6 +182,7 @@ def luminance_tint(img, col):
 
 
 def pick_style(col):
+    """Choose the plant silhouette style for a color name."""
     """-> (base_name, tint_color or None)."""
     if max(col) - min(col) >= MIN_SAT:
         near = min(SHEET_SIG, key=lambda k: sum(
@@ -185,6 +193,7 @@ def pick_style(col):
 
 
 def tight_crop(img):
+    """Trim transparent margins and recenter the sprite."""
     px = img.load()
     xs, ys = [], []
     for y in range(img.height):
@@ -197,6 +206,7 @@ def tight_crop(img):
 
 
 def essence_bud(stage1):
+    """Draw the essence bud onto a stage sprite."""
     """The crystal bud = top ~40% of the plant mass (below the sparkles)."""
     px = stage1.load()
     top = min((y for y in range(stage1.height)
@@ -210,6 +220,7 @@ def essence_bud(stage1):
 
 
 def leaf_patch(stage3, tile=16):
+    """Fill a region with overlapping leaf tiles for canopy texture."""
     """Densest square window of the stage-3 foliage -> canopy tile."""
     w, h = stage3.size
     best, best_n = None, -1
@@ -226,6 +237,7 @@ def leaf_patch(stage3, tile=16):
 
 
 def gen_bonsai_canopy(path, leaf_img, tint):
+    """Generate a bonsai canopy texture for a crop."""
     """Replace the canopy quadrant (bottom-right 8x8) of the bonsai atlas."""
     atlas = Image.open(path).convert("RGBA")
     tile = leaf_patch(leaf_img, 8)
@@ -236,6 +248,7 @@ def gen_bonsai_canopy(path, leaf_img, tint):
 
 
 def main():
+    """Generate all plant sprites from the art_src sheets."""
     # extract the 4 stages of each sheet, downscaled to sprite size
     bases = {}
     for name in list(SHEET_SIG) + ["flower"]:

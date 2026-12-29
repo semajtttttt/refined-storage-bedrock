@@ -60,10 +60,12 @@ SAPLING_HOSTS = [
 
 
 def _hex(c):
+    """Parse '#RRGGBB' into an (r,g,b) tuple."""
     return tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
 
 
 def _lum(rgb):
+    """Rec.601 luminance of an RGB tuple."""
     return 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]
 
 
@@ -112,6 +114,7 @@ def make_amber(color):
 
 
 def write_json(path, obj):
+    """Write a JSON file with indent + trailing newline."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as f:
         json.dump(obj, f, indent=2)
@@ -119,6 +122,7 @@ def write_json(path, obj):
 
 
 def item_json(item_id, icon, food=False):
+    """Orchard item JSON: icon + display name + stack 64 (acorns edible)."""
     comps = {
         "minecraft:icon": icon,
         "minecraft:display_name": {"value": f"item.{item_id}.name"},
@@ -139,6 +143,7 @@ def item_json(item_id, icon, food=False):
 
 
 def sapling_json(t):
+    """Resource sapling block: 4 growth stages, dirt-family hosts."""
     return {
         "format_version": "1.21.50",
         "minecraft:block": {
@@ -167,6 +172,7 @@ def sapling_json(t):
 
 
 def leaves_json(t):
+    """Resource leaves block: opaque tinted tile + leaf loot."""
     return {
         "format_version": "1.21.50",
         "minecraft:block": {
@@ -189,6 +195,7 @@ def leaves_json(t):
 
 
 def leaves_loot(t):
+    """Leaf drops: resin 1-2, acorn 0-1, sapling ~8%."""
     return {
         "pools": [
             {"rolls": 1, "entries": [{"type": "item", "name": f"orchard:{t}_resin", "weight": 1,
@@ -202,10 +209,12 @@ def leaves_loot(t):
 
 
 def sapling_loot(t):
+    """Sapling drops itself."""
     return {"pools": [{"rolls": 1, "entries": [{"type": "item", "name": f"orchard:{t}_sapling", "weight": 1}]}]}
 
 
 def shapeless(name, ingredients, result_id, count=1):
+    """Shapeless recipe JSON with dirt unlock (always shown)."""
     # unlock context on dirt -> effectively always shown in the recipe book.
     return {
         "format_version": "1.20.10",
@@ -220,6 +229,7 @@ def shapeless(name, ingredients, result_id, count=1):
 
 
 def furnace(name, input_id, output_id):
+    """Furnace recipe JSON (amber -> resource), dirt unlock."""
     return {
         "format_version": "1.20.10",
         "minecraft:recipe_furnace": {
@@ -233,6 +243,7 @@ def furnace(name, input_id, output_id):
 
 
 def main():
+    """Generate all orchard content and register textures + lang."""
     tex_dir = os.path.join(RP, "textures")
     item_dir = os.path.join(tex_dir, "items")
     blk_dir = os.path.join(tex_dir, "blocks")

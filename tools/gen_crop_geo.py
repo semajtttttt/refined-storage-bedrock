@@ -33,6 +33,7 @@ REGIONS = {
 }
 
 def material_of(name):
+    """Map a texture shortname to its material_instance descriptor."""
     if name.startswith("leaf") or name.startswith("stem_ridge"):
         return "leaf"
     if name.startswith("stem") or name.startswith("root"):
@@ -55,6 +56,7 @@ STAGES = {
 }
 
 def to_bedrock(c, f):
+    """Convert an [u0,v0,u1,v1] region to Bedrock uv+uv_size form."""
     """Blockbench element -> bedrock cube, scaled by f about the base point."""
     out = {
         "origin": [round(v * f, 3) for v in c["from"]],
@@ -70,12 +72,14 @@ def to_bedrock(c, f):
 
 
 def face_uv(mat):
+    """Per-face UV table for the crop-cross geometry."""
     u, v = REGIONS[mat]
     return {f: {"uv": [u, v], "uv_size": [4, 4]}
             for f in ("north", "east", "south", "west", "up", "down")}
 
 
 def build_geo():
+    """Emit the crop cross geometry: two intersecting textured planes."""
     cubes = json.load(open(SRC_GEO))
     out = {"format_version": "1.21.40", "minecraft:geometry": []}
     for stage, (scale, drop) in STAGES.items():
@@ -91,9 +95,11 @@ def build_geo():
     print("wrote", p)
 
 def shade(c, f):
+    """Scale an RGB tuple by factor f (clamped 0-255)."""
     return tuple(min(255, max(0, int(v * f))) for v in c)
 
 def gen_atlases():
+    """Stitch per-crop growth-stage sprites into texture atlases."""
     for crop, col in MA_COLORS.items():
         leaf = col
         stem = shade(col, 0.55)
@@ -111,6 +117,7 @@ def gen_atlases():
     print("wrote", len(MA_COLORS), "atlases")
 
 def update_blocks_and_terrain():
+    """Register generated textures into block JSONs + terrain_texture.json."""
     tt_path = os.path.join(RP, "textures", "terrain_texture.json")
     tt = json.load(open(tt_path))
     for crop in MA_COLORS:

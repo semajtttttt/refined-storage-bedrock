@@ -10,6 +10,7 @@ PACK_DIRS = ["RefinedStorage_BP", "RefinedStorage_RP"]
 
 
 def main():
+    """Zip the BP and RP directories into a distributable .mcaddon bundle."""
     if OUT.exists():
         OUT.unlink()
 

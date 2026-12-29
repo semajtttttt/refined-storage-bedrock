@@ -552,6 +552,7 @@ world.afterEvents.playerBreakBlock.subscribe((e) => {
 });
 
 const BONSAI_COMPONENT = {
+  /** Slow-grow the potted plant one stage per tick until it matures. */
   onTick(e) {
     const b = e.block;
     try {
@@ -561,6 +562,9 @@ const BONSAI_COMPONENT = {
         b.setPermutation(b.permutation.withState("ma:growth", g + 1));
     } catch (err) {}
   },
+  /** Pot interaction: held seed plants it, axe on a mature plant harvests
+      (drops pop out, or a hopper pot pushes into the container below),
+      sneak + empty hand uproots and returns the seed. */
   onPlayerInteract(e) {
     const b = e.block, p = e.player, dim = e.dimension;
     if (!p) return;

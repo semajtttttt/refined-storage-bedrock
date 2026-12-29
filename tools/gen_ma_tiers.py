@@ -35,10 +35,12 @@ PROSPERITY = "#EDE3F5"
 
 
 def _hex(c):
+    """Parse '#RRGGBB' into an (r,g,b) tuple."""
     return tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
 
 
 def _lum(rgb):
+    """Rec.601 luminance of an RGB tuple."""
     return 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]
 
 
@@ -86,6 +88,7 @@ def tint_bright(img, target):
 
 
 def write_json(path, obj):
+    """Write a JSON file with indent + trailing newline."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as f:
         json.dump(obj, f, indent=2)
@@ -93,6 +96,7 @@ def write_json(path, obj):
 
 
 def item_json(item_id, icon):
+    """Standard MA item JSON: icon + display name + stack of 64."""
     return {
         "format_version": "1.21.50",
         "minecraft:item": {
@@ -107,6 +111,7 @@ def item_json(item_id, icon):
 
 
 def seed_json(seed_id, crop_id, icon):
+    """Seed item JSON: item + block_placer onto its crop block."""
     d = item_json(seed_id, icon)
     d["minecraft:item"]["components"]["minecraft:block_placer"] = {"block": crop_id}
     return d
@@ -171,6 +176,7 @@ def farmland_json(farm_id, tex):
 
 
 def ore_block_json(block_id, tex):
+    """Ore block JSON: mining loot + ore texture."""
     return {
         "format_version": "1.21.50",
         "minecraft:block": {
@@ -188,6 +194,7 @@ def ore_block_json(block_id, tex):
 
 
 def ore_loot(item_id, lo, hi):
+    """Ore loot table: 1-3 of the shard/essence item."""
     return {
         "pools": [
             {
@@ -206,6 +213,7 @@ def ore_loot(item_id, lo, hi):
 
 
 def crop_loot(seed_id, essence_id, lo, hi):
+    """Crop loot table: seeds back + tier-scaled essence drop."""
     return {
         "pools": [
             {"rolls": 1, "entries": [{"type": "item", "name": seed_id, "weight": 1}]},
@@ -225,6 +233,7 @@ def crop_loot(seed_id, essence_id, lo, hi):
 
 
 def shapeless_recipe(name, ingredients, result_id, count=1, unlock_item=None):
+    """Shapeless recipe JSON with dirt unlock (always shown)."""
     return {
         "format_version": "1.21.50",
         "minecraft:recipe_shapeless": {
@@ -239,6 +248,7 @@ def shapeless_recipe(name, ingredients, result_id, count=1, unlock_item=None):
 
 
 def ore_feature(feat_id, ore, deep_ore):
+    """minecraft:ore_feature replacing stone/deepslate hosts."""
     return {
         "format_version": "1.13.0",
         "minecraft:ore_feature": {
@@ -264,6 +274,7 @@ def ore_feature(feat_id, ore, deep_ore):
 
 
 def feature_rule(rule_id, feat_id, iterations, y_lo, y_hi):
+    """Underground ore placement rule: overworld, uniform y range."""
     return {
         "format_version": "1.13.0",
         "minecraft:feature_rules": {
@@ -289,6 +300,7 @@ def feature_rule(rule_id, feat_id, iterations, y_lo, y_hi):
 
 
 def make_farmland_texture(name, top_hex):
+    """Farmland faces: brown dirt side + tier-tinted top."""
     """16x16 dirt face: brown noise; top face gets the tier color seeded in
     like moisture-darkened, tinted soil."""
     import random
@@ -317,6 +329,7 @@ def make_farmland_texture(name, top_hex):
 
 
 def make_shard_texture():
+    """Prosperity shard sprite: pale-violet crystal."""
     """Prosperity shard: pale-violet crystal on transparent 16x16."""
     tr, tg, tb = _hex(PROSPERITY)
     img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
@@ -332,6 +345,7 @@ def make_shard_texture():
 
 
 def main():
+    """Generate all tier content and register textures + lang."""
     tex_dir = os.path.join(RP, "textures")
     item_dir = os.path.join(RP, "textures", "items")
     blk_dir = os.path.join(RP, "textures", "blocks")
@@ -343,6 +357,7 @@ def main():
     lang = {}
 
     def load(p):
+        """Open an image as RGBA."""
         return Image.open(p).convert("RGBA")
 
     # ---------- ores ----------

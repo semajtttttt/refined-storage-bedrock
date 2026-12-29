@@ -26,6 +26,7 @@ export class ScriptEventInterop {
     this.sendScriptEvent = deps.sendScriptEvent;
   }
 
+  /** Send a response back over the requested reply ScriptEvent channel. */
   _reply(replyEvent, payload) {
     if (replyEvent && typeof replyEvent === "string" && replyEvent.includes(":")) {
       this.sendScriptEvent(replyEvent, JSON.stringify(payload));

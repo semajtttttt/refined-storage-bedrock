@@ -17,6 +17,7 @@ errors = []
 # Pack-defined block/item ids across all packs — recipe inputs/outputs may
 # legitimately reference another pack's items (e.g. ma recipes -> rs:silicon).
 def _all_defined_ids():
+    """Collect every custom block/item id defined across the packs."""
     ids = set()
     for BP, _ in PACK_PAIRS:
         for folder in ("blocks", "items"):
@@ -35,11 +36,13 @@ ALL_DEFINED_IDS = _all_defined_ids()
 
 
 def check(cond, msg):
+    """Record a validation failure with file + reason context."""
     if not cond:
         errors.append(msg)
 
 
 def load_json(path: Path):
+    """Read a JSON file, tolerating BOMs and trailing commas."""
     try:
         return json.loads(path.read_text(encoding="utf-8"))
     except Exception as e:
@@ -48,6 +51,7 @@ def load_json(path: Path):
 
 
 def validate(BP, RP, core):
+    """Run all pack integrity checks: manifests, textures, loot tables, lang keys."""
     # 1. Manifests & UUID cross-check
     bp_manifest = load_json(BP / "manifest.json")
     rp_manifest = load_json(RP / "manifest.json")
@@ -166,6 +170,7 @@ def validate(BP, RP, core):
 
 
 def main():
+    """Entry point: validate all pack pairs and exit non-zero on failure."""
     total_ids, total_recipes = 0, 0
     for i, (bp, rp) in enumerate(PACK_PAIRS):
         validate(bp, rp, core=(i == 0))

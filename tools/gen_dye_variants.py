@@ -35,6 +35,7 @@ DYE = {
 
 
 def colorize(img: Image.Image, dye) -> Image.Image:
+    """Re-hue a grayscale sprite to a dye color."""
     """Tint `img` toward dye color, modulated by per-pixel luminance.
     Shadows stay dark-dyed, midtones land near the dye color, highlights
     reach full dye — shading/detail survive."""
@@ -54,6 +55,7 @@ def colorize(img: Image.Image, dye) -> Image.Image:
 
 
 def main() -> None:
+    """Generate all dye-color item/block texture variants."""
     terrain = json.loads(TERRAIN_JSON.read_text())
     flipbook = json.loads(FLIPBOOK_JSON.read_text()) if FLIPBOOK_JSON.exists() else []
     flip_tiles = {f.get("atlas_tile") for f in flipbook}

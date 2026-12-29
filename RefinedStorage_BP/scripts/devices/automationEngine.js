@@ -393,6 +393,8 @@ export class AutomationEngine {
     system.runInterval(() => this._lazyRescan(), 300);
   }
 
+  /** Self-heal for missing device registrations: sweep stored device-config
+      positions plus the spatial index and re-register anything dropped. */
   _lazyRescan() {
     const rescanT0 = Date.now();
     const known = this.deviceRegistry.getAllDeviceKeys();
@@ -2624,6 +2626,7 @@ export class AutomationEngine {
     }
   }
 
+  /** Mob grinder: rare head drop per kill, scaled by looting level. */
   _dropHead(network, dim, entity, lvl) {
     const heads = {
       "minecraft:zombie": "minecraft:zombie_head",
@@ -2669,12 +2672,16 @@ export class AutomationEngine {
     cfg.qc = qc;
   }
 
+  /** Blocks the quarry must never mine — bedrock/portal-type and all RS
+      blocks (a quarry shaft should never eat the network). */
   _isUnbreakable(block) {
     const t = block.typeId;
     return t === "minecraft:bedrock" || t === "minecraft:barrier" || t === "minecraft:command_block" ||
            t === "minecraft:end_portal_frame" || t === "minecraft:end_portal" || t.startsWith("rs:");
   }
 
+  /** Mine one quarry cell: resolve its drop (ore table, silk touch, fortune)
+      and insert into the network, falling back to the block's loot. */
   _harvestQuarryBlock(network, dim, block, cfg) {
     const drop = ORE_DROPS[block.typeId];
     const silk = this._upCount(cfg, "rs:silk_touch_upgrade") > 0;

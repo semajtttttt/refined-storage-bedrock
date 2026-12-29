@@ -42,6 +42,8 @@ export const RS_SMITHING_ENTITY = "rs:smithing_ui";
 export const RS_ANVIL_ENTITY = "rs:anvil_ui";
 export const RS_ENCHANTING_ENTITY = "rs:enchanting_ui";
 
+/** Map a placed device block id to the UI entity type that renders its
+    screen, or null for blocks with no screen. */
 export function entityTypeForBlock(blockTypeId) {
   if (blockTypeId === "rs:crafting_grid") return "rs:crafting_grid_ui";
   if (blockTypeId === "rs:fluid_grid") return "rs:fluid_grid_ui";
@@ -329,6 +331,8 @@ const WORKSTATION_LAYOUTS = {
   enchanting: ENCHANTING_DEV_LAYOUT,
 };
 
+/** Pick the slot layout (storage range, controls, crafting matrix) that a
+    given device block's screen should use. */
 function layoutForBlock(blockTypeId) {
   if (blockTypeId === "rs:crafting_grid") return CRAFTING_LAYOUT;
   if (blockTypeId === "rs:fluid_grid") return FLUID_LAYOUT;
@@ -351,6 +355,8 @@ function layoutForBlock(blockTypeId) {
   return GRID_LAYOUT;
 }
 
+/** Human-readable screen title for a device block — becomes the entity
+    nameTag, which chest_screen.json shows as the container title. */
 function titleForBlock(blockTypeId) {
   // The entity nameTag IS the container title; chest_screen.json routes on it.
   // Pretty display names — also what the player sees as the floating entity name.
@@ -390,10 +396,13 @@ function titleForBlock(blockTypeId) {
   }
 }
 
+/** True for rs:ui_* marker items — they render controls/labels and are never
+    treated as real inventory contents. */
 function isUiItem(typeId) {
   return typeof typeId === "string" && (ALL_UI_ITEM_IDS.has(typeId) || typeId.startsWith("rs:ui_"));
 }
 
+/** Format an item count compactly for lore lines (e.g. 12500 -> "12.5k"). */
 function compactCount(n) {
   if (n >= 1000000) return `${(n / 1000000).toFixed(1)}M`;
   if (n >= 10000) return `${Math.round(n / 1000)}k`;
@@ -456,6 +465,9 @@ export class LiveContainerEngine {
     return { ...def };
   }
 
+  /** Persist per-entity UI state (scroll/view/search) into the dynamic
+      property store. `confirm` is stripped — it holds live Map objects that
+      can't survive serialization. */
   saveState(key, state) {
     // Strip `confirm` — its plan holds Maps which serialize to {} and would
     // crash the confirm view on the next read. It stays on the in-memory
@@ -464,6 +476,7 @@ export class LiveContainerEngine {
     this.store.set(this._stateKey(key), persist);
   }
 
+  /** Drop a screen's persisted UI state (block broken / entity removed). */
   deleteState(key) {
     this.store.delete(this._stateKey(key));
   }
@@ -2499,6 +2512,8 @@ export class LiveContainerEngine {
     return handled;
   }
 
+  /** Render the fluid-grid storage view: tanks sorted by fill, paged by
+      state.scroll, each slot showing a fluid icon + amount lore. */
   _refreshFluidDisplay(entity, container, layout, network, dim, state, rt) {
     const MB = 1000;
     const fluids = this.networkManager.listFluids(network) || [];
@@ -2681,6 +2696,9 @@ export class LiveContainerEngine {
     return { amt: oc * dispCrafts, oc };
   }
 
+  /** Consume the crafting matrix's inputs for `crafts` batches: counts each
+      matrix stack against the recipe requirement, then deletes what was
+      used. Anything left over stays for the next craft. */
   _consumeMatrix(container, layout, network, dim, crafts) {
     for (const slot of layout.matrix) {
       const item = container.getItem(slot);
@@ -2719,6 +2737,8 @@ export class LiveContainerEngine {
     }
   }
 
+  /** Return every item in the crafting matrix to the network (dropping at the
+      block if the network can't take it). Used before refilling a recipe. */
   _clearMatrix(container, layout, network, dim, blockPos) {
     for (const slot of layout.matrix) {
       const item = container.getItem(slot);
@@ -2745,6 +2765,8 @@ export class LiveContainerEngine {
     }
   }
 
+  /** Remove `item` from `slot` and push it into the network; anything that
+      won't fit is spawned as a world drop at `dropPos` so it's never voided. */
   _returnToNetworkOrDrop(item, network, dim, container, slot, dropPos) {
     if (!item) return;
     try {
@@ -2798,6 +2820,9 @@ export class LiveContainerEngine {
     })();
   }
 
+  /** Close the open container screen bound to this entity by teleporting it
+      far away for a few ticks, then back. Returns a promise that resolves
+      once the entity is home again (call before opening a UI form). */
   _forceCloseScreen(entity) {
     // Teleporting the entity far away for a few ticks closes any open
     // container screen bound to it (same trick ASN uses for its search form).
@@ -2816,6 +2841,8 @@ export class LiveContainerEngine {
     });
   }
 
+  /** Run `fn` after `ticks` server ticks — wraps the captured system handle
+      (runTimeout) with a scan-loop fallback when it isn't wired yet. */
   _afterTicks(dim, ticks, fn) {
     // Lazily captured in start() — the engine owns the only runInterval.
     if (this._system) {
@@ -2896,6 +2923,8 @@ export class LiveContainerEngine {
     })();
   }
 
+  /** Snapshot of total item counts on the network, keyed by typeId — used to
+      mark which encoded patterns are currently craftable. */
   _networkItemCounts(network, dim) {
     const avail = new Map();
     if (network && network.active) {
@@ -2910,6 +2939,9 @@ export class LiveContainerEngine {
     return avail;
   }
 
+  /** Pull a recipe's inputs out of the network and place them into the
+      crafting matrix slots (JEM "fill" behavior). Clears the matrix first;
+      returns how many cells got filled. */
   _fillMatrixFromRecipe(container, layout, network, dim, blockPos, recipe, rt) {
     if (!network || !network.active || !recipe || !recipe.grid) return 0;
     // Return whatever is in the matrix to the network, then fill the recipe.
@@ -3012,6 +3044,9 @@ export class LiveContainerEngine {
     })();
   }
 
+  /** Instant-craft an encoded pattern straight from network storage into the
+      player's inventory: validates ingredients, extracts them, then gives
+      `wanted` batches of the output. */
   _craftFromPattern(player, network, dim, recipe, wanted) {
     if (!network || !network.active) {
       player.sendMessage("§c[RS] Network is offline.");
@@ -3076,6 +3111,8 @@ export class LiveContainerEngine {
     }
   }
 
+  /** Give item stacks to a player — fills their inventory, drops overflow at
+      their feet. Returns how many items were delivered. */
   _giveToPlayer(player, stacks, dim) {
     let given = 0;
     const inv = player.getComponent("minecraft:inventory")?.container;
@@ -4093,6 +4130,9 @@ export class LiveContainerEngine {
     this.ensureEntity(dim, blockPos, entityTypeForBlock(blockTypeId), blockTypeId);
   }
 
+  /** Block-interact entry point: ensure the right screen entity exists for
+      this device — a per-player instance for grid-type screens (keyed to the
+      clicking player) or the shared device screen otherwise. */
   onTerminalInteract(dim, blockPos, blockTypeId, player) {
     const entityType = entityTypeForBlock(blockTypeId);
     if (player && PLAYER_SCREEN_ENTITY_TYPES.has(entityType)) {
@@ -4166,6 +4206,9 @@ export class LiveContainerEngine {
     }
   }
 
+  /** Clean up when a device block is broken: drain real items from every
+      screen instance anchored here (including per-player instances) back
+      into the network, remove the entities, and delete their state keys. */
   onBlockBreak(dim, blockPos, blockTypeId) {
     const entityType = entityTypeForBlock(blockTypeId);
     const center = { x: blockPos.x + 0.5, y: blockPos.y + 0.5, z: blockPos.z + 0.5 };
@@ -4286,6 +4329,7 @@ export class LiveContainerEngine {
   }
 }
 
+/** Integer block position of an entity's location. */
 function blockPosOf(entity) {
   const loc = entity.location;
   return { x: Math.floor(loc.x), y: Math.floor(loc.y), z: Math.floor(loc.z) };

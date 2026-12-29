@@ -165,6 +165,7 @@ BLOCK_TEXTURE_NAMES = [
 
 
 def write_json(path: Path, data):
+    """Write a JSON file with indent + trailing newline."""
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
@@ -174,6 +175,7 @@ CABLE_STATES = ["rs:conn_n", "rs:conn_s", "rs:conn_e", "rs:conn_w", "rs:conn_u",
 
 
 def generate_blocks():
+    """Emit every RS block JSON (devices, cables, storage blocks)."""
     for suffix, _name, front_tex, side_tex, directional, light in BLOCKS:
         identifier = f"rs:{suffix}"
         description = {
@@ -375,6 +377,7 @@ def generate_blocks():
 
 
 def generate_items():
+    """Emit every RS item JSON (parts, disks, upgrades, tools)."""
     for suffix, _name, max_stack, category in ITEMS:
         identifier = f"rs:{suffix}"
         item_def = {
@@ -399,6 +402,7 @@ def generate_items():
 
 
 def shaped(recipe_id, pattern, key, result_item, count=1, unlock=None):
+    """Shaped recipe JSON (pattern/key/result) with unlock context."""
     unlock_item = unlock or next(iter(key.values()))
     return {
         "format_version": "1.20.10",
@@ -414,6 +418,7 @@ def shaped(recipe_id, pattern, key, result_item, count=1, unlock=None):
 
 
 def shapeless(recipe_id, ingredients, result_item, count=1, unlock=None):
+    """Shapeless recipe JSON with unlock context."""
     unlock_item = unlock or ingredients[0]
     return {
         "format_version": "1.20.10",
@@ -428,6 +433,7 @@ def shapeless(recipe_id, ingredients, result_item, count=1, unlock=None):
 
 
 def furnace(recipe_id, input_item, output_item):
+    """Furnace recipe JSON."""
     return {
         "format_version": "1.20.10",
         "minecraft:recipe_furnace": {
@@ -440,6 +446,7 @@ def furnace(recipe_id, input_item, output_item):
 
 
 def generate_recipes():
+    """Emit every RS crafting/furnace recipe JSON."""
     recipes = {
         # Materials & Processors
         "quartz_enriched_iron": shaped(
@@ -864,6 +871,7 @@ def generate_recipes():
 
 
 def generate_resource_pack_meta():
+    """Emit RP blocks.json + terrain/item texture indexes."""
     terrain_texture = {
         "resource_pack_name": "refined_storage_rp",
         "texture_name": "atlas.terrain",
@@ -916,6 +924,7 @@ def generate_resource_pack_meta():
 
 
 def main():
+    """Generate all block/item/recipe definitions for the pack."""
     generate_blocks()
     generate_items()
     generate_recipes()

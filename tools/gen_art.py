@@ -12,27 +12,33 @@ random.seed(7)
 
 # ---------- palette helpers ----------
 def shade(c, f):
+    """Scale an RGB tuple by factor f (clamped 0-255)."""
     return tuple(max(0, min(255, int(v * f))) for v in c)
 
 def ramp(c):
+    """8-step shade ramp from a base color, darkest to lightest."""
     return {
         "dd": shade(c, 0.45), "d": shade(c, 0.70), "b": c,
         "l": shade(c, 1.25), "ll": shade(c, 1.5),
     }
 
 def sprite():
+    """New transparent 16x16 RGBA canvas."""
     return Image.new("RGBA", (16, 16), (0, 0, 0, 0))
 
 def px(im, x, y, c):
+    """Set one pixel if the coordinate is inside the image."""
     if 0 <= x < 16 and 0 <= y < 16:
         im.putpixel((x, y), c + (255,) if len(c) == 3 else c)
 
 def rect(im, x0, y0, x1, y1, c):
+    """Fill an inclusive pixel rectangle with a color."""
     for y in range(y0, y1):
         for x in range(x0, x1):
             px(im, x, y, c)
 
 def mask(im, art, x0, y0, pal):
+    """Stamp an ASCII-art glyph: each non-space char maps to a palette color."""
     """Draw ASCII glyph. pal maps char -> rgb; '.'/' ' = transparent."""
     for y, row in enumerate(art):
         for x, ch in enumerate(row):
@@ -41,6 +47,7 @@ def mask(im, art, x0, y0, pal):
                 px(im, x0 + x, y0 + y, c)
 
 def outline(im, color):
+    """Add a 1px dark outline around every opaque pixel."""
     """Add a 1px dark outline around all opaque pixels."""
     src = im.copy().load()
     for y in range(16):
@@ -53,6 +60,7 @@ def outline(im, color):
                         break
 
 def noise(im, cols, chance=0.06):
+    """Scatter darker/lighter flecks for texture grain."""
     for y in range(16):
         for x in range(16):
             if random.random() < chance:
@@ -60,6 +68,7 @@ def noise(im, cols, chance=0.06):
 
 # ---------- base textures ----------
 def casing(path, base=(52, 55, 62)):
+    """Machine casing tile: dark metal body + beveled edges."""
     """Beveled machine casing: dark frame, lit top-left, bolts, noise."""
     im = sprite()
     p = ramp(base)
@@ -80,6 +89,7 @@ def casing(path, base=(52, 55, 62)):
     im.save(path)
 
 def face_panel(im, tone=(30, 32, 38)):
+    """Inset front-face panel rectangle on a machine tile."""
     """Dark inset panel inside a casing frame."""
     p = ramp(tone)
     rect(im, 3, 3, 13, 13, p["d"])
@@ -88,6 +98,7 @@ def face_panel(im, tone=(30, 32, 38)):
     for x in range(4, 12): px(im, x, 11, p["l"])
 
 def front(path, glyph_art, accent, tone=(30, 32, 38), glyph_off=(3, 3)):
+    """Compose a machine-front texture: casing + panel + glyph + accent."""
     """Machine front: casing + inset panel + outlined emblem."""
     im = sprite()
     casing_img = Image.new("RGBA", (16, 16), (0,0,0,0))
@@ -251,6 +262,7 @@ FRONTS = {
 }
 
 def run():
+    """Generate all block/machine-face textures."""
     casing(os.path.join(ROOT, B, "rs_machine_casing.png"))
     casing(os.path.join(ROOT, M, "blocks", "ma_machine_casing.png"), (46, 58, 44))
     for name, (art, accent) in FRONTS.items():
@@ -299,6 +311,7 @@ ORCHARD = ["coal", "iron", "gold", "copper", "quartz", "diamond"]
 
 
 def seed_pod(im, x0, y0, r):
+    """Draw a small rounded seed pod at the given origin."""
     """One teardrop seed ~4x5px."""
     px(im, x0+1, y0+0, r["d"]); px(im, x0+2, y0+0, r["d"])
     px(im, x0+0, y0+1, r["d"]); px(im, x0+1, y0+1, r["l"]); px(im, x0+2, y0+1, r["b"]); px(im, x0+3, y0+1, r["d"])
@@ -307,6 +320,7 @@ def seed_pod(im, x0, y0, r):
 
 
 def seeds_item(path, col):
+    """Seeds item sprite: pods + sprout tinted to `col`."""
     """Cluster of 3 shaded seed pods (vanilla-scatter layout)."""
     im = sprite()
     r = ramp(col)
@@ -318,6 +332,7 @@ def seeds_item(path, col):
 
 
 def essence_item(path, col):
+    """Essence item sprite: faceted shard tinted to `col`."""
     """Faceted essence gem: hexagonal cut, facet lines, sparkle."""
     im = sprite()
     r = ramp(col)
@@ -339,6 +354,7 @@ def essence_item(path, col):
 
 
 def soul_essence_item(path):
+    """Soul essence sprite: two-tone wisp."""
     im = sprite()
     art = [
         "    ##      ",
@@ -357,6 +373,7 @@ def soul_essence_item(path):
 
 
 def stalk(im, x, top, h, bud=None, bud_r=None):
+    """Draw a crop stalk; optional colored bud on top."""
     """One crop stalk: stem + angled leaf pairs, optional colored head."""
     for y in range(top, top + h):
         px(im, x, y, GREEN_D if (x + y) % 3 else GREEN)
@@ -372,6 +389,7 @@ def stalk(im, x, top, h, bud=None, bud_r=None):
 
 
 def crop_stage(path, col, stage):
+    """Render one crop growth-stage sprite tinted to `col`."""
     im = sprite()
     r = ramp(col)
     stalks = [(4, None), (8, None), (12, None)]
@@ -393,6 +411,7 @@ def crop_stage(path, col, stage):
 
 
 def acorn_item(path, col):
+    """Acorn sprite: cap + nut body tinted to `col`."""
     im = sprite()
     r = ramp(col)
     cap, capd = (122, 82, 46), (80, 52, 30)
@@ -420,6 +439,7 @@ def acorn_item(path, col):
 
 
 def resin_item(path, col):
+    """Resin sprite: glossy droplet tinted to `col`."""
     im = sprite()
     r = ramp(col)
     art = [
@@ -437,6 +457,7 @@ def resin_item(path, col):
 
 
 def sapling_item(path, col):
+    """Sapling sprite: stem + leaf cluster tinted to `col`."""
     """Oak-sapling silhouette: thin diagonal stem, sparse leaf tufts —
     same shape as vanilla oak sapling, tinted to the resource color."""
     im = sprite()
@@ -466,6 +487,7 @@ def sapling_item(path, col):
 
 
 def leaves_block(path, col):
+    """Leaves tile: dense noisy fill tinted to `col`."""
     """Dense leaf tile with veins + speckles."""
     im = sprite()
     r = ramp(col)
@@ -482,6 +504,7 @@ def leaves_block(path, col):
 
 
 def upgrade_item(path, art, accent):
+    """Machine upgrade icon: glyph + accent stripe."""
     """Upgrade item: base plate + accent glyph."""
     im = sprite()
     base = ramp((150, 152, 160))
@@ -524,6 +547,7 @@ UPGRADES = {
 
 
 def run_items():
+    """Generate every MA + orchard item/block sprite."""
     for name, col in MA_COLORS.items():
         seeds_item(os.path.join(ROOT, M, "items", f"ma_{name}_seeds.png"), col)
         essence_item(os.path.join(ROOT, M, "items", f"ma_{name}_essence.png"), col)

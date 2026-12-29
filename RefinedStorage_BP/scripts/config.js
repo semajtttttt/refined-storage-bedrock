@@ -349,6 +349,7 @@ export function formatNumber(n) {
   return String(n);
 }
 
+/** "minecraft:iron_ingot" -> "Iron Ingot"; non-vanilla ids get a [ns] tag. */
 export function prettyId(typeId) {
   const [ns, raw] = typeId.includes(":") ? typeId.split(":") : ["minecraft", typeId];
   const name = raw
@@ -359,6 +360,7 @@ export function prettyId(typeId) {
   return ns === "minecraft" ? name : `${name} [${ns}]`;
 }
 
+/** Unique-ish runtime id: prefix + timestamp + random, base36. */
 export function generateId(prefix = "d") {
   const rand = Math.floor(Math.random() * 1e9).toString(36);
   const ts = Date.now().toString(36);

@@ -32,6 +32,7 @@ TRANSPARENT = (0, 0, 0, 0)
 
 
 def save_nineslice(name: str, img: Image.Image, border: int):
+    """Paint the nineslice UI sprite."""
     img.save(UI_DIR / f"{name}.png")
     meta = {"nineslice_size": border, "base_size": [img.width, img.height]}
     (UI_DIR / f"{name}.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
@@ -147,10 +148,12 @@ def make_clear_x(hover=False):
 
 
 def new_icon():
+    """Paint the icon UI sprite."""
     return Image.new("RGBA", (16, 16), TRANSPARENT)
 
 
 def icon_redstone():
+    """Paint the redstone UI sprite."""
     img = new_icon()
     d = ImageDraw.Draw(img)
     d.rectangle([7, 7, 8, 13], fill=(110, 75, 45, 255))
@@ -160,6 +163,7 @@ def icon_redstone():
 
 
 def icon_list_type():
+    """Paint the list type UI sprite."""
     img = new_icon()
     d = ImageDraw.Draw(img)
     for y in (3, 7, 11):
@@ -169,6 +173,7 @@ def icon_list_type():
 
 
 def icon_search_mode():
+    """Paint the search mode UI sprite."""
     img = new_icon()
     d = ImageDraw.Draw(img)
     d.rectangle([2, 4, 13, 11], fill=WHITE, outline=DARK_GRAY)
@@ -178,6 +183,7 @@ def icon_search_mode():
 
 
 def icon_sort_count():
+    """Paint the sort count UI sprite."""
     img = new_icon()
     d = ImageDraw.Draw(img)
     d.line([(5, 2), (5, 13)], fill=DARK_GRAY, width=2)
@@ -188,6 +194,7 @@ def icon_sort_count():
 
 
 def icon_sort_name():
+    """Paint the sort name UI sprite."""
     img = new_icon()
     d = ImageDraw.Draw(img)
     d.line([(2, 12), (4, 3)], fill=DARK_GRAY)
@@ -200,6 +207,7 @@ def icon_sort_name():
 
 
 def icon_sort_mod():
+    """Paint the sort mod UI sprite."""
     img = new_icon()
     d = ImageDraw.Draw(img)
     d.rectangle([3, 3, 12, 12], fill=PURPLE, outline=DARK_GRAY)
@@ -208,6 +216,7 @@ def icon_sort_mod():
 
 
 def icon_arrow(direction):
+    """Paint the arrow UI sprite."""
     img = new_icon()
     d = ImageDraw.Draw(img)
     if direction == "down":
@@ -220,6 +229,7 @@ def icon_arrow(direction):
 
 
 def icon_deposit():
+    """Paint the deposit UI sprite."""
     img = new_icon()
     d = ImageDraw.Draw(img)
     d.rectangle([3, 8, 12, 13], fill=AMBER, outline=DARK_GRAY)
@@ -229,6 +239,7 @@ def icon_deposit():
 
 
 def icon_craft():
+    """Paint the craft UI sprite."""
     img = new_icon()
     d = ImageDraw.Draw(img)
     for r in range(3):
@@ -241,6 +252,7 @@ def icon_craft():
 
 
 def icon_fluid():
+    """Paint the fluid UI sprite."""
     img = new_icon()
     d = ImageDraw.Draw(img)
     d.polygon([(8, 2), (12, 9), (10, 13), (6, 13), (4, 9)], fill=BLUE)
@@ -249,6 +261,7 @@ def icon_fluid():
 
 
 def icon_modded_item():
+    """Paint the modded item UI sprite."""
     img = new_icon()
     d = ImageDraw.Draw(img)
     d.polygon([(8, 2), (14, 5), (14, 11), (8, 14), (2, 11), (2, 5)], fill=PURPLE, outline=DARK_GRAY)
@@ -257,6 +270,7 @@ def icon_modded_item():
 
 
 def icon_grid_tab():
+    """Paint the grid tab UI sprite."""
     img = new_icon()
     d = ImageDraw.Draw(img)
     d.rectangle([2, 2, 13, 13], fill=DARK_GRAY)
@@ -267,6 +281,7 @@ def icon_grid_tab():
 
 
 def main():
+    """Paint the main UI sprite."""
     make_panel_bg()
     make_search_bar(hover=False)
     make_search_bar(hover=True)

@@ -4,6 +4,7 @@
  */
 
 export class MockItemStack {
+  /** Item stack: typeId + amount; disks/buckets/tools stack to 1. */
   constructor(typeId, amount = 1, maxAmount = 64) {
     this.typeId = typeId;
     this.amount = amount;
@@ -19,35 +20,45 @@ export class MockItemStack {
     this._enchants = [];
   }
 
+  /** Copy of the stack's lore lines. */
   getLore() {
     return [...this._lore];
   }
+  /** Replace the lore line list. */
   setLore(lines) {
     this._lore = [...lines];
   }
+  /** Adventure-mode placement whitelist. */
   getCanPlaceOn() {
     return [...this._canPlaceOn];
   }
+  /** Set the placement whitelist. */
   setCanPlaceOn(list) {
     this._canPlaceOn = [...list];
   }
+  /** Adventure-mode break whitelist. */
   getCanDestroy() {
     return [...this._canDestroy];
   }
+  /** Set the break whitelist. */
   setCanDestroy(list) {
     this._canDestroy = [...list];
   }
+  /** All dynamic-property keys on the stack. */
   getDynamicPropertyIds() {
     return Array.from(this._props.keys());
   }
+  /** Read a dynamic property (undefined if unset). */
   getDynamicProperty(id) {
     return this._props.get(id);
   }
+  /** Write a dynamic property; undefined deletes it. */
   setDynamicProperty(id, val) {
     if (val === undefined) this._props.delete(id);
     else this._props.set(id, val);
   }
 
+  /** durability + enchantable components; undefined otherwise. */
   getComponent(id) {
     if (id === "minecraft:durability") return this._durability;
     if (id === "minecraft:enchantable") {
@@ -61,6 +72,7 @@ export class MockItemStack {
     return undefined;
   }
 
+  /** Deep copy preserving props/lore/enchants/durability. */
   clone() {
     const c = new MockItemStack(this.typeId, this.amount, this.maxAmount);
     c.nameTag = this.nameTag;
@@ -77,19 +89,23 @@ export class MockItemStack {
 }
 
 export class MockContainer {
+  /** Fixed-size slot container, all slots empty. */
   constructor(size = 27) {
     this.size = size;
     this.slots = Array(size).fill(null);
   }
 
+  /** ItemStack at `slot`, or undefined when empty. */
   getItem(slot) {
     return this.slots[slot] || undefined;
   }
 
+  /** Write/clear a slot (undefined clears). */
   setItem(slot, item) {
     this.slots[slot] = item || null;
   }
 
+  /** Merge into matching stacks then empty slots; returns leftover. */
   addItem(stack) {
     let remaining = stack.amount;
     // Try stacking with identical typeId & no differing props
@@ -119,6 +135,7 @@ export class MockContainer {
 }
 
 export class MockBlock {
+  /** World block: typeId, block states, tags, optional container. */
   constructor(typeId, location, opts = {}) {
     this.typeId = typeId;
     this.location = { ...location };
@@ -130,15 +147,18 @@ export class MockBlock {
     };
   }
 
+  /** Replace the block type; drops any container. */
   setType(newTypeId) {
     this.typeId = newTypeId;
     this._container = null;
   }
 
+  /** True if the block carries this tag. */
   hasTag(tag) {
     return this._tags.has(tag);
   }
 
+  /** Component lookup: inventory/durability/enchantable where supported. */
   getComponent(id) {
     if (id === "minecraft:inventory" && this._container) {
       return { container: this._container };
@@ -150,6 +170,7 @@ export class MockBlock {
 let nextEntityId = 1;
 
 export class MockEntity {
+  /** World entity: id, typeId, location, optional inventory. */
   constructor(typeId, location, container = null) {
     this.id = `entity_${nextEntityId++}`;
     this.typeId = typeId;
@@ -160,23 +181,28 @@ export class MockEntity {
     this._removed = false;
   }
 
+  /** Read a dynamic property (undefined if unset). */
   getDynamicProperty(id) {
     return this._props.get(id);
   }
 
+  /** Write a dynamic property; undefined deletes it. */
   setDynamicProperty(id, val) {
     if (val === undefined) this._props.delete(id);
     else this._props.set(id, val);
   }
 
+  /** Despawn flag — queries filter removed entities. */
   remove() {
     this._removed = true;
   }
 
+  /** Move the entity to a new location. */
   teleport(loc) {
     this.location = { x: loc.x, y: loc.y, z: loc.z };
   }
 
+  /** Component lookup: inventory/durability/enchantable where supported. */
   getComponent(id) {
     if (id === "minecraft:inventory" && this._container) {
       return { container: this._container };
@@ -186,6 +212,7 @@ export class MockEntity {
 }
 
 export class MockPlayer extends MockEntity {
+  /** Player: 36-slot inventory, message log, cursor slot. */
   constructor(location, container = null) {
     super("minecraft:player", location, container || new MockContainer(36));
     this.messages = [];
@@ -194,12 +221,14 @@ export class MockPlayer extends MockEntity {
       clear() { this.item = undefined; },
     };
   }
+  /** Record a chat message for assertions. */
   sendMessage(msg) {
     this.messages.push(msg);
   }
 }
 
 export class MockDimension {
+  /** Dimension: block map + entity list + dropped-item sink. */
   constructor(id = "minecraft:overworld") {
     this.id = id;
     this.blocks = new Map();
@@ -207,6 +236,7 @@ export class MockDimension {
     this.droppedItems = [];
   }
 
+  /** Live players, optionally within maxDistance of a location. */
   getPlayers(opts = {}) {
     return this.entities.filter((e) => {
       if (e._removed || e.typeId !== "minecraft:player") return false;
@@ -220,20 +250,24 @@ export class MockDimension {
     });
   }
 
+  /** 'x,y,z' block-position key for the block map. */
   _key(loc) {
     return `${Math.floor(loc.x)},${Math.floor(loc.y)},${Math.floor(loc.z)}`;
   }
 
+  /** Place a block (creating the MockBlock) and return it. */
   setBlock(loc, typeId, opts = {}) {
     const b = new MockBlock(typeId, loc, opts);
     this.blocks.set(this._key(loc), b);
     return b;
   }
 
+  /** Block at loc; air block when nothing was placed. */
   getBlock(loc) {
     return this.blocks.get(this._key(loc)) || new MockBlock("minecraft:air", loc);
   }
 
+  /** Spawn by type id (auto container) or adopt a prebuilt entity. */
   spawnEntity(entityOrType, loc = null) {
     if (typeof entityOrType === "string") {
       const size = entityOrType === "rs:disk_drive_ui" ? 9 : 54;
@@ -245,10 +279,12 @@ export class MockDimension {
     return entityOrType;
   }
 
+  /** Record a dropped item at loc. */
   spawnItem(item, loc) {
     this.droppedItems.push({ item, loc });
   }
 
+  /** Live entities filtered by type and/or distance. */
   getEntities(opts = {}) {
     return this.entities.filter((e) => {
       if (e._removed) return false;
@@ -263,6 +299,7 @@ export class MockDimension {
     });
   }
 
+  /** Live entities whose block position equals loc. */
   getEntitiesAtBlockLocation(loc) {
     const k = this._key(loc);
     return this.entities.filter((e) => !e._removed && this._key(e.location) === k);
@@ -270,12 +307,15 @@ export class MockDimension {
 }
 
 export class MockWorldBackend {
+  /** World dynamic-property backend (Map). */
   constructor() {
     this.props = new Map();
   }
+  /** Read a dynamic property (undefined if unset). */
   getDynamicProperty(id) {
     return this.props.get(id);
   }
+  /** Write a dynamic property; undefined deletes it. */
   setDynamicProperty(id, val) {
     if (val === undefined) this.props.delete(id);
     else this.props.set(id, val);

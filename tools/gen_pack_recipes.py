@@ -19,6 +19,7 @@ OUT_JS = os.path.join(ROOT, "RefinedStorage_BP", "scripts", "crafting", "packRec
 
 
 def item_id(spec):
+    """Normalize a recipe ingredient spec to an item id string."""
     """Flatten a recipe item spec to a plain id, or None if unusable."""
     if isinstance(spec, str):
         return spec
@@ -29,6 +30,7 @@ def item_id(spec):
 
 
 def spec_js(spec):
+    """Serialize an ingredient spec into the packRecipes.js literal form."""
     """Key/ingredient spec -> JS literal (id string or array of ids)."""
     if isinstance(spec, list):
         ids = [item_id(s) for s in spec]
@@ -41,6 +43,7 @@ def spec_js(spec):
 
 
 def main():
+    """Scan all pack recipe JSONs and regenerate packRecipes.js."""
     shaped, shapeless = [], []
     for path in sorted(glob.glob(os.path.join(ROOT, "*_BP", "recipes", "*.json"))):
         try:

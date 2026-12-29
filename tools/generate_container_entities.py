@@ -16,10 +16,12 @@ for d in (BP_ENTITIES, RP_ENTITY, RP_MODELS, RP_TEX_ENTITY):
 
 
 def write_json(path: Path, data):
+    """Write a JSON file with indent + trailing newline."""
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
 def make_bp_container_entity(identifier: str, inventory_size: int):
+    """BP entity JSON: invisible container with N slots for a screen."""
     return {
         "format_version": "1.26.20",
         "minecraft:entity": {
@@ -63,6 +65,7 @@ def make_bp_container_entity(identifier: str, inventory_size: int):
 
 
 def make_rp_client_entity(identifier: str):
+    """RP client-entity JSON wiring the screen's geometry/render."""
     return {
         "format_version": "1.10.0",
         "minecraft:client_entity": {
@@ -84,6 +87,7 @@ def make_rp_client_entity(identifier: str):
 
 
 def main():
+    """Generate every rs:*_ui entity pair (BP + RP)."""
     # 1. BP Container Entities
     write_json(BP_ENTITIES / "rs_grid_ui.json", make_bp_container_entity("rs:grid_ui", 90))
     write_json(BP_ENTITIES / "rs_crafting_grid_ui.json", make_bp_container_entity("rs:crafting_grid_ui", 104))

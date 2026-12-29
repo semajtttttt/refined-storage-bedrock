@@ -33,6 +33,7 @@ TRANSPARENT = (0, 0, 0, 0)
 
 
 def new_tile(bg=PANEL):
+    """Paint the tile texture (16x16)."""
     return Image.new("RGBA", (16, 16), bg)
 
 
@@ -49,6 +50,7 @@ def draw_casing_base(img):
 
 
 def make_machine_casing():
+    """Paint the machine casing texture (16x16)."""
     img = draw_casing_base(new_tile())
     d = ImageDraw.Draw(img)
     d.rectangle([4, 4, 11, 11], outline=BG_DARK)
@@ -56,6 +58,7 @@ def make_machine_casing():
 
 
 def make_controller_front():
+    """Paint the controller front texture (16x16)."""
     img = draw_casing_base(new_tile())
     d = ImageDraw.Draw(img)
     d.rectangle([3, 3, 12, 12], fill=BG_DARK)
@@ -70,6 +73,7 @@ def make_controller_front():
 
 
 def make_controller_side():
+    """Paint the controller side texture (16x16)."""
     img = draw_casing_base(new_tile())
     d = ImageDraw.Draw(img)
     d.rectangle([3, 6, 12, 9], fill=BG_DARK)
@@ -79,6 +83,7 @@ def make_controller_side():
 
 
 def make_cable():
+    """Paint the cable texture (16x16)."""
     img = new_tile(BG_DARK)
     d = ImageDraw.Draw(img)
     d.rectangle([0, 0, 15, 15], outline=FRAME_OUTER)
@@ -113,6 +118,7 @@ def make_io_geo_tex(front_img):
 
 
 def make_disk_drive_front():
+    """Paint the disk drive front texture (16x16)."""
     img = draw_casing_base(new_tile())
     d = ImageDraw.Draw(img)
     d.rectangle([3, 2, 12, 13], fill=BG_DARK)
@@ -127,6 +133,7 @@ def make_disk_drive_front():
 
 
 def make_grid_front(accent=CYAN, crafting=False, fluid=False):
+    """Paint the grid front texture (16x16)."""
     img = draw_casing_base(new_tile())
     d = ImageDraw.Draw(img)
     d.rectangle([3, 3, 12, 12], fill=(16, 26, 36, 255))
@@ -153,6 +160,7 @@ def make_grid_front(accent=CYAN, crafting=False, fluid=False):
 
 
 def make_io_front(ring_color, center_color, droplet=False):
+    """Paint the io front texture (16x16)."""
     img = draw_casing_base(new_tile())
     d = ImageDraw.Draw(img)
     d.rectangle([3, 3, 12, 12], fill=BG_DARK)
@@ -166,6 +174,7 @@ def make_io_front(ring_color, center_color, droplet=False):
 
 
 def make_disk_item(tier_color, fluid=False):
+    """Paint the disk item texture (16x16)."""
     img = new_tile(TRANSPARENT)
     d = ImageDraw.Draw(img)
     # Cartridge silhouette
@@ -187,6 +196,7 @@ def make_disk_item(tier_color, fluid=False):
 
 
 def make_part_item(tier_color, fluid=False):
+    """Paint the part item texture (16x16)."""
     img = new_tile(TRANSPARENT)
     d = ImageDraw.Draw(img)
     d.rectangle([4, 4, 11, 11], fill=FRAME_OUTER)
@@ -199,6 +209,7 @@ def make_part_item(tier_color, fluid=False):
 
 
 def make_ingot_item(base_color, shine_color):
+    """Paint the ingot item texture (16x16)."""
     img = new_tile(TRANSPARENT)
     d = ImageDraw.Draw(img)
     d.polygon([(3, 10), (6, 5), (12, 5), (13, 8), (10, 11), (4, 11)], fill=base_color)
@@ -208,6 +219,7 @@ def make_ingot_item(base_color, shine_color):
 
 
 def make_processor_item(core_color):
+    """Paint the processor item texture (16x16)."""
     img = new_tile(TRANSPARENT)
     d = ImageDraw.Draw(img)
     d.rectangle([3, 3, 12, 12], fill=(40, 95, 55, 255))
@@ -222,6 +234,7 @@ def make_processor_item(core_color):
 
 
 def make_core_item(color):
+    """Paint the core item texture (16x16)."""
     img = new_tile(TRANSPARENT)
     d = ImageDraw.Draw(img)
     d.polygon([(8, 2), (13, 8), (8, 13), (3, 8)], fill=color)
@@ -230,6 +243,7 @@ def make_core_item(color):
 
 
 def make_wrench_item():
+    """Paint the wrench item texture (16x16)."""
     img = new_tile(TRANSPARENT)
     d = ImageDraw.Draw(img)
     for i in range(6):
@@ -240,6 +254,7 @@ def make_wrench_item():
 
 
 def make_wireless_grid_item(screen=CYAN, crafting=False):
+    """Paint the wireless grid item texture (16x16)."""
     img = new_tile(TRANSPARENT)
     d = ImageDraw.Draw(img)
     d.rectangle([3, 2, 12, 14], fill=FRAME_OUTER)
@@ -265,6 +280,7 @@ def make_wireless_grid_item(screen=CYAN, crafting=False):
 
 
 def make_crafter_front():
+    """Paint the crafter front texture (16x16)."""
     img = draw_casing_base(new_tile())
     d = ImageDraw.Draw(img)
     d.rectangle([3, 3, 12, 12], fill=(16, 26, 36, 255))
@@ -280,6 +296,7 @@ def make_crafter_front():
 
 
 def make_pattern_terminal_front():
+    """Paint the pattern terminal front texture (16x16)."""
     img = draw_casing_base(new_tile())
     d = ImageDraw.Draw(img)
     d.rectangle([3, 3, 12, 12], fill=(16, 26, 36, 255))
@@ -294,6 +311,7 @@ def make_pattern_terminal_front():
 
 
 def make_pattern_item():
+    """Paint the pattern item texture (16x16)."""
     img = Image.new("RGBA", (16, 16), TRANSPARENT)
     d = ImageDraw.Draw(img)
     d.rectangle([3, 1, 12, 14], fill=(235, 235, 215, 255))
@@ -306,6 +324,7 @@ def make_pattern_item():
 
 
 def make_placer_front(ring_color, arrow_color):
+    """Paint the placer front texture (16x16)."""
     img = draw_casing_base(new_tile())
     d = ImageDraw.Draw(img)
     d.rectangle([3, 3, 12, 12], fill=BG_DARK)
@@ -317,6 +336,7 @@ def make_placer_front(ring_color, arrow_color):
 
 
 def make_breaker_front():
+    """Paint the breaker front texture (16x16)."""
     img = draw_casing_base(new_tile())
     d = ImageDraw.Draw(img)
     d.rectangle([3, 3, 12, 12], fill=BG_DARK)
@@ -330,6 +350,7 @@ def make_breaker_front():
 
 
 def make_absorber_front():
+    """Paint the absorber front texture (16x16)."""
     img = draw_casing_base(new_tile())
     d = ImageDraw.Draw(img)
     d.rectangle([3, 3, 12, 12], fill=BG_DARK)
@@ -342,6 +363,7 @@ def make_absorber_front():
 
 
 def make_ore_texture(deepslate=False):
+    """Paint the ore texture texture (16x16)."""
     base = (78, 80, 86, 255) if deepslate else (126, 126, 126, 255)
     noise_dark = (62, 64, 70, 255) if deepslate else (106, 106, 106, 255)
     noise_light = (95, 97, 104, 255) if deepslate else (144, 144, 144, 255)
@@ -371,6 +393,7 @@ def make_ore_texture(deepslate=False):
 
 
 def make_detector_front():
+    """Paint the detector front texture (16x16)."""
     img = draw_casing_base(new_tile())
     d = ImageDraw.Draw(img)
     d.rectangle([4, 4, 11, 11], fill=BG_DARK)
@@ -381,6 +404,7 @@ def make_detector_front():
 
 
 def make_relay_front():
+    """Paint the relay front texture (16x16)."""
     img = draw_casing_base(new_tile())
     d = ImageDraw.Draw(img)
     # Two arrows pointing at each other = pass-through
@@ -394,6 +418,7 @@ def make_relay_front():
 
 
 def make_wireless_transmitter():
+    """Paint the wireless transmitter texture (16x16)."""
     img = draw_casing_base(new_tile())
     d = ImageDraw.Draw(img)
     # Antenna mast + broadcast arcs
@@ -405,6 +430,7 @@ def make_wireless_transmitter():
 
 
 def make_storage_monitor_front():
+    """Paint the storage monitor front texture (16x16)."""
     img = draw_casing_base(new_tile())
     d = ImageDraw.Draw(img)
     d.rectangle([3, 3, 12, 10], fill=BG_DARK)
@@ -415,6 +441,7 @@ def make_storage_monitor_front():
 
 
 def make_disk_interface_front():
+    """Paint the disk interface front texture (16x16)."""
     img = draw_casing_base(new_tile())
     d = ImageDraw.Draw(img)
     # Two rows of disk slots
@@ -427,11 +454,13 @@ def make_disk_interface_front():
 
 
 def make_autocrafting_monitor_front():
+    """Paint the autocrafting monitor front texture (16x16)."""
     img = make_grid_front(PURPLE, crafting=True)
     return img
 
 
 def make_autocrafter_manager_front():
+    """Paint the autocrafter manager front texture (16x16)."""
     img = draw_casing_base(new_tile())
     d = ImageDraw.Draw(img)
     d.rectangle([3, 3, 12, 12], fill=BG_DARK)
@@ -443,6 +472,7 @@ def make_autocrafter_manager_front():
 
 
 def make_security_manager_front():
+    """Paint the security manager front texture (16x16)."""
     img = draw_casing_base(new_tile())
     d = ImageDraw.Draw(img)
     # Padlock icon
@@ -453,6 +483,7 @@ def make_security_manager_front():
 
 
 def make_network_transmitter():
+    """Paint the network transmitter texture (16x16)."""
     img = draw_casing_base(new_tile())
     d = ImageDraw.Draw(img)
     # Outgoing signal waves (purple)
@@ -463,6 +494,7 @@ def make_network_transmitter():
 
 
 def make_network_receiver():
+    """Paint the network receiver texture (16x16)."""
     img = draw_casing_base(new_tile())
     d = ImageDraw.Draw(img)
     # Incoming signal waves (cyan)
@@ -473,6 +505,7 @@ def make_network_receiver():
 
 
 def make_storage_block(tier_color, fluid=False):
+    """Paint the storage block texture (16x16)."""
     img = draw_casing_base(new_tile())
     d = ImageDraw.Draw(img)
     # Big colored capacity square like a placed disk
@@ -485,6 +518,7 @@ def make_storage_block(tier_color, fluid=False):
 
 
 def make_upgrade_item(stripe_color):
+    """Paint the upgrade item texture (16x16)."""
     img = new_tile(TRANSPARENT)
     d = ImageDraw.Draw(img)
     # Microchip body
@@ -500,6 +534,7 @@ def make_upgrade_item(stripe_color):
 
 
 def make_card_item(stripe_color):
+    """Paint the card item texture (16x16)."""
     img = new_tile(TRANSPARENT)
     d = ImageDraw.Draw(img)
     # Card body
@@ -510,11 +545,13 @@ def make_card_item(stripe_color):
 
 
 def make_pack_icon():
+    """Paint the pack icon texture (16x16)."""
     base = make_controller_front()
     return base.resize((128, 128), Image.Resampling.NEAREST)
 
 
 def main():
+    """Paint the main texture (16x16)."""
     block_textures = {
         "rs_machine_casing": make_machine_casing(),
         "rs_controller_front": make_controller_front(),
