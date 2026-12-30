@@ -530,6 +530,16 @@ export class AutomationEngine {
     return 0.2 + 0.8 * f;
   }
 
+  /** Flip a device's rs:active block state to match its working status. */
+  _setActive(block, on) {
+    try {
+      if (block.permutation.getState("rs:active") === on) return;
+      block.setPermutation(block.permutation.withState("rs:active", on));
+    } catch {
+      // Block has no rs:active state — nothing to flip
+    }
+  }
+
   /** The 20-tick device loop: walks every registered device, skips passive/
             form-only types, unregisters vanished blocks, honors enabled/redstone
             gates, then dispatches to the per-type tick* handlers. Crafters run
@@ -580,17 +590,18 @@ export class AutomationEngine {
       }
 
       const cfg = this.deviceRegistry.getConfig(key, typeId);
-      if (cfg.enabled === false) { this._setGate(key, cfg, "disabled"); continue; }
-      if (!this._allowedByRedstone(block, cfg)) { this._setGate(key, cfg, "redstone"); continue; }
+      if (cfg.enabled === false) { this._setGate(key, cfg, "disabled"); this._setActive(block, false); continue; }
+      if (!this._allowedByRedstone(block, cfg)) { this._setGate(key, cfg, "redstone"); this._setActive(block, false); continue; }
 
       let network;
       try {
         network = discoverNetwork(dimension, location);
       } catch (e) {
         this._setGate(key, cfg, `net-err:${String(e && e.message || e).slice(0, 40)}`);
+        this._setActive(block, false);
         continue;
       }
-      if (!network.active) { this._setGate(key, cfg, "no-network"); continue; }
+      if (!network.active) { this._setGate(key, cfg, "no-network"); this._setActive(block, false); continue; }
 
       const offset = getDeviceTargetOffset(block, cfg.direction);
       const targetLoc = addVec(location, offset);
@@ -601,9 +612,11 @@ export class AutomationEngine {
       // Starved for even one op → flag it instead of silently skipping.
       if (powerCost && this._energyCap(network) < POWER.CREATIVE_CAPACITY && this.energyOf(network).stored < powerCost) {
         this._setGate(key, cfg, "no-power");
+        this._setActive(block, false);
         continue;
       }
       this._setGate(key, cfg, "ok");
+      this._setActive(block, true);
 
       try {
       const devT0 = Date.now();
@@ -997,6 +1010,34 @@ export class AutomationEngine {
   }
 
   /**
+   * Walk the crafter chain: a Crafter facing into another Crafter forwards
+   * its processing patterns to the chain's root — the last crafter in the
+   * line — whose faced machine the whole chain shares (RS2 Autocrafter
+   * chaining). Cycle-safe; a crafter facing anything else is its own root.
+   */
+  _crafterChainRoot(block, cfg) {
+    let cur = block;
+    let curCfg = cfg;
+    const seen = new Set([posKey(block.dimension.id, block.location)]);
+    for (let i = 0; i < 16; i++) {
+      const off = getDeviceTargetOffset(cur, curCfg?.direction);
+      let next;
+      try {
+        next = cur.dimension.getBlock(addVec(cur.location, off));
+      } catch {
+        break;
+      }
+      if (!next || next.typeId !== RS_BLOCKS.CRAFTER) break;
+      const nk = posKey(next.dimension.id, next.location);
+      if (seen.has(nk)) break;
+      seen.add(nk);
+      cur = next;
+      curCfg = this.deviceRegistry.getConfig(nk);
+    }
+    return { root: cur, rootCfg: curCfg };
+  }
+
+  /**
    * Whether the crafter's lock mode currently permits work.
    * Lock modes mirror the Autocrafter in Java RS2.
    */
@@ -1028,8 +1069,9 @@ export class AutomationEngine {
       case "outputs_received": {
         // Blocking mode: only work while the facing machine is empty.
         try {
-          const offset = getDeviceTargetOffset(block, cfg.direction);
-          const targetLoc = addVec(block.location, offset);
+          const { root, rootCfg } = this._crafterChainRoot(block, cfg);
+          const offset = getDeviceTargetOffset(root, rootCfg?.direction);
+          const targetLoc = addVec(root.location, offset);
           const handle = this.inventoryAdapter.getInventoryAt(block.dimension, targetLoc);
           if (!handle) return true;
           return this.inventoryAdapter.readAllItems(handle).length === 0;
@@ -1115,10 +1157,12 @@ export class AutomationEngine {
         changed = true;
       }
 
-      // Processing pattern: push ingredient sets into the faced machine.
+      // Processing pattern: push ingredient sets into the chain root's
+      // faced machine — mid-chain crafters forward to the last crafter.
       if (p.processing) {
-        const offset = getDeviceTargetOffset(block, cfg.direction);
-        const targetLoc = addVec(location, offset);
+        const { root, rootCfg } = this._crafterChainRoot(block, cfg);
+        const offset = getDeviceTargetOffset(root, rootCfg?.direction);
+        const targetLoc = addVec(root.location, offset);
         const handle = this.inventoryAdapter.getInventoryAt(dimension, targetLoc);
         if (!handle) {
           p.error = "no machine";

@@ -1,454 +1,648 @@
 {
- "format_version": "1.21.120",
- "minecraft:block": {
-  "description": {
-   "identifier": "rs:fluid_importer",
-   "menu_category": {
-    "category": "construction"
-   },
-   "traits": {
-    "minecraft:placement_direction": {
-     "enabled_states": [
-      "minecraft:facing_direction"
-     ],
-     "y_rotation_offset": 180
-    }
-   },
-   "states": {
-    "rs:conn_n": [
-     false,
-     true
-    ],
-    "rs:conn_s": [
-     false,
-     true
-    ],
-    "rs:conn_e": [
-     false,
-     true
-    ],
-    "rs:conn_w": [
-     false,
-     true
-    ],
-    "rs:conn_u": [
-     false,
-     true
-    ],
-    "rs:conn_d": [
-     false,
-     true
-    ],
-    "rs:dyed": [
-     false,
-     true
-    ],
-    "rs:color": [
-     "white",
-     "orange",
-     "magenta",
-     "light_blue",
-     "yellow",
-     "lime",
-     "pink",
-     "gray",
-     "light_gray",
-     "cyan",
-     "purple",
-     "blue",
-     "brown",
-     "green",
-     "red",
-     "black"
+  "format_version": "1.21.120",
+  "minecraft:block": {
+    "description": {
+      "identifier": "rs:fluid_importer",
+      "menu_category": {
+        "category": "construction"
+      },
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:facing_direction"
+          ],
+          "y_rotation_offset": 180
+        }
+      },
+      "states": {
+        "rs:conn_n": [
+          false,
+          true
+        ],
+        "rs:conn_s": [
+          false,
+          true
+        ],
+        "rs:conn_e": [
+          false,
+          true
+        ],
+        "rs:conn_w": [
+          false,
+          true
+        ],
+        "rs:conn_u": [
+          false,
+          true
+        ],
+        "rs:conn_d": [
+          false,
+          true
+        ],
+        "rs:dyed": [
+          false,
+          true
+        ],
+        "rs:color": [
+          "white",
+          "orange",
+          "magenta",
+          "light_blue",
+          "yellow",
+          "lime",
+          "pink",
+          "gray",
+          "light_gray",
+          "cyan",
+          "purple",
+          "blue",
+          "brown",
+          "green",
+          "red",
+          "black"
+        ],
+        "rs:active": [
+          false,
+          true
+        ]
+      },
+      "permutations": [
+        {
+          "condition": "q.block_state('rs:dyed') && q.block_state('rs:color') == 'white'",
+          "components": {
+            "minecraft:material_instances": {
+              "*": {
+                "texture": "rs_fluid_importer_geo_white",
+                "render_method": "opaque"
+              }
+            }
+          }
+        },
+        {
+          "condition": "q.block_state('rs:dyed') && q.block_state('rs:color') == 'orange'",
+          "components": {
+            "minecraft:material_instances": {
+              "*": {
+                "texture": "rs_fluid_importer_geo_orange",
+                "render_method": "opaque"
+              }
+            }
+          }
+        },
+        {
+          "condition": "q.block_state('rs:dyed') && q.block_state('rs:color') == 'magenta'",
+          "components": {
+            "minecraft:material_instances": {
+              "*": {
+                "texture": "rs_fluid_importer_geo_magenta",
+                "render_method": "opaque"
+              }
+            }
+          }
+        },
+        {
+          "condition": "q.block_state('rs:dyed') && q.block_state('rs:color') == 'light_blue'",
+          "components": {
+            "minecraft:material_instances": {
+              "*": {
+                "texture": "rs_fluid_importer_geo_light_blue",
+                "render_method": "opaque"
+              }
+            }
+          }
+        },
+        {
+          "condition": "q.block_state('rs:dyed') && q.block_state('rs:color') == 'yellow'",
+          "components": {
+            "minecraft:material_instances": {
+              "*": {
+                "texture": "rs_fluid_importer_geo_yellow",
+                "render_method": "opaque"
+              }
+            }
+          }
+        },
+        {
+          "condition": "q.block_state('rs:dyed') && q.block_state('rs:color') == 'lime'",
+          "components": {
+            "minecraft:material_instances": {
+              "*": {
+                "texture": "rs_fluid_importer_geo_lime",
+                "render_method": "opaque"
+              }
+            }
+          }
+        },
+        {
+          "condition": "q.block_state('rs:dyed') && q.block_state('rs:color') == 'pink'",
+          "components": {
+            "minecraft:material_instances": {
+              "*": {
+                "texture": "rs_fluid_importer_geo_pink",
+                "render_method": "opaque"
+              }
+            }
+          }
+        },
+        {
+          "condition": "q.block_state('rs:dyed') && q.block_state('rs:color') == 'gray'",
+          "components": {
+            "minecraft:material_instances": {
+              "*": {
+                "texture": "rs_fluid_importer_geo_gray",
+                "render_method": "opaque"
+              }
+            }
+          }
+        },
+        {
+          "condition": "q.block_state('rs:dyed') && q.block_state('rs:color') == 'light_gray'",
+          "components": {
+            "minecraft:material_instances": {
+              "*": {
+                "texture": "rs_fluid_importer_geo_light_gray",
+                "render_method": "opaque"
+              }
+            }
+          }
+        },
+        {
+          "condition": "q.block_state('rs:dyed') && q.block_state('rs:color') == 'cyan'",
+          "components": {
+            "minecraft:material_instances": {
+              "*": {
+                "texture": "rs_fluid_importer_geo_cyan",
+                "render_method": "opaque"
+              }
+            }
+          }
+        },
+        {
+          "condition": "q.block_state('rs:dyed') && q.block_state('rs:color') == 'purple'",
+          "components": {
+            "minecraft:material_instances": {
+              "*": {
+                "texture": "rs_fluid_importer_geo_purple",
+                "render_method": "opaque"
+              }
+            }
+          }
+        },
+        {
+          "condition": "q.block_state('rs:dyed') && q.block_state('rs:color') == 'blue'",
+          "components": {
+            "minecraft:material_instances": {
+              "*": {
+                "texture": "rs_fluid_importer_geo_blue",
+                "render_method": "opaque"
+              }
+            }
+          }
+        },
+        {
+          "condition": "q.block_state('rs:dyed') && q.block_state('rs:color') == 'brown'",
+          "components": {
+            "minecraft:material_instances": {
+              "*": {
+                "texture": "rs_fluid_importer_geo_brown",
+                "render_method": "opaque"
+              }
+            }
+          }
+        },
+        {
+          "condition": "q.block_state('rs:dyed') && q.block_state('rs:color') == 'green'",
+          "components": {
+            "minecraft:material_instances": {
+              "*": {
+                "texture": "rs_fluid_importer_geo_green",
+                "render_method": "opaque"
+              }
+            }
+          }
+        },
+        {
+          "condition": "q.block_state('rs:dyed') && q.block_state('rs:color') == 'red'",
+          "components": {
+            "minecraft:material_instances": {
+              "*": {
+                "texture": "rs_fluid_importer_geo_red",
+                "render_method": "opaque"
+              }
+            }
+          }
+        },
+        {
+          "condition": "q.block_state('rs:dyed') && q.block_state('rs:color') == 'black'",
+          "components": {
+            "minecraft:material_instances": {
+              "*": {
+                "texture": "rs_fluid_importer_geo_black",
+                "render_method": "opaque"
+              }
+            }
+          }
+        },
+        {
+          "condition": "q.block_state('rs:active')",
+          "components": {
+            "minecraft:light_emission": 6,
+            "minecraft:material_instances": {
+              "*": {
+                "texture": "rs_fluid_importer_geo_active",
+                "render_method": "opaque"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "components": {
+      "minecraft:display_name": "tile.rs:fluid_importer.name",
+      "minecraft:geometry": {
+        "identifier": "geometry.rs_io",
+        "bone_visibility": {
+          "arm_n": "q.block_state('rs:conn_n')",
+          "arm_s": "q.block_state('rs:conn_s')",
+          "arm_e": "q.block_state('rs:conn_e')",
+          "arm_w": "q.block_state('rs:conn_w')",
+          "arm_u": "q.block_state('rs:conn_u')",
+          "arm_d": "q.block_state('rs:conn_d')",
+          "tip_n": "q.block_state('rs:tip_n')",
+          "tip_s": "q.block_state('rs:tip_s')",
+          "tip_e": "q.block_state('rs:tip_e')",
+          "tip_w": "q.block_state('rs:tip_w')",
+          "tip_u": "q.block_state('rs:tip_u')",
+          "tip_d": "q.block_state('rs:tip_d')"
+        }
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "rs_fluid_importer_geo",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 1.2
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 3600.0
+      },
+      "minecraft:loot": "loot_tables/blocks/fluid_importer.json",
+      "minecraft:light_emission": 2,
+      "rs:cable_connections": {}
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('minecraft:facing_direction') == 'north'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          },
+          "minecraft:geometry": {
+            "identifier": "geometry.rs_io",
+            "bone_visibility": {
+              "arm_n": true,
+              "arm_s": "q.block_state('rs:conn_s')",
+              "arm_e": "q.block_state('rs:conn_e')",
+              "arm_w": "q.block_state('rs:conn_w')",
+              "arm_u": "q.block_state('rs:conn_u')",
+              "arm_d": "q.block_state('rs:conn_d')",
+              "tip_n": true,
+              "tip_s": false,
+              "tip_e": false,
+              "tip_w": false,
+              "tip_u": false,
+              "tip_d": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:facing_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          },
+          "minecraft:geometry": {
+            "identifier": "geometry.rs_io",
+            "bone_visibility": {
+              "arm_n": true,
+              "arm_s": "q.block_state('rs:conn_n')",
+              "arm_e": "q.block_state('rs:conn_w')",
+              "arm_w": "q.block_state('rs:conn_e')",
+              "arm_u": "q.block_state('rs:conn_u')",
+              "arm_d": "q.block_state('rs:conn_d')",
+              "tip_n": true,
+              "tip_s": false,
+              "tip_e": false,
+              "tip_w": false,
+              "tip_u": false,
+              "tip_d": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:facing_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          },
+          "minecraft:geometry": {
+            "identifier": "geometry.rs_io",
+            "bone_visibility": {
+              "arm_n": true,
+              "arm_s": "q.block_state('rs:conn_w')",
+              "arm_e": "q.block_state('rs:conn_s')",
+              "arm_w": "q.block_state('rs:conn_n')",
+              "arm_u": "q.block_state('rs:conn_u')",
+              "arm_d": "q.block_state('rs:conn_d')",
+              "tip_n": true,
+              "tip_s": false,
+              "tip_e": false,
+              "tip_w": false,
+              "tip_u": false,
+              "tip_d": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:facing_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          },
+          "minecraft:geometry": {
+            "identifier": "geometry.rs_io",
+            "bone_visibility": {
+              "arm_n": true,
+              "arm_s": "q.block_state('rs:conn_e')",
+              "arm_e": "q.block_state('rs:conn_n')",
+              "arm_w": "q.block_state('rs:conn_s')",
+              "arm_u": "q.block_state('rs:conn_u')",
+              "arm_d": "q.block_state('rs:conn_d')",
+              "tip_n": true,
+              "tip_s": false,
+              "tip_e": false,
+              "tip_w": false,
+              "tip_u": false,
+              "tip_d": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:facing_direction') == 'up'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              90,
+              0,
+              0
+            ]
+          },
+          "minecraft:geometry": {
+            "identifier": "geometry.rs_io",
+            "bone_visibility": {
+              "arm_n": true,
+              "arm_s": "q.block_state('rs:conn_d')",
+              "arm_e": "q.block_state('rs:conn_e')",
+              "arm_w": "q.block_state('rs:conn_w')",
+              "arm_u": "q.block_state('rs:conn_s')",
+              "arm_d": "q.block_state('rs:conn_n')",
+              "tip_n": true,
+              "tip_s": false,
+              "tip_e": false,
+              "tip_w": false,
+              "tip_u": false,
+              "tip_d": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:facing_direction') == 'down'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              270,
+              0,
+              0
+            ]
+          },
+          "minecraft:geometry": {
+            "identifier": "geometry.rs_io",
+            "bone_visibility": {
+              "arm_n": true,
+              "arm_s": "q.block_state('rs:conn_u')",
+              "arm_e": "q.block_state('rs:conn_e')",
+              "arm_w": "q.block_state('rs:conn_w')",
+              "arm_u": "q.block_state('rs:conn_n')",
+              "arm_d": "q.block_state('rs:conn_s')",
+              "tip_n": true,
+              "tip_s": false,
+              "tip_e": false,
+              "tip_w": false,
+              "tip_u": false,
+              "tip_d": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'white')",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "rs_fluid_importer_geo_white",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'orange')",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "rs_fluid_importer_geo_orange",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'magenta')",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "rs_fluid_importer_geo_magenta",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'light_blue')",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "rs_fluid_importer_geo_light_blue",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'yellow')",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "rs_fluid_importer_geo_yellow",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'lime')",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "rs_fluid_importer_geo_lime",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'pink')",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "rs_fluid_importer_geo_pink",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'gray')",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "rs_fluid_importer_geo_gray",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'light_gray')",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "rs_fluid_importer_geo_light_gray",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'cyan')",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "rs_fluid_importer_geo_cyan",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'purple')",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "rs_fluid_importer_geo_purple",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'blue')",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "rs_fluid_importer_geo_blue",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'brown')",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "rs_fluid_importer_geo_brown",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'green')",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "rs_fluid_importer_geo_green",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'red')",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "rs_fluid_importer_geo_red",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'black')",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "rs_fluid_importer_geo_black",
+              "render_method": "opaque"
+            }
+          }
+        }
+      }
     ]
-   }
-  },
-  "components": {
-   "minecraft:display_name": "tile.rs:fluid_importer.name",
-   "minecraft:geometry": {
-    "identifier": "geometry.rs_io",
-    "bone_visibility": {
-     "arm_n": "q.block_state('rs:conn_n')",
-     "arm_s": "q.block_state('rs:conn_s')",
-     "arm_e": "q.block_state('rs:conn_e')",
-     "arm_w": "q.block_state('rs:conn_w')",
-     "arm_u": "q.block_state('rs:conn_u')",
-     "arm_d": "q.block_state('rs:conn_d')",
-     "tip_n": "q.block_state('rs:tip_n')",
-     "tip_s": "q.block_state('rs:tip_s')",
-     "tip_e": "q.block_state('rs:tip_e')",
-     "tip_w": "q.block_state('rs:tip_w')",
-     "tip_u": "q.block_state('rs:tip_u')",
-     "tip_d": "q.block_state('rs:tip_d')"
-    }
-   },
-   "minecraft:material_instances": {
-    "*": {
-     "texture": "rs_fluid_importer_geo",
-     "render_method": "opaque"
-    }
-   },
-   "minecraft:destructible_by_mining": {
-    "seconds_to_destroy": 1.2
-   },
-   "minecraft:destructible_by_explosion": {
-    "explosion_resistance": 3600.0
-   },
-   "minecraft:loot": "loot_tables/blocks/fluid_importer.json",
-   "minecraft:light_emission": 2,
-   "rs:cable_connections": {}
-  },
-  "permutations": [
-   {
-    "condition": "q.block_state('minecraft:facing_direction') == 'north'",
-    "components": {
-     "minecraft:transformation": {
-      "rotation": [
-       0,
-       0,
-       0
-      ]
-     },
-     "minecraft:geometry": {
-      "identifier": "geometry.rs_io",
-      "bone_visibility": {
-       "arm_n": true,
-       "arm_s": "q.block_state('rs:conn_s')",
-       "arm_e": "q.block_state('rs:conn_e')",
-       "arm_w": "q.block_state('rs:conn_w')",
-       "arm_u": "q.block_state('rs:conn_u')",
-       "arm_d": "q.block_state('rs:conn_d')",
-       "tip_n": true,
-       "tip_s": false,
-       "tip_e": false,
-       "tip_w": false,
-       "tip_u": false,
-       "tip_d": false
-      }
-     }
-    }
-   },
-   {
-    "condition": "q.block_state('minecraft:facing_direction') == 'south'",
-    "components": {
-     "minecraft:transformation": {
-      "rotation": [
-       0,
-       180,
-       0
-      ]
-     },
-     "minecraft:geometry": {
-      "identifier": "geometry.rs_io",
-      "bone_visibility": {
-       "arm_n": true,
-       "arm_s": "q.block_state('rs:conn_n')",
-       "arm_e": "q.block_state('rs:conn_w')",
-       "arm_w": "q.block_state('rs:conn_e')",
-       "arm_u": "q.block_state('rs:conn_u')",
-       "arm_d": "q.block_state('rs:conn_d')",
-       "tip_n": true,
-       "tip_s": false,
-       "tip_e": false,
-       "tip_w": false,
-       "tip_u": false,
-       "tip_d": false
-      }
-     }
-    }
-   },
-   {
-    "condition": "q.block_state('minecraft:facing_direction') == 'east'",
-    "components": {
-     "minecraft:transformation": {
-      "rotation": [
-       0,
-       270,
-       0
-      ]
-     },
-     "minecraft:geometry": {
-      "identifier": "geometry.rs_io",
-      "bone_visibility": {
-       "arm_n": true,
-       "arm_s": "q.block_state('rs:conn_w')",
-       "arm_e": "q.block_state('rs:conn_s')",
-       "arm_w": "q.block_state('rs:conn_n')",
-       "arm_u": "q.block_state('rs:conn_u')",
-       "arm_d": "q.block_state('rs:conn_d')",
-       "tip_n": true,
-       "tip_s": false,
-       "tip_e": false,
-       "tip_w": false,
-       "tip_u": false,
-       "tip_d": false
-      }
-     }
-    }
-   },
-   {
-    "condition": "q.block_state('minecraft:facing_direction') == 'west'",
-    "components": {
-     "minecraft:transformation": {
-      "rotation": [
-       0,
-       90,
-       0
-      ]
-     },
-     "minecraft:geometry": {
-      "identifier": "geometry.rs_io",
-      "bone_visibility": {
-       "arm_n": true,
-       "arm_s": "q.block_state('rs:conn_e')",
-       "arm_e": "q.block_state('rs:conn_n')",
-       "arm_w": "q.block_state('rs:conn_s')",
-       "arm_u": "q.block_state('rs:conn_u')",
-       "arm_d": "q.block_state('rs:conn_d')",
-       "tip_n": true,
-       "tip_s": false,
-       "tip_e": false,
-       "tip_w": false,
-       "tip_u": false,
-       "tip_d": false
-      }
-     }
-    }
-   },
-   {
-    "condition": "q.block_state('minecraft:facing_direction') == 'up'",
-    "components": {
-     "minecraft:transformation": {
-      "rotation": [
-       90,
-       0,
-       0
-      ]
-     },
-     "minecraft:geometry": {
-      "identifier": "geometry.rs_io",
-      "bone_visibility": {
-       "arm_n": true,
-       "arm_s": "q.block_state('rs:conn_d')",
-       "arm_e": "q.block_state('rs:conn_e')",
-       "arm_w": "q.block_state('rs:conn_w')",
-       "arm_u": "q.block_state('rs:conn_s')",
-       "arm_d": "q.block_state('rs:conn_n')",
-       "tip_n": true,
-       "tip_s": false,
-       "tip_e": false,
-       "tip_w": false,
-       "tip_u": false,
-       "tip_d": false
-      }
-     }
-    }
-   },
-   {
-    "condition": "q.block_state('minecraft:facing_direction') == 'down'",
-    "components": {
-     "minecraft:transformation": {
-      "rotation": [
-       270,
-       0,
-       0
-      ]
-     },
-     "minecraft:geometry": {
-      "identifier": "geometry.rs_io",
-      "bone_visibility": {
-       "arm_n": true,
-       "arm_s": "q.block_state('rs:conn_u')",
-       "arm_e": "q.block_state('rs:conn_e')",
-       "arm_w": "q.block_state('rs:conn_w')",
-       "arm_u": "q.block_state('rs:conn_n')",
-       "arm_d": "q.block_state('rs:conn_s')",
-       "tip_n": true,
-       "tip_s": false,
-       "tip_e": false,
-       "tip_w": false,
-       "tip_u": false,
-       "tip_d": false
-      }
-     }
-    }
-   },
-   {
-    "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'white')",
-    "components": {
-     "minecraft:material_instances": {
-      "*": {
-       "texture": "rs_fluid_importer_geo_white",
-       "render_method": "opaque"
-      }
-     }
-    }
-   },
-   {
-    "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'orange')",
-    "components": {
-     "minecraft:material_instances": {
-      "*": {
-       "texture": "rs_fluid_importer_geo_orange",
-       "render_method": "opaque"
-      }
-     }
-    }
-   },
-   {
-    "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'magenta')",
-    "components": {
-     "minecraft:material_instances": {
-      "*": {
-       "texture": "rs_fluid_importer_geo_magenta",
-       "render_method": "opaque"
-      }
-     }
-    }
-   },
-   {
-    "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'light_blue')",
-    "components": {
-     "minecraft:material_instances": {
-      "*": {
-       "texture": "rs_fluid_importer_geo_light_blue",
-       "render_method": "opaque"
-      }
-     }
-    }
-   },
-   {
-    "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'yellow')",
-    "components": {
-     "minecraft:material_instances": {
-      "*": {
-       "texture": "rs_fluid_importer_geo_yellow",
-       "render_method": "opaque"
-      }
-     }
-    }
-   },
-   {
-    "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'lime')",
-    "components": {
-     "minecraft:material_instances": {
-      "*": {
-       "texture": "rs_fluid_importer_geo_lime",
-       "render_method": "opaque"
-      }
-     }
-    }
-   },
-   {
-    "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'pink')",
-    "components": {
-     "minecraft:material_instances": {
-      "*": {
-       "texture": "rs_fluid_importer_geo_pink",
-       "render_method": "opaque"
-      }
-     }
-    }
-   },
-   {
-    "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'gray')",
-    "components": {
-     "minecraft:material_instances": {
-      "*": {
-       "texture": "rs_fluid_importer_geo_gray",
-       "render_method": "opaque"
-      }
-     }
-    }
-   },
-   {
-    "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'light_gray')",
-    "components": {
-     "minecraft:material_instances": {
-      "*": {
-       "texture": "rs_fluid_importer_geo_light_gray",
-       "render_method": "opaque"
-      }
-     }
-    }
-   },
-   {
-    "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'cyan')",
-    "components": {
-     "minecraft:material_instances": {
-      "*": {
-       "texture": "rs_fluid_importer_geo_cyan",
-       "render_method": "opaque"
-      }
-     }
-    }
-   },
-   {
-    "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'purple')",
-    "components": {
-     "minecraft:material_instances": {
-      "*": {
-       "texture": "rs_fluid_importer_geo_purple",
-       "render_method": "opaque"
-      }
-     }
-    }
-   },
-   {
-    "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'blue')",
-    "components": {
-     "minecraft:material_instances": {
-      "*": {
-       "texture": "rs_fluid_importer_geo_blue",
-       "render_method": "opaque"
-      }
-     }
-    }
-   },
-   {
-    "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'brown')",
-    "components": {
-     "minecraft:material_instances": {
-      "*": {
-       "texture": "rs_fluid_importer_geo_brown",
-       "render_method": "opaque"
-      }
-     }
-    }
-   },
-   {
-    "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'green')",
-    "components": {
-     "minecraft:material_instances": {
-      "*": {
-       "texture": "rs_fluid_importer_geo_green",
-       "render_method": "opaque"
-      }
-     }
-    }
-   },
-   {
-    "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'red')",
-    "components": {
-     "minecraft:material_instances": {
-      "*": {
-       "texture": "rs_fluid_importer_geo_red",
-       "render_method": "opaque"
-      }
-     }
-    }
-   },
-   {
-    "condition": "(q.block_state('rs:dyed') && q.block_state('rs:color') == 'black')",
-    "components": {
-     "minecraft:material_instances": {
-      "*": {
-       "texture": "rs_fluid_importer_geo_black",
-       "render_method": "opaque"
-      }
-     }
-    }
-   }
-  ]
- }
+  }
 }

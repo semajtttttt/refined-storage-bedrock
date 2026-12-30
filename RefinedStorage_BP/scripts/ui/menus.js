@@ -17,6 +17,7 @@ import {
   prettyId,
 } from "../config.js";
 import { matchCraftingGrid, listCraftableRecipes, listAllRecipes } from "../crafting/craftingMatcher.js";
+import { probeVanillaRecipe } from "../crafting/vanillaProbe.js";
 import { getDiskSpec, isAnyDiskType } from "../storage/diskManager.js";
 import { buildItemStacks } from "../storage/itemSerializer.js";
 import {
@@ -367,12 +368,35 @@ export class RSMenus {
     // Crafting Grid extra slots (100..110)
     const craftMatrix = isCrafting ? getCraftMatrix(player.id) : null;
     const customRecipes = isCrafting ? this.store.get(CUSTOM_RECIPES_KEY, []) : [];
-    const craftMatch = isCrafting
+    let craftMatch = isCrafting
       ? matchCraftingGrid(
           craftMatrix.map((c) => c?.item?.typeId || null),
           customRecipes
         )
       : null;
+    // Our tables missed — ask a real vanilla crafter (covers every recipe
+    // Mojang adds, no table updates needed). Cached per matrix.
+    if (isCrafting && !craftMatch && craftMatrix.some(Boolean)) {
+      const anchor = options.block?.location ?? player.location;
+      const probed = await probeVanillaRecipe(
+        dimension,
+        anchor,
+        craftMatrix.map((c) => c?.item?.typeId || null)
+      );
+      if (probed) {
+        craftMatch = probed;
+        const inputs = {};
+        for (const c of craftMatrix) {
+          if (!c) continue;
+          inputs[c.item.typeId] = (inputs[c.item.typeId] || 0) + 1;
+        }
+        this._registerCustomRecipe({
+          outputTypeId: probed.outputTypeId,
+          outputCount: probed.outputCount,
+          inputs: Object.entries(inputs).map(([typeId, count]) => ({ typeId, count })),
+        });
+      }
+    }
 
     if (isCrafting) {
       // 100..108: 3x3 Crafting Matrix
@@ -1933,7 +1957,7 @@ export class RSMenus {
 
   /** Crafter fleet overview -> per-crafter detail -> pattern ops,
              including 'Request Craft' (plan -> confirm -> enqueue). */
-  async openAutocrafterManager(player, network, dimension, viewType = "visible", searchMode = "all") {
+  async openAutocrafterManager(player, network, dimension, viewType = "visible", searchMode = "all", query = "") {
     const crafters = (network.crafters || [])
       .map((node) => ({ node, cfg: this.deviceRegistry.getConfig(node.key) }))
       .filter((c) => {
@@ -1942,18 +1966,40 @@ export class RSMenus {
         return c.cfg.visibleInManager !== false;
       });
 
+    // RS2 manager searches: query applies to pattern outputs, pattern
+    // inputs, autocrafter names, or everything at once.
+    const q = query.trim().toLowerCase();
+    const patternInputs = (p) =>
+      (p.inputs || []).map((t) => (Array.isArray(t) ? t[0] : t)).filter(Boolean);
+    const matches = (name, p) => {
+      if (!q) return true;
+      const outHit = p.out.toLowerCase().includes(q) || prettyId(p.out).toLowerCase().includes(q);
+      const inHit = patternInputs(p).some(
+        (t) => t.toLowerCase().includes(q) || prettyId(t).toLowerCase().includes(q)
+      );
+      const nameHit = name.toLowerCase().includes(q);
+      if (searchMode === "outputs") return outHit;
+      if (searchMode === "inputs") return inHit;
+      if (searchMode === "names") return nameHit;
+      return outHit || inHit || nameHit;
+    };
+
     const menu = new ActionFormData()
       .title("Autocrafter Manager")
       .body(
         `§7${crafters.length} autocrafter(s) on this network.\n` +
-        `§7View: ${viewType} | Tap a pattern for details.`
+        `§7View: ${viewType} | Tap a pattern for details.` +
+        (q ? `\n§7Search (${searchMode}): §f${query}` : "")
       );
     menu.button("§9View: " + (viewType === "visible" ? "Visible only" : viewType === "all" ? "All" : "Not full"));
+    menu.button("§9Search: " + { all: "Everything", outputs: "Pattern outputs", inputs: "Pattern inputs", names: "Autocrafter names" }[searchMode]);
+    menu.button("§eFind…" + (q ? ` §7(${query})` : ""));
 
     const entries = [];
     for (const { node, cfg } of crafters) {
       const name = cfg.name || `Autocrafter @ ${node.location.x},${node.location.y},${node.location.z}`;
       for (const p of cfg.patterns || []) {
+        if (!matches(name, p)) continue;
         entries.push({ crafterKey: node.key, name, pattern: p });
         menu.button(
           `§b${p.target}x ${prettyId(p.out)}\n§7${name}${p.processing ? " §d[processing]" : ""} §8${p.produced || 0}/${p.target}`,
@@ -1966,9 +2012,22 @@ export class RSMenus {
     if (res.canceled || res.selection === undefined) return;
     if (res.selection === 0) {
       const next = viewType === "visible" ? "all" : viewType === "all" ? "notfull" : "visible";
-      return this.openAutocrafterManager(player, network, dimension, next, searchMode);
+      return this.openAutocrafterManager(player, network, dimension, next, searchMode, query);
     }
-    const entry = entries[res.selection - 1];
+    if (res.selection === 1) {
+      const order = ["all", "outputs", "inputs", "names"];
+      const next = order[(order.indexOf(searchMode) + 1) % order.length];
+      return this.openAutocrafterManager(player, network, dimension, viewType, next, query);
+    }
+    if (res.selection === 2) {
+      const ask = new ModalFormData()
+        .title("Autocrafter Manager — Search")
+        .textField(`Search ${searchMode} (blank clears):`, "e.g. iron, furnace", { defaultValue: query });
+      const ans = await ask.show(player);
+      if (ans.canceled || !ans.formValues) return this.openAutocrafterManager(player, network, dimension, viewType, searchMode, query);
+      return this.openAutocrafterManager(player, network, dimension, viewType, searchMode, String(ans.formValues[0] || ""));
+    }
+    const entry = entries[res.selection - 3];
     if (!entry) return;
     const p = entry.pattern;
     // Recipe inputs, grouped — what one batch consumes.
@@ -2012,7 +2071,7 @@ export class RSMenus {
       .button("§8Back");
     const dRes = await detail.show(player);
     if (!dRes.canceled && dRes.selection === 0) {
-      return this._requestCraftFromManager(player, network, dimension, p, entry, viewType, searchMode);
+      return this._requestCraftFromManager(player, network, dimension, p, entry, viewType, searchMode, query);
     }
     if (!dRes.canceled && dRes.selection === 1) {
       const ccfg = this.deviceRegistry.getConfig(entry.crafterKey);
@@ -2020,7 +2079,7 @@ export class RSMenus {
       this.deviceRegistry.saveConfig(entry.crafterKey, ccfg);
       player.sendMessage(`§e[RS] Removed pattern ${prettyId(p.out)} from ${entry.name}.`);
     }
-    return this.openAutocrafterManager(player, network, dimension, viewType, searchMode);
+    return this.openAutocrafterManager(player, network, dimension, viewType, searchMode, query);
   }
 
   /**
@@ -2031,8 +2090,8 @@ export class RSMenus {
    */
   /** Request Craft flow for one pattern: planCraft ->
              MessageFormData confirm -> enqueueJob. */
-  async _requestCraftFromManager(player, network, dimension, p, entry, viewType, searchMode) {
-    const reopen = () => this.openAutocrafterManager(player, network, dimension, viewType, searchMode);
+  async _requestCraftFromManager(player, network, dimension, p, entry, viewType, searchMode, query = "") {
+    const reopen = () => this.openAutocrafterManager(player, network, dimension, viewType, searchMode, query);
     const wanted = Math.max(1, p.count || 1);
     let plan = null;
     try {
