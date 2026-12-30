@@ -3521,6 +3521,24 @@ export class LiveContainerEngine {
         container.setItem(8, stack);
       } catch (e) {}
     }
+    // Slot 23 backs the clipped capacity bar in drive_content: durability
+    // current_amount = fill * 70, so damage = 70 - fill*70.
+    const fill = totalCap > 0 ? Math.min(1, totalUsed / totalCap) : count > 0 ? 1 : 0;
+    const wantDamage = Math.max(0, Math.min(70, Math.round(70 - fill * 70)));
+    const bar = container.getItem(23);
+    let barDamage = -1;
+    try {
+      const dur = bar && bar.getComponent("minecraft:durability");
+      if (dur) barDamage = dur.damage;
+    } catch (e) {}
+    if (!bar || bar.typeId !== UI_ITEMS.DRIVE_INFO || bar.nameTag !== wanted || barDamage !== wantDamage) {
+      try {
+        const stack = this._controlStack(UI_ITEMS.DRIVE_INFO, wanted);
+        const dur = stack.getComponent("minecraft:durability");
+        if (dur) dur.damage = wantDamage;
+        container.setItem(23, stack);
+      } catch (e) {}
+    }
   }
 
   // ---------- device screens (crafter / importer / exporter / storage / io) ----------

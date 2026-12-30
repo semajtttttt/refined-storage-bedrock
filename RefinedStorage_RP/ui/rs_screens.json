@@ -418,13 +418,54 @@
         }
       },
       {
-        // Static capacity-bar frame inside the drawn inset column.
-        "capacity_bar": {
-          "type": "image",
-          "texture": "textures/refinedstorage/gui/progress_bar",
+        // Live capacity bar (tatuto's trick): the engine writes a marker item
+        // into slot 23 whose damage encodes fill (0..70); this clipped image
+        // binds its durability so the bar fills bottom-up.
+        "bar_cell": {
+          "type": "stack_panel",
           "size": [16, 70],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
           "offset": [99, 54],
-          "layer": 2
+          "collection_name": "container_items",
+          "layer": 6,
+          "controls": [
+            {
+              "cell": {
+                "type": "panel",
+                "size": [16, 70],
+                "collection_index": 23,
+                "controls": [
+                  {
+                    "img": {
+                      "type": "image",
+                      "anchor_from": "top_left",
+                      "anchor_to": "top_left",
+                      "texture": "textures/refinedstorage/gui/progress_bar",
+                      "size": [16, 70],
+                      "clip_direction": "up",
+                      "clip_pixelperfect": true,
+                      "layer": 6,
+                      "bindings": [
+                        {
+                          "binding_type": "collection",
+                          "binding_collection_name": "container_items",
+                          "binding_name": "#item_durability_current_amount",
+                          "binding_name_override": "#cur",
+                          "binding_condition": "always"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "((70 - #cur) / 70)",
+                          "target_property_name": "#clip_ratio"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
         }
       },
       { "bay0@rs.slot": { "$index": 0, "offset": [61, 53] } },
