@@ -147,12 +147,27 @@ def main():
         desat_tint(oak, color).save(os.path.join(ORCHARD_BLOCKS, f"orchard_leaves_{t}.png"))
     print(f"retinted {len(TREE_TINTS)} orchard leaves from leaves_oak.tga")
 
+    # Farmland faces are vendored from the unofficial MA port (MIT, see
+    # tools/vendor/farmland/LICENSE.txt): {tier}_dirt = side,
+    # {tier}_farmland_{dry,wet} = tops. Falls back to generated stripes if
+    # the vendor dir is missing.
+    import shutil
     dirt_im = Image.open(dirt).convert("RGBA")
+    vendor = os.path.join(ROOT, "tools", "vendor", "farmland")
     for t, color in TIER_TINTS.items():
-        make_farmland_stripe(color).save(os.path.join(MA_BLOCKS, f"ma_{t}_farmland_top.png"))
-        make_farmland_stripe(color, moist=True).save(os.path.join(MA_BLOCKS, f"ma_{t}_farmland_top_moist.png"))
-        desat_tint(dirt_im, color, strength=0.45).save(os.path.join(MA_BLOCKS, f"ma_{t}_farmland_side.png"))
-    print(f"generated {len(TIER_TINTS)} striped farmland tops (dry+moist) + sides")
+        vendored = [
+            (f"{t}_dirt.png", f"ma_{t}_farmland_side.png"),
+            (f"{t}_farmland_dry.png", f"ma_{t}_farmland_top.png"),
+            (f"{t}_farmland_wet.png", f"ma_{t}_farmland_top_moist.png"),
+        ]
+        if os.path.isdir(vendor):
+            for src, dst in vendored:
+                shutil.copyfile(os.path.join(vendor, src), os.path.join(MA_BLOCKS, dst))
+        else:
+            make_farmland_stripe(color).save(os.path.join(MA_BLOCKS, f"ma_{t}_farmland_top.png"))
+            make_farmland_stripe(color, moist=True).save(os.path.join(MA_BLOCKS, f"ma_{t}_farmland_top_moist.png"))
+            desat_tint(dirt_im, color, strength=0.45).save(os.path.join(MA_BLOCKS, f"ma_{t}_farmland_side.png"))
+    print(f"farmland faces: vendored={os.path.isdir(vendor)}")
 
 
 if __name__ == "__main__":

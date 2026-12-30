@@ -171,11 +171,12 @@ def farmland_json(farm_id, tex):
                 "minecraft:display_name": f"tile.{farm_id}.name",
                 "minecraft:geometry": "geometry.ma_farmland",
                 "minecraft:material_instances": {
-                    "up": {"texture": f"{tex}_top", "render_method": "opaque"},
-                    "*": {"texture": f"{tex}_side", "render_method": "opaque"},
+                    "up": {"texture": f"{tex}_top", "render_method": "alpha_test"},
+                    "*": {"texture": f"{tex}_side", "render_method": "alpha_test",
+                          "ambient_occlusion": False, "face_dimming": False},
                 },
                 "ma:farmland": {},
-                "minecraft:on_random_tick": {},
+                "minecraft:tick": {"looping": True, "interval_range": [80, 140]},
                 "minecraft:collision_box": {"origin": [-8, 0, -8], "size": [16, 15, 16]},
                 "minecraft:selection_box": {"origin": [-8, 0, -8], "size": [16, 15, 16]},
                 "minecraft:destructible_by_mining": {"seconds_to_destroy": 0.6},
@@ -187,8 +188,9 @@ def farmland_json(farm_id, tex):
                     "condition": "q.block_state('ma:moist') == 1",
                     "components": {
                         "minecraft:material_instances": {
-                            "up": {"texture": f"{tex}_top_moist", "render_method": "opaque"},
-                            "*": {"texture": f"{tex}_side", "render_method": "opaque"},
+                            "up": {"texture": f"{tex}_top_moist", "render_method": "alpha_test"},
+                            "*": {"texture": f"{tex}_side", "render_method": "alpha_test",
+                                  "ambient_occlusion": False, "face_dimming": False},
                         },
                     },
                 },

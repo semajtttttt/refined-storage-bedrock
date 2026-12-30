@@ -19,15 +19,16 @@
       "minecraft:material_instances": {
         "up": {
           "texture": "ma_inferium_farmland_top",
-          "render_method": "opaque"
+          "render_method": "alpha_test"
         },
         "*": {
           "texture": "ma_inferium_farmland_side",
-          "render_method": "opaque"
+          "render_method": "alpha_test",
+          "ambient_occlusion": false,
+          "face_dimming": false
         }
       },
       "ma:farmland": {},
-      "minecraft:on_random_tick": {},
       "minecraft:collision_box": {
         "origin": [
           -8,
@@ -57,6 +58,13 @@
       },
       "minecraft:destructible_by_explosion": {
         "explosion_resistance": 0.6
+      },
+      "minecraft:tick": {
+        "looping": true,
+        "interval_range": [
+          80,
+          140
+        ]
       }
     },
     "permutations": [
@@ -66,11 +74,13 @@
           "minecraft:material_instances": {
             "up": {
               "texture": "ma_inferium_farmland_top_moist",
-              "render_method": "opaque"
+              "render_method": "alpha_test"
             },
             "*": {
               "texture": "ma_inferium_farmland_side",
-              "render_method": "opaque"
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
             }
           }
         }

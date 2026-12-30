@@ -679,12 +679,12 @@ const ORCHARD_SAPLING_COMPONENT = {
   },
 };
 
-// Tiered farmland hydration: on random ticks, the block is "moist" when any
+// Tiered farmland hydration: on block ticks, the block is "moist" when any
 // water sits within 4 blocks horizontally at the same level or one above —
 // the same rule vanilla farmland uses. Toggles the ma:moist permutation
 // (dry striped top <-> dark hydrated top).
 const FARMLAND_COMPONENT = {
-  onRandomTick(e) {
+  onTick(e) {
     try {
       const b = e.block, p = b.location, dim = b.dimension;
       let wet = false;
