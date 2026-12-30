@@ -9,18 +9,18 @@ ROOT = Path(__file__).resolve().parent.parent
 UI_DIR = ROOT / "RefinedStorage_RP" / "textures" / "ui"
 UI_DIR.mkdir(parents=True, exist_ok=True)
 
-# Exact Minecraft Java container GUI colors
+# Gunmetal-dark container GUI palette (replaces the classic Java light-grey GUI)
 BLACK = (0, 0, 0, 255)
-WHITE = (255, 255, 255, 255)
-PANEL_BG = (198, 198, 198, 255)       # #C6C6C6
-PANEL_SHADOW = (85, 85, 85, 255)      # #555555
-SLOT_BG = (139, 139, 139, 255)        # #8B8B8B
-SLOT_DARK = (55, 55, 55, 255)         # #373737
-SLOT_HOVER = (210, 224, 240, 255)
-BTN_BG = (145, 145, 145, 255)
-BTN_HOVER = (175, 188, 208, 255)
-DARK_GRAY = (45, 48, 54, 255)
-MID_GRAY = (115, 115, 115, 255)
+WHITE = (150, 160, 172, 255)          # steel bevel highlight #96A0AC
+PANEL_BG = (56, 60, 68, 255)          # gunmetal base #383C44
+PANEL_SHADOW = (24, 26, 30, 255)      # #181A1E
+SLOT_BG = (34, 38, 44, 255)           # inset slot #22262C
+SLOT_DARK = (14, 16, 19, 255)         # darkest bevel #0E1013
+SLOT_HOVER = (78, 90, 104, 255)       # #4E5A68
+BTN_BG = (68, 74, 84, 255)            # raised button #444A54
+BTN_HOVER = (90, 98, 112, 255)        # #5A6270
+DARK_GRAY = (200, 206, 214, 255)      # icon ink — light on dark #C8CED6
+MID_GRAY = (110, 118, 130, 255)       # secondary ink/grooves #6E7682
 CYAN = (0, 200, 245, 255)
 BLUE = (45, 130, 245, 255)
 BLUE_LIGHT = (120, 200, 255, 255)
@@ -61,7 +61,7 @@ def make_panel_bg():
 
 def make_search_bar(hover=False):
     """Inset dark-gray Java RS search box (9-slice)."""
-    img = Image.new("RGBA", (16, 12), (125, 132, 142, 255) if hover else (112, 112, 112, 255))
+    img = Image.new("RGBA", (16, 12), (40, 46, 54, 255) if hover else (30, 35, 42, 255))
     d = ImageDraw.Draw(img)
     d.line([(0, 0), (14, 0)], fill=SLOT_DARK)
     d.line([(0, 0), (0, 10)], fill=SLOT_DARK)
@@ -99,7 +99,7 @@ def make_sidebar_btn(hover=False):
 
 def make_scroll_track():
     """Vertical scrollbar track matching Java RS right scroll gutter."""
-    img = Image.new("RGBA", (12, 16), (132, 132, 132, 255))
+    img = Image.new("RGBA", (12, 16), (32, 36, 42, 255))
     d = ImageDraw.Draw(img)
     d.line([(0, 0), (10, 0)], fill=SLOT_DARK)
     d.line([(0, 0), (0, 14)], fill=SLOT_DARK)

@@ -649,11 +649,7 @@
               "title_label": {
                 "type": "label",
                 "text": "#title_text",
-                "color": [
-                  0.25,
-                  0.25,
-                  0.25
-                ],
+                "color": [0.85, 0.85, 0.85],
                 "shadow": false,
                 "font_scale_factor": 0.85,
                 "anchor_from": "top_left",
@@ -886,11 +882,7 @@
               "inv_label": {
                 "type": "label",
                 "text": "Inventory",
-                "color": [
-                  0.25,
-                  0.25,
-                  0.25
-                ],
+                "color": [0.85, 0.85, 0.85],
                 "shadow": false,
                 "font_scale_factor": 0.85,
                 "anchor_from": "top_left",
@@ -1487,11 +1479,7 @@
               "title_label": {
                 "type": "label",
                 "text": "#title_text",
-                "color": [
-                  0.25,
-                  0.25,
-                  0.25
-                ],
+                "color": [0.85, 0.85, 0.85],
                 "shadow": false,
                 "font_scale_factor": 0.85,
                 "anchor_from": "top_left",
@@ -1575,11 +1563,7 @@
               "inv_label": {
                 "type": "label",
                 "text": "Inventory",
-                "color": [
-                  0.25,
-                  0.25,
-                  0.25
-                ],
+                "color": [0.85, 0.85, 0.85],
                 "shadow": false,
                 "font_scale_factor": 0.85,
                 "anchor_from": "top_left",
@@ -2053,11 +2037,7 @@
         "title_label": {
           "type": "label",
           "text": "#title_text",
-          "color": [
-            0.25,
-            0.25,
-            0.25
-          ],
+          "color": [0.85, 0.85, 0.85],
           "shadow": false,
           "font_scale_factor": 0.85,
           "anchor_from": "top_left",
@@ -2082,11 +2062,7 @@
         "subtitle_label": {
           "type": "label",
           "text": "#form_text",
-          "color": [
-            0.35,
-            0.35,
-            0.35
-          ],
+          "color": [0.65, 0.65, 0.65],
           "shadow": false,
           "font_scale_factor": 0.65,
           "anchor_from": "top_left",
@@ -2222,11 +2198,7 @@
         "inv_label": {
           "type": "label",
           "text": "Inventory",
-          "color": [
-            0.25,
-            0.25,
-            0.25
-          ],
+          "color": [0.85, 0.85, 0.85],
           "shadow": false,
           "font_scale_factor": 0.85,
           "anchor_from": "top_left",
