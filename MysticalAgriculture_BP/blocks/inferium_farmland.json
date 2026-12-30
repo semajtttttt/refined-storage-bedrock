@@ -9,7 +9,7 @@
     },
     "components": {
       "minecraft:display_name": "tile.ma:inferium_farmland.name",
-      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:geometry": "geometry.ma_farmland",
       "minecraft:material_instances": {
         "up": {
           "texture": "ma_inferium_farmland_top",
@@ -25,6 +25,30 @@
       },
       "minecraft:destructible_by_explosion": {
         "explosion_resistance": 0.6
+      },
+      "minecraft:collision_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          16,
+          15,
+          16
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          16,
+          15,
+          16
+        ]
       }
     }
   }

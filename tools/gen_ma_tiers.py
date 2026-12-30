@@ -156,18 +156,21 @@ def crop_block_json(crop_id, texture_base):
 
 
 def farmland_json(farm_id, tex):
-    """Tiered farmland: full block, tinted top face + dirt sides."""
+    """Tiered farmland: 15/16-height block (matches vanilla farmland),
+    tinted top face + dirt sides."""
     return {
         "format_version": "1.21.50",
         "minecraft:block": {
             "description": {"identifier": farm_id, "menu_category": {"category": "construction"}},
             "components": {
                 "minecraft:display_name": f"tile.{farm_id}.name",
-                "minecraft:geometry": "minecraft:geometry.full_block",
+                "minecraft:geometry": "geometry.ma_farmland",
                 "minecraft:material_instances": {
                     "up": {"texture": f"{tex}_top", "render_method": "opaque"},
                     "*": {"texture": f"{tex}_side", "render_method": "opaque"},
                 },
+                "minecraft:collision_box": {"origin": [-8, 0, -8], "size": [16, 15, 16]},
+                "minecraft:selection_box": {"origin": [-8, 0, -8], "size": [16, 15, 16]},
                 "minecraft:destructible_by_mining": {"seconds_to_destroy": 0.6},
                 "minecraft:destructible_by_explosion": {"explosion_resistance": 0.6},
             },
