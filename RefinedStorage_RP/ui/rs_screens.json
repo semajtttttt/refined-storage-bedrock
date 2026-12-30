@@ -14,12 +14,39 @@
 
   "no_bg": { "type": "panel" },
 
-  // 18px slot that renders the container item with NO vanilla cell chrome —
-  // the drawn wells/flat grid_row in the bg texture are the visual.
-  "item_nobg@common.container_item": {
-    "$item_collection_name": "container_items",
-    "$background_images": "rs.no_bg",
-    "$button_ref": "common.container_slot_button_prototype"
+  // 18px container item with NO vanilla cell chrome — the drawn wells/flat
+  // grid_row in the bg texture are the visual. Built on the vendored
+  // Energistics nobg item/button pair (input_panel accepts collection_index;
+  // vanilla common.container_item does not in this client version).
+  "item18": {
+    "type": "input_panel",
+    "$item_collection_name|default": "container_items",
+    "size": [18, 18],
+    "layer": 1,
+    "focus_enabled": true,
+    "focus_wrap_enabled": false,
+    "focus_magnet_enabled": true,
+    "tts_ignore_count": true,
+    "controls": [
+      { "stack_count_label@common.stack_count_label": { "layer": 27 } },
+      {
+        "item_renderer@common.item_renderer": {
+          "size": [16, 16],
+          "offset": [0, 0],
+          "anchor_to": "center",
+          "anchor_from": "center",
+          "layer": 7
+        }
+      },
+      {
+        "item_button_ref@fluffyalien_energisticscore:common_v2.container_item_button_nobg": {
+          "tts_ignore_count": true,
+          "tts_skip_message": true,
+          "tts_inherit_siblings": true,
+          "layer": 5
+        }
+      }
+    ]
   },
 
   "slot": {
@@ -30,7 +57,7 @@
     "anchor_to": "top_left",
     "collection_name": "container_items",
     "controls": [
-      { "item@rs.item_nobg": { "collection_index": "$index" } }
+      { "item@rs.item18": { "$item_collection_name": "container_items", "collection_index": "$index" } }
     ]
   },
 
@@ -45,7 +72,7 @@
     "collection_name": "container_items",
     "controls": [
       { "bg": { "type": "image", "texture": "$btn_bg", "size": [18, 18] } },
-      { "item@rs.item_nobg": { "collection_index": "$index" } }
+      { "item@rs.item18": { "collection_index": "$index" } }
     ]
   },
 
@@ -61,7 +88,7 @@
     "anchor_from": "top_left",
     "anchor_to": "top_left",
     "text": "container.inventory",
-    "color": [0.25, 0.25, 0.25],
+    "color": [0.85, 0.85, 0.85],
     "layer": 3
   },
   "inv_grid": {
@@ -90,7 +117,7 @@
     "type": "grid",
     "anchor_from": "top_left",
     "anchor_to": "top_left",
-    "grid_item_template": "rs.item_nobg",
+    "grid_item_template": "rs.item18",
     "collection_name": "container_items"
   },
   "rows_bg": {
@@ -162,8 +189,13 @@
     "anchor_from": "top_left",
     "anchor_to": "top_left",
     "offset": [8, 7],
-    "color": [0.25, 0.25, 0.25],
-    "layer": 3
+    "color": [0.85, 0.85, 0.85],
+    "layer": 3,
+    "localize": false,
+    "text": "#container_title",
+    "bindings": [
+      { "binding_name": "#container_title" }
+    ]
   },
 
   // -----------------------------------------------------------------------
@@ -179,9 +211,7 @@
     "type": "panel",
     "size": ["100%", "100%"],
     "controls": [
-      {
-        "title@rs.title_label": { "text": "tile.rs:grid.name" }
-      },
+      { "title@rs.title_label": {} },
       { "rows_bg@rs.rows_bg": {} },
       {
         "items@rs.items_grid": {
@@ -215,9 +245,7 @@
     "type": "panel",
     "size": ["100%", "100%"],
     "controls": [
-      {
-        "title@rs.title_label": { "text": "tile.rs:fluid_grid.name" }
-      },
+      { "title@rs.title_label": {} },
       { "rows_bg@rs.rows_bg": {} },
       {
         "items@rs.items_grid": {
@@ -259,9 +287,7 @@
     "type": "panel",
     "size": ["100%", "100%"],
     "controls": [
-      {
-        "title@rs.title_label": { "text": "tile.rs:crafting_grid.name" }
-      },
+      { "title@rs.title_label": {} },
       { "rows_bg@rs.rows_bg": {} },
       {
         "items@rs.items_grid": {
@@ -314,9 +340,7 @@
     "type": "panel",
     "size": ["100%", "100%"],
     "controls": [
-      {
-        "title@rs.title_label": { "text": "tile.rs:pattern_terminal.name" }
-      },
+      { "title@rs.title_label": {} },
       {
         "items@rs.items_grid": {
           "size": [162, 108],
@@ -378,10 +402,29 @@
     "type": "panel",
     "size": ["100%", "100%"],
     "controls": [
-      {
-        "title@rs.title_label": { "text": "tile.rs:disk_drive.name" }
-      },
+      { "title@rs.title_label": {} },
       { "info@rs.slot": { "$index": 8, "offset": [7, 19] } },
+      {
+        // The info slot's nameTag ("N/8 disks — X used") renders as text
+        // here so usage is visible without hovering.
+        "usage@fluffyalien_energisticscore:common_v2.container_slot_text": {
+          "$index": 8,
+          "offset": [7, 41],
+          "size": [100, 10],
+          "$container_slot_text_color": [0.85, 0.85, 0.85],
+          "$container_slot_text_font_scale_factor": 0.8
+        }
+      },
+      {
+        // Static capacity-bar frame inside the drawn inset column.
+        "capacity_bar": {
+          "type": "image",
+          "texture": "textures/refinedstorage/gui/progress_bar",
+          "size": [16, 70],
+          "offset": [99, 54],
+          "layer": 2
+        }
+      },
       { "bay0@rs.slot": { "$index": 0, "offset": [61, 53] } },
       { "bay1@rs.slot": { "$index": 1, "offset": [79, 53] } },
       { "bay2@rs.slot": { "$index": 2, "offset": [61, 71] } },
@@ -412,9 +455,7 @@
     "type": "panel",
     "size": ["100%", "100%"],
     "controls": [
-      {
-        "title@rs.title_label": { "text": "tile.rs:crafter.name" }
-      },
+      { "title@rs.title_label": {} },
       { "p0@rs.slot": { "$index": 0, "offset": [7, 19] } },
       { "p1@rs.slot": { "$index": 1, "offset": [25, 19] } },
       { "p2@rs.slot": { "$index": 2, "offset": [43, 19] } },
@@ -464,9 +505,7 @@
     "type": "panel",
     "size": ["100%", "100%"],
     "controls": [
-      {
-        "title@rs.title_label": { "text": "tile.rs:importer.name" }
-      },
+      { "title@rs.title_label": {} },
       { "f0@rs.slot": { "$index": 0, "offset": [7, 19] } },
       { "f1@rs.slot": { "$index": 1, "offset": [25, 19] } },
       { "f2@rs.slot": { "$index": 2, "offset": [43, 19] } },
@@ -494,9 +533,7 @@
 
   "exporter_content@rs.importer_content": {
     "controls": [
-      {
-        "title@rs.title_label": { "text": "tile.rs:exporter.name" }
-      },
+      { "title@rs.title_label": {} },
       { "f0@rs.slot": { "$index": 0, "offset": [7, 19] } },
       { "f1@rs.slot": { "$index": 1, "offset": [25, 19] } },
       { "f2@rs.slot": { "$index": 2, "offset": [43, 19] } },
@@ -524,9 +561,7 @@
 
   "storage_content@rs.importer_content": {
     "controls": [
-      {
-        "title@rs.title_label": { "text": "tile.rs:external_storage.name" }
-      },
+      { "title@rs.title_label": {} },
       { "f0@rs.slot": { "$index": 0, "offset": [7, 19] } },
       { "f1@rs.slot": { "$index": 1, "offset": [25, 19] } },
       { "f2@rs.slot": { "$index": 2, "offset": [43, 19] } },
@@ -567,9 +602,7 @@
     "type": "panel",
     "size": ["100%", "100%"],
     "controls": [
-      {
-        "title@rs.title_label": { "text": "tile.rs:fluid_importer.name" }
-      },
+      { "title@rs.title_label": {} },
       { "filter@rs.slot": { "$index": 0, "offset": [7, 19] } },
       { "up0@rs.slot":    { "$index": 1, "offset": [25, 19] } },
       { "up1@rs.slot":    { "$index": 2, "offset": [43, 19] } },
@@ -600,9 +633,7 @@
     "type": "panel",
     "size": ["100%", "100%"],
     "controls": [
-      {
-        "title@rs.title_label": { "text": "tile.rs:furnace.name" }
-      },
+      { "title@rs.title_label": {} },
       { "input@rs.slot":    { "$index": 0, "offset": [7, 19] } },
       { "fuel@rs.slot":     { "$index": 1, "offset": [25, 19] } },
       { "flame@rs.slot":    { "$index": 3, "offset": [43, 19] } },
@@ -637,9 +668,7 @@
     "type": "panel",
     "size": ["100%", "100%"],
     "controls": [
-      {
-        "title@rs.title_label": { "text": "tile.rs:smithing_table.name" }
-      },
+      { "title@rs.title_label": {} },
       { "template@rs.slot": { "$index": 0, "offset": [7, 19] } },
       { "base@rs.slot":     { "$index": 1, "offset": [25, 19] } },
       { "addition@rs.slot": { "$index": 2, "offset": [43, 19] } },
@@ -674,9 +703,7 @@
     "type": "panel",
     "size": ["100%", "100%"],
     "controls": [
-      {
-        "title@rs.title_label": { "text": "tile.rs:anvil.name" }
-      },
+      { "title@rs.title_label": {} },
       { "item@rs.slot":     { "$index": 0, "offset": [7, 19] } },
       { "material@rs.slot": { "$index": 1, "offset": [25, 19] } },
       { "progress@rs.slot": { "$index": 3, "offset": [43, 19] } },
@@ -710,9 +737,7 @@
     "type": "panel",
     "size": ["100%", "100%"],
     "controls": [
-      {
-        "title@rs.title_label": { "text": "tile.rs:enchanting_table.name" }
-      },
+      { "title@rs.title_label": {} },
       { "item@rs.slot":     { "$index": 0, "offset": [7, 19] } },
       { "lapis@rs.slot":    { "$index": 1, "offset": [25, 19] } },
       { "progress@rs.slot": { "$index": 3, "offset": [43, 19] } },

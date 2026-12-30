@@ -13,12 +13,14 @@ RP = os.path.join(os.path.dirname(__file__), "..", "RefinedStorage_RP")
 GUI = os.path.join(RP, "textures/refinedstorage/gui")
 OUT = os.path.join(RP, "textures/ui")
 
+# Dark-gunmetal palette matching tools/darken_gui.py's remap curve
+# (Java 255/198/139/85/55 -> dark 150/62/45/34/24).
 BLACK = (0, 0, 0, 255)
-WHITE = (255, 255, 255, 255)
-DARK = (55, 55, 55, 255)
-MID = (85, 85, 85, 255)
-FILL = (198, 198, 198, 255)
-CELL = (139, 139, 139, 255)
+WHITE = (150, 150, 154, 255)
+DARK = (24, 24, 28, 255)
+MID = (34, 34, 38, 255)
+FILL = (62, 62, 66, 255)
+CELL = (45, 45, 49, 255)
 T = (0, 0, 0, 0)
 
 
