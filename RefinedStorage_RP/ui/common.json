@@ -11,22 +11,4 @@
     "type": "panel",
     "size": [0, 0]
   }
-,
-
-  // Gunmetal reskin: rebind the vanilla grey draw elements to our dark
-  // textures. Last-loaded pack wins, so this darkens every container screen
-  // (vanilla + ours) to the same gunmetal panel/slot look.
-  "dialog_background_opaque@common.dialog_background_common": {
-    "texture": "textures/ui/rs_vpanel_opaque"
-  },
-  "dialog_background_hollow_1@common.dialog_background_hollow_common": { "texture": "textures/ui/rs_vhollow_1" },
-  "dialog_background_hollow_2@common.dialog_background_hollow_common": { "texture": "textures/ui/rs_vhollow_2" },
-  "dialog_background_hollow_3@common.dialog_background_hollow_common": { "texture": "textures/ui/rs_vhollow_3" },
-  "dialog_background_hollow_4@common.dialog_background_hollow_common": { "texture": "textures/ui/rs_vhollow_4" },
-  "dialog_background_hollow_5@common.dialog_background_hollow_common": { "texture": "textures/ui/rs_vhollow_5" },
-  "cell_image": {
-    "type": "image",
-    "texture": "textures/ui/rs_vcell",
-    "layer": 1
-  }
 }

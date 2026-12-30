@@ -193,8 +193,11 @@ const CRAFTING_LAYOUT = {
 
 // Pattern Grid: the crafting layout plus an Encode button (slot 66, next to
 // the output slot) that writes the matrix's recipe onto a blank rs:pattern.
+// The pattern_grid_6 GUI only has 6 storage rows -> 54-item pages.
 const PATTERN_LAYOUT = {
   ...CRAFTING_LAYOUT,
+  storage: storageRange(0, 53),
+  pageSize: 54,
   patternSlot: 101, // blank rs:pattern items live here; encode writes back into it
   controls: { ...CTRL_CRAFT, encode: 102, encodeProc: 103 },
 };

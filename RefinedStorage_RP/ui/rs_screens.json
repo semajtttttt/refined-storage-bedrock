@@ -1,525 +1,733 @@
 {
   "namespace": "rs",
 
-  // Screens are built on Bedrock Energistics Core's proven container-UI
-  // template (ui/fluffyalien/energisticscore/common_v2.json, vendored).
+  // Screens rebuilt to the Java Refined Storage GUI look, using tatuto's
+  // "Refined Storage BE" background textures (vendored in
+  // textures/refinedstorage/gui/, CC BY 4.0 — see ATTRIBUTION.md).
+  // Geometry mirrors his rs_screens.json pixel offsets:
+  //   grid_9/crafting_grid_9: title(8,7), items(7,19), scrollbar col x167,
+  //     search field ~(95-166,5-15), inv label (8,y-12), inv(7,y), hotbar(7,y+58)
+  //   side buttons hang off the LEFT edge at x=-20 (RS2 signature).
+  // Slot indices are unchanged — they are the engine's protocol.
   // chest_screen.json swaps $screen_content to one of these screens based on
   // the opened entity's nameTag (= its block typeId).
 
-  // Content area = everything above the ~136px player-inventory section
-  // (the vendored template ties content to 50% of the root, which wastes
-  // half the panel as dead space once the grid grows past ~10 rows).
-  "content_template": {
-    "type": "panel",
-    "size": ["100%", "100%-136px"],
-    "offset": [0, 7],
-    "anchor_to": "top_left",
-    "anchor_from": "top_left"
+  "no_bg": { "type": "panel" },
+
+  // 18px slot that renders the container item with NO vanilla cell chrome —
+  // the drawn wells/flat grid_row in the bg texture are the visual.
+  "item_nobg@common.container_item": {
+    "$item_collection_name": "container_items",
+    "$background_images": "rs.no_bg",
+    "$button_ref": "common.container_slot_button_prototype"
   },
 
-  "rs_container_grid": {
+  "slot": {
+    "type": "stack_panel",
+    "$index|default": 0,
+    "size": [18, 18],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "collection_name": "container_items",
+    "controls": [
+      { "item@rs.item_nobg": { "collection_index": "$index" } }
+    ]
+  },
+
+  // Slot drawn over a flat bg region — carries its own drawn well.
+  "btn_slot": {
+    "type": "panel",
+    "$index|default": 0,
+    "$btn_bg|default": "textures/refinedstorage/gui/slot",
+    "size": [18, 18],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "collection_name": "container_items",
+    "controls": [
+      { "bg": { "type": "image", "texture": "$btn_bg", "size": [18, 18] } },
+      { "item@rs.item_nobg": { "collection_index": "$index" } }
+    ]
+  },
+
+  // RS2 left-edge side button (hangs outside the panel at x=-20).
+  "side_slot@rs.btn_slot": {
+    "$btn_bg": "textures/refinedstorage/gui/side_button"
+  },
+
+  // Player inventory pieces, bound to the vanilla inv collections with the
+  // cell chrome hidden (the texture draws the wells).
+  "inv_label": {
+    "type": "label",
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "text": "container.inventory",
+    "color": [0.25, 0.25, 0.25],
+    "layer": 3
+  },
+  "inv_grid": {
+    "type": "grid",
+    "size": [162, 54],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "grid_dimensions": [9, 3],
+    "grid_item_template": "common.grid_item_for_inventory",
+    "collection_name": "inventory_items",
+    "$background_images": "rs.no_bg"
+  },
+  "hotbar_grid": {
+    "type": "grid",
+    "size": [162, 18],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "grid_dimensions": [9, 1],
+    "grid_item_template": "common.grid_item_for_hotbar",
+    "collection_name": "hotbar_items",
+    "$background_images": "rs.no_bg"
+  },
+
+  // Scrollable storage view: items are nobg over tiled grid_row stripes.
+  "items_grid": {
     "type": "grid",
     "anchor_from": "top_left",
     "anchor_to": "top_left",
-    "grid_item_template": "chest.chest_grid_item",
+    "grid_item_template": "rs.item_nobg",
     "collection_name": "container_items"
   },
-
-  // -----------------------------------------------------------------------
-  // Grid screen — mirrors ASN's storage_interface layout.
-  //   storage display: indices 0-44 (9x5)
-  //   controls: 45 prev, 46 next, 47 sortMode, 48 sortDir, 49 depositAll,
-  //             50 takeAmount, 51 search
-  // -----------------------------------------------------------------------
-  "grid_screen@fluffyalien_energisticscore:common_v2.screen_template": {
-    "$content_ref": "rs.grid_content",
-    "$root_panel_size": [216, 330]
+  "rows_bg": {
+    "type": "image",
+    "texture": "textures/refinedstorage/gui/grid_row",
+    "size": [162, 162],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "offset": [7, 19],
+    "layer": 1,
+    "tiled": true
   },
 
-  "grid_content@rs.content_template": {
+  // Full-screen chrome: helpers + centered root panel + bg texture + close.
+  "screen_base": {
+    "type": "panel",
+    "$panel_size|default": [193, 280],
+    "$bg_texture|default": "textures/refinedstorage/gui/grid_9",
     "controls": [
+      { "container_gamepad_helpers@common.container_gamepad_helpers": {} },
+      { "flying_item_renderer@common.flying_item_renderer": { "layer": 14 } },
+      { "selected_item_details_factory@common.selected_item_details_factory": {} },
+      { "item_lock_notification_factory@common.item_lock_notification_factory": {} },
       {
-        "title@fluffyalien_energisticscore:common_v2.container_title": {
-          "text": "tile.rs:grid.name"
-        }
-      },
-      { "prev@fluffyalien_energisticscore:common_v2.container_slot_item":        { "$index": 81, "offset": [45, 8] } },
-      { "next@fluffyalien_energisticscore:common_v2.container_slot_item":        { "$index": 82, "offset": [63, 8] } },
-      { "sort_mode@fluffyalien_energisticscore:common_v2.container_slot_item":   { "$index": 83, "offset": [81, 8] } },
-      { "sort_dir@fluffyalien_energisticscore:common_v2.container_slot_item":    { "$index": 84, "offset": [99, 8] } },
-      { "deposit_all@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 85, "offset": [117, 8] } },
-      { "take_amount@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 86, "offset": [135, 8] } },
-      { "search@fluffyalien_energisticscore:common_v2.container_slot_item":      { "$index": 87, "offset": [153, 8] } },
-      { "recipe_book@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 88, "offset": [190, 8] } },
-      { "craft_req@fluffyalien_energisticscore:common_v2.container_slot_item":   { "$index": 89, "offset": [190, 26] } },
-      {
-        "grid@rs.rs_container_grid": {
-          "size": [162, 162],
-          "grid_dimensions": [9, 9],
-          "offset": [18, 28]
+        "root_panel@common.root_panel": {
+          "size": "$panel_size",
+          "layer": 1,
+          "controls": [
+            {
+              "bg": {
+                "type": "image",
+                "texture": "$bg_texture",
+                "size": "$panel_size",
+                "layer": 1
+              }
+            },
+            {
+              "close": {
+                "type": "panel",
+                "size": "$panel_size",
+                "layer": 2,
+                "controls": [
+                  { "close@common.close_button": {} }
+                ]
+              }
+            },
+            {
+              "content": {
+                "type": "panel",
+                "size": "$panel_size",
+                "layer": 5,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "controls": [
+                  { "content@$content_ref": {} }
+                ]
+              }
+            },
+            { "inventory_selected_icon_button@common.inventory_selected_icon_button": {} },
+            { "gamepad_cursor@common.gamepad_cursor_button": {} }
+          ]
         }
       }
     ]
   },
 
-  // -----------------------------------------------------------------------
-  // Fluid Grid screen — same chrome, storage view is fluid entries.
-  // -----------------------------------------------------------------------
-  "fluid_screen@fluffyalien_energisticscore:common_v2.screen_template": {
-    "$content_ref": "rs.fluid_content",
-    "$root_panel_size": [216, 330]
+  "title_label": {
+    "type": "label",
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "offset": [8, 7],
+    "color": [0.25, 0.25, 0.25],
+    "layer": 3
   },
 
-  "fluid_content@rs.content_template": {
+  // -----------------------------------------------------------------------
+  // Grid / Fluid Grid — grid_9 (193x280).
+  //   storage 0-80 (9x9) | prev81 next82 sortMode83 sortDir84 depositAll85
+  //   takeAmount86 search87 recipeBook88 craftRequests89
+  // -----------------------------------------------------------------------
+  "grid_screen@rs.screen_base": {
+    "$content_ref": "rs.grid_content"
+  },
+
+  "grid_content": {
+    "type": "panel",
+    "size": ["100%", "100%"],
     "controls": [
       {
-        "title@fluffyalien_energisticscore:common_v2.container_title": {
-          "text": "tile.rs:fluid_grid.name"
-        }
+        "title@rs.title_label": { "text": "tile.rs:grid.name" }
       },
-      { "prev@fluffyalien_energisticscore:common_v2.container_slot_item":        { "$index": 81, "offset": [45, 8] } },
-      { "next@fluffyalien_energisticscore:common_v2.container_slot_item":        { "$index": 82, "offset": [63, 8] } },
-      { "sort_mode@fluffyalien_energisticscore:common_v2.container_slot_item":   { "$index": 83, "offset": [81, 8] } },
-      { "sort_dir@fluffyalien_energisticscore:common_v2.container_slot_item":    { "$index": 84, "offset": [99, 8] } },
-      { "deposit_all@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 85, "offset": [117, 8] } },
-      { "take_amount@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 86, "offset": [135, 8] } },
-      { "search@fluffyalien_energisticscore:common_v2.container_slot_item":      { "$index": 87, "offset": [153, 8] } },
-      { "recipe_book@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 88, "offset": [190, 8] } },
-      { "craft_req@fluffyalien_energisticscore:common_v2.container_slot_item":   { "$index": 89, "offset": [190, 26] } },
+      { "rows_bg@rs.rows_bg": {} },
       {
-        "grid@rs.rs_container_grid": {
+        "items@rs.items_grid": {
           "size": [162, 162],
           "grid_dimensions": [9, 9],
-          "offset": [18, 28]
+          "offset": [7, 19],
+          "layer": 2
         }
-      }
+      },
+      { "prev@rs.slot":      { "$index": 81, "offset": [167, 20] } },
+      { "next@rs.slot":      { "$index": 82, "offset": [167, 160] } },
+      { "search@rs.slot":    { "$index": 87, "offset": [150, 0] } },
+      { "sort_mode@rs.side_slot":   { "$index": 83, "offset": [-20, 26] } },
+      { "sort_dir@rs.side_slot":    { "$index": 84, "offset": [-20, 46] } },
+      { "deposit_all@rs.side_slot": { "$index": 85, "offset": [-20, 66] } },
+      { "take_amount@rs.side_slot": { "$index": 86, "offset": [-20, 86] } },
+      { "recipe_book@rs.side_slot": { "$index": 88, "offset": [-20, 106] } },
+      { "craft_req@rs.side_slot":   { "$index": 89, "offset": [-20, 126] } },
+      { "inv_label@rs.inv_label":   { "offset": [8, 185] } },
+      { "inv_grid@rs.inv_grid":     { "offset": [7, 197] } },
+      { "hotbar_grid@rs.hotbar_grid": { "offset": [7, 255] } },
+      { "take_progress@common.inventory_take_progress_icon_button": {} }
+    ]
+  },
+
+  "fluid_screen@rs.screen_base": {
+    "$content_ref": "rs.fluid_content"
+  },
+
+  "fluid_content": {
+    "type": "panel",
+    "size": ["100%", "100%"],
+    "controls": [
+      {
+        "title@rs.title_label": { "text": "tile.rs:fluid_grid.name" }
+      },
+      { "rows_bg@rs.rows_bg": {} },
+      {
+        "items@rs.items_grid": {
+          "size": [162, 162],
+          "grid_dimensions": [9, 9],
+          "offset": [7, 19],
+          "layer": 2
+        }
+      },
+      { "prev@rs.slot":      { "$index": 81, "offset": [167, 20] } },
+      { "next@rs.slot":      { "$index": 82, "offset": [167, 160] } },
+      { "search@rs.slot":    { "$index": 87, "offset": [150, 0] } },
+      { "sort_mode@rs.side_slot":   { "$index": 83, "offset": [-20, 26] } },
+      { "sort_dir@rs.side_slot":    { "$index": 84, "offset": [-20, 46] } },
+      { "deposit_all@rs.side_slot": { "$index": 85, "offset": [-20, 66] } },
+      { "take_amount@rs.side_slot": { "$index": 86, "offset": [-20, 86] } },
+      { "recipe_book@rs.side_slot": { "$index": 88, "offset": [-20, 106] } },
+      { "craft_req@rs.side_slot":   { "$index": 89, "offset": [-20, 126] } },
+      { "inv_label@rs.inv_label":   { "offset": [8, 185] } },
+      { "inv_grid@rs.inv_grid":     { "offset": [7, 197] } },
+      { "hotbar_grid@rs.hotbar_grid": { "offset": [7, 255] } },
+      { "take_progress@common.inventory_take_progress_icon_button": {} }
     ]
   },
 
   // -----------------------------------------------------------------------
-  // Crafting Grid screen.
-  //   storage display: indices 0-26 (9x3)
-  //   crafting matrix: indices 27-35 (3x3, real slots)
-  //   output: 36, clear: 37  (arrow is a static image, slot 38 stays empty)
-  //   controls: same indices as the Grid screen
+  // Crafting Grid — crafting_grid_9 (193x337).
+  //   storage 0-80 | matrix 81-89 (3x3 at 25/43/61 x 185/203/221)
+  //   output90 (26px well at 129,199 -> 18px slot centered 133,203)
+  //   clear91 | controls 92-100 (same order as grid +20)
   // -----------------------------------------------------------------------
-  "crafting_screen@fluffyalien_energisticscore:common_v2.screen_template": {
+  "crafting_screen@rs.screen_base": {
     "$content_ref": "rs.crafting_content",
-    "$root_panel_size": [216, 390]
+    "$panel_size": [193, 337],
+    "$bg_texture": "textures/refinedstorage/gui/crafting_grid_9"
   },
 
-  "crafting_content@rs.content_template": {
+  "crafting_content": {
+    "type": "panel",
+    "size": ["100%", "100%"],
     "controls": [
       {
-        "title@fluffyalien_energisticscore:common_v2.container_title": {
-          "text": "tile.rs:crafting_grid.name"
-        }
+        "title@rs.title_label": { "text": "tile.rs:crafting_grid.name" }
       },
-      { "prev@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 92, "offset": [45, 8] } },
-      { "next@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 93, "offset": [63, 8] } },
-      { "sort_mode@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 94, "offset": [81, 8] } },
-      { "sort_dir@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 95, "offset": [99, 8] } },
-      { "deposit_all@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 96, "offset": [117, 8] } },
-      { "take_amount@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 97, "offset": [135, 8] } },
-      { "search@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 98, "offset": [153, 8] } },
-      { "recipe_book@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 99, "offset": [190, 8] } },
-      { "craft_req@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 100, "offset": [190, 26] } },
+      { "rows_bg@rs.rows_bg": {} },
       {
-        "grid@rs.rs_container_grid": {
+        "items@rs.items_grid": {
           "size": [162, 162],
           "grid_dimensions": [9, 9],
-          "offset": [18, 28]
+          "offset": [7, 19],
+          "layer": 2
         }
       },
-      { "m0@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 81, "offset": [18, 196] } },
-      { "m1@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 82, "offset": [36, 196] } },
-      { "m2@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 83, "offset": [54, 196] } },
-      { "m3@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 84, "offset": [18, 214] } },
-      { "m4@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 85, "offset": [36, 214] } },
-      { "m5@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 86, "offset": [54, 214] } },
-      { "m6@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 87, "offset": [18, 232] } },
-      { "m7@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 88, "offset": [36, 232] } },
-      { "m8@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 89, "offset": [54, 232] } },
-      {
-        "arrow": {
-          "type": "image",
-          "texture": "textures/ui/rs_craft_arrow",
-          "size": [22, 15],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left",
-          "offset": [73, 214],
-          "layer": 3
-        }
-      },
-      { "output@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 90, "offset": [96, 214] } },
-      { "clear@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 91, "offset": [120, 214] } }
+      { "prev@rs.slot":      { "$index": 92, "offset": [167, 20] } },
+      { "next@rs.slot":      { "$index": 93, "offset": [167, 160] } },
+      { "search@rs.slot":    { "$index": 98, "offset": [150, 0] } },
+      { "sort_mode@rs.side_slot":   { "$index": 94, "offset": [-20, 26] } },
+      { "sort_dir@rs.side_slot":    { "$index": 95, "offset": [-20, 46] } },
+      { "deposit_all@rs.side_slot": { "$index": 96, "offset": [-20, 66] } },
+      { "take_amount@rs.side_slot": { "$index": 97, "offset": [-20, 86] } },
+      { "recipe_book@rs.side_slot": { "$index": 99, "offset": [-20, 106] } },
+      { "craft_req@rs.side_slot":   { "$index": 100, "offset": [-20, 126] } },
+      { "clear@rs.side_slot":       { "$index": 91, "offset": [-20, 146] } },
+      { "m0@rs.slot": { "$index": 81, "offset": [25, 185] } },
+      { "m1@rs.slot": { "$index": 82, "offset": [43, 185] } },
+      { "m2@rs.slot": { "$index": 83, "offset": [61, 185] } },
+      { "m3@rs.slot": { "$index": 84, "offset": [25, 203] } },
+      { "m4@rs.slot": { "$index": 85, "offset": [43, 203] } },
+      { "m5@rs.slot": { "$index": 86, "offset": [61, 203] } },
+      { "m6@rs.slot": { "$index": 87, "offset": [25, 221] } },
+      { "m7@rs.slot": { "$index": 88, "offset": [43, 221] } },
+      { "m8@rs.slot": { "$index": 89, "offset": [61, 221] } },
+      { "output@rs.slot": { "$index": 90, "offset": [133, 203] } },
+      { "inv_label@rs.inv_label":   { "offset": [8, 242] } },
+      { "inv_grid@rs.inv_grid":     { "offset": [7, 254] } },
+      { "hotbar_grid@rs.hotbar_grid": { "offset": [7, 312] } },
+      { "take_progress@common.inventory_take_progress_icon_button": {} }
     ]
   },
 
-
   // -----------------------------------------------------------------------
-  // Pattern Grid screen — crafting grid + an Encode button beside the output.
+  // Pattern Grid — pattern_grid_6 (193x304).
+  //   storage 0-53 (9x6) | matrix 81-89 in the middle box | output90
+  //   clear91 | controls 92-100 | pattern_slot101 encode102 encode_proc103
+  //   Engine shows 54 items/page on this screen (PATTERN_LAYOUT pageSize 54).
   // -----------------------------------------------------------------------
-  "pattern_screen@fluffyalien_energisticscore:common_v2.screen_template": {
+  "pattern_screen@rs.screen_base": {
     "$content_ref": "rs.pattern_content",
-    "$root_panel_size": [216, 390]
+    "$panel_size": [193, 304],
+    "$bg_texture": "textures/refinedstorage/gui/pattern_grid_6"
   },
 
-  "pattern_content@rs.content_template": {
+  "pattern_content": {
+    "type": "panel",
+    "size": ["100%", "100%"],
     "controls": [
       {
-        "title@fluffyalien_energisticscore:common_v2.container_title": {
-          "text": "tile.rs:pattern_terminal.name"
-        }
+        "title@rs.title_label": { "text": "tile.rs:pattern_terminal.name" }
       },
-      { "prev@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 92, "offset": [45, 8] } },
-      { "next@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 93, "offset": [63, 8] } },
-      { "sort_mode@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 94, "offset": [81, 8] } },
-      { "sort_dir@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 95, "offset": [99, 8] } },
-      { "deposit_all@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 96, "offset": [117, 8] } },
-      { "take_amount@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 97, "offset": [135, 8] } },
-      { "search@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 98, "offset": [153, 8] } },
-      { "recipe_book@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 99, "offset": [190, 8] } },
-      { "craft_req@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 100, "offset": [190, 26] } },
       {
-        "grid@rs.rs_container_grid": {
-          "size": [162, 162],
-          "grid_dimensions": [9, 9],
-          "offset": [18, 28]
+        "items@rs.items_grid": {
+          "size": [162, 108],
+          "grid_dimensions": [9, 6],
+          "offset": [7, 19],
+          "layer": 2
         }
       },
-      { "m0@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 81, "offset": [18, 196] } },
-      { "m1@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 82, "offset": [36, 196] } },
-      { "m2@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 83, "offset": [54, 196] } },
-      { "m3@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 84, "offset": [18, 214] } },
-      { "m4@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 85, "offset": [36, 214] } },
-      { "m5@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 86, "offset": [54, 214] } },
-      { "m6@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 87, "offset": [18, 232] } },
-      { "m7@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 88, "offset": [36, 232] } },
-      { "m8@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 89, "offset": [54, 232] } },
+      { "prev@rs.slot":      { "$index": 92, "offset": [167, 20] } },
+      { "next@rs.slot":      { "$index": 93, "offset": [167, 102] } },
+      { "search@rs.slot":    { "$index": 98, "offset": [150, 0] } },
+      { "sort_mode@rs.side_slot":   { "$index": 94, "offset": [-20, 26] } },
+      { "sort_dir@rs.side_slot":    { "$index": 95, "offset": [-20, 46] } },
+      { "deposit_all@rs.side_slot": { "$index": 96, "offset": [-20, 66] } },
+      { "take_amount@rs.side_slot": { "$index": 97, "offset": [-20, 86] } },
+      { "recipe_book@rs.side_slot": { "$index": 99, "offset": [-20, 106] } },
+      { "craft_req@rs.side_slot":   { "$index": 100, "offset": [-20, 126] } },
+      { "m0@rs.btn_slot": { "$index": 81, "offset": [12, 136] } },
+      { "m1@rs.btn_slot": { "$index": 82, "offset": [30, 136] } },
+      { "m2@rs.btn_slot": { "$index": 83, "offset": [48, 136] } },
+      { "m3@rs.btn_slot": { "$index": 84, "offset": [12, 154] } },
+      { "m4@rs.btn_slot": { "$index": 85, "offset": [30, 154] } },
+      { "m5@rs.btn_slot": { "$index": 86, "offset": [48, 154] } },
+      { "m6@rs.btn_slot": { "$index": 87, "offset": [12, 172] } },
+      { "m7@rs.btn_slot": { "$index": 88, "offset": [30, 172] } },
+      { "m8@rs.btn_slot": { "$index": 89, "offset": [48, 172] } },
       {
         "arrow": {
           "type": "image",
           "texture": "textures/ui/rs_craft_arrow",
           "size": [22, 15],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left",
-          "offset": [73, 214],
+          "offset": [66, 155],
           "layer": 3
         }
       },
-      { "output@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 90, "offset": [96, 214] } },
-      { "clear@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 91, "offset": [120, 214] } },
-      { "encode@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 102, "offset": [140, 214] } },
-      { "encode_proc@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 103, "offset": [160, 214] } },
-      { "pattern_slot@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 101, "offset": [180, 214] } }
+      { "output@rs.btn_slot":       { "$index": 90, "offset": [88, 154] } },
+      { "pattern_slot@rs.btn_slot": { "$index": 101, "offset": [110, 154] } },
+      { "clear@rs.btn_slot":        { "$index": 91, "offset": [132, 154] } },
+      { "encode@rs.slot":           { "$index": 102, "offset": [173, 140] } },
+      { "encode_proc@rs.slot":      { "$index": 103, "offset": [173, 176] } },
+      { "inv_label@rs.inv_label":   { "offset": [8, 209] } },
+      { "inv_grid@rs.inv_grid":     { "offset": [7, 221] } },
+      { "hotbar_grid@rs.hotbar_grid": { "offset": [7, 279] } },
+      { "take_progress@common.inventory_take_progress_icon_button": {} }
     ]
   },
 
   // -----------------------------------------------------------------------
-  // Crafter screen — 1 row of pattern slots + 4 speed-upgrade slots + controls.
-  //   patterns: 0-8 | upgrades: 9-12 | controls: 13 enabled, 14 lock, 15 rs, 16 info
+  // Disk Drive — disk_drive (176x223).
+  //   bays 0-7 (2x4 at 61/79 x 53/71/89/107) | info8 at top row (7,19)
   // -----------------------------------------------------------------------
-  "crafter_screen@fluffyalien_energisticscore:common_v2.screen_template": {
-    "$content_ref": "rs.crafter_content",
-    "$root_panel_size": [198, 232]
-  },
-
-  "crafter_content@fluffyalien_energisticscore:common_v2.content_template": {
-    "controls": [
-      {
-        "title@fluffyalien_energisticscore:common_v2.container_title": {
-          "text": "tile.rs:crafter.name"
-        }
-      },
-      {
-        "grid@rs.rs_container_grid": {
-          "size": [162, 18],
-          "grid_dimensions": [9, 1],
-          "offset": [10, 28]
-        }
-      },
-      { "up0@fluffyalien_energisticscore:common_v2.container_slot_item":   { "$index": 9,  "offset": [178, 28] } },
-      { "up1@fluffyalien_energisticscore:common_v2.container_slot_item":   { "$index": 10, "offset": [178, 46] } },
-      { "up2@fluffyalien_energisticscore:common_v2.container_slot_item":   { "$index": 11, "offset": [178, 64] } },
-      { "up3@fluffyalien_energisticscore:common_v2.container_slot_item":   { "$index": 12, "offset": [178, 82] } },
-      { "enabled@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 13, "offset": [18, 64] } },
-      { "lock@fluffyalien_energisticscore:common_v2.container_slot_item":    { "$index": 14, "offset": [36, 64] } },
-      { "redstone@fluffyalien_energisticscore:common_v2.container_slot_item":{ "$index": 15, "offset": [54, 64] } },
-      { "info@fluffyalien_energisticscore:common_v2.container_slot_item":    { "$index": 16, "offset": [72, 64] } }
-    ]
-  },
-
-  // -----------------------------------------------------------------------
-  // Importer / Exporter / External Storage screens.
-  //   ghost filters: 0-8 | upgrades: 9-12 | controls: 13 filter, 14 mode, 15 on, 16 rs, 17 info
-  // -----------------------------------------------------------------------
-  "importer_screen@fluffyalien_energisticscore:common_v2.screen_template": {
-    "$content_ref": "rs.importer_content",
-    "$root_panel_size": [198, 232]
-  },
-  "exporter_screen@fluffyalien_energisticscore:common_v2.screen_template": {
-    "$content_ref": "rs.exporter_content",
-    "$root_panel_size": [198, 232]
-  },
-  "storage_screen@fluffyalien_energisticscore:common_v2.screen_template": {
-    "$content_ref": "rs.storage_content",
-    "$root_panel_size": [198, 232]
-  },
-
-  "importer_content@fluffyalien_energisticscore:common_v2.content_template": {
-    "controls": [
-      {
-        "title@fluffyalien_energisticscore:common_v2.container_title": {
-          "text": "tile.rs:importer.name"
-        }
-      },
-      {
-        "grid@rs.rs_container_grid": {
-          "size": [162, 18],
-          "grid_dimensions": [9, 1],
-          "offset": [10, 28]
-        }
-      },
-      { "up0@fluffyalien_energisticscore:common_v2.container_slot_item":   { "$index": 9,  "offset": [178, 28] } },
-      { "up1@fluffyalien_energisticscore:common_v2.container_slot_item":   { "$index": 10, "offset": [178, 46] } },
-      { "up2@fluffyalien_energisticscore:common_v2.container_slot_item":   { "$index": 11, "offset": [178, 64] } },
-      { "up3@fluffyalien_energisticscore:common_v2.container_slot_item":   { "$index": 12, "offset": [178, 82] } },
-      { "filter@fluffyalien_energisticscore:common_v2.container_slot_item":  { "$index": 13, "offset": [18, 64] } },
-      { "mode@fluffyalien_energisticscore:common_v2.container_slot_item":    { "$index": 14, "offset": [36, 64] } },
-      { "enabled@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 15, "offset": [54, 64] } },
-      { "redstone@fluffyalien_energisticscore:common_v2.container_slot_item":{ "$index": 16, "offset": [72, 64] } },
-      { "info@fluffyalien_energisticscore:common_v2.container_slot_item":    { "$index": 17, "offset": [90, 64] } }
-    ]
-  },
-  "exporter_content@fluffyalien_energisticscore:common_v2.content_template": {
-    "controls": [
-      {
-        "title@fluffyalien_energisticscore:common_v2.container_title": {
-          "text": "tile.rs:exporter.name"
-        }
-      },
-      {
-        "grid@rs.rs_container_grid": {
-          "size": [162, 18],
-          "grid_dimensions": [9, 1],
-          "offset": [10, 28]
-        }
-      },
-      { "up0@fluffyalien_energisticscore:common_v2.container_slot_item":   { "$index": 9,  "offset": [178, 28] } },
-      { "up1@fluffyalien_energisticscore:common_v2.container_slot_item":   { "$index": 10, "offset": [178, 46] } },
-      { "up2@fluffyalien_energisticscore:common_v2.container_slot_item":   { "$index": 11, "offset": [178, 64] } },
-      { "up3@fluffyalien_energisticscore:common_v2.container_slot_item":   { "$index": 12, "offset": [178, 82] } },
-      { "filter@fluffyalien_energisticscore:common_v2.container_slot_item":  { "$index": 13, "offset": [18, 64] } },
-      { "mode@fluffyalien_energisticscore:common_v2.container_slot_item":    { "$index": 14, "offset": [36, 64] } },
-      { "enabled@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 15, "offset": [54, 64] } },
-      { "redstone@fluffyalien_energisticscore:common_v2.container_slot_item":{ "$index": 16, "offset": [72, 64] } },
-      { "info@fluffyalien_energisticscore:common_v2.container_slot_item":    { "$index": 17, "offset": [90, 64] } }
-    ]
-  },
-  "storage_content@fluffyalien_energisticscore:common_v2.content_template": {
-    "controls": [
-      {
-        "title@fluffyalien_energisticscore:common_v2.container_title": {
-          "text": "tile.rs:external_storage.name"
-        }
-      },
-      {
-        "grid@rs.rs_container_grid": {
-          "size": [162, 18],
-          "grid_dimensions": [9, 1],
-          "offset": [10, 28]
-        }
-      },
-      { "up0@fluffyalien_energisticscore:common_v2.container_slot_item":   { "$index": 9,  "offset": [178, 28] } },
-      { "up1@fluffyalien_energisticscore:common_v2.container_slot_item":   { "$index": 10, "offset": [178, 46] } },
-      { "up2@fluffyalien_energisticscore:common_v2.container_slot_item":   { "$index": 11, "offset": [178, 64] } },
-      { "up3@fluffyalien_energisticscore:common_v2.container_slot_item":   { "$index": 12, "offset": [178, 82] } },
-      { "filter@fluffyalien_energisticscore:common_v2.container_slot_item":  { "$index": 13, "offset": [18, 64] } },
-      { "mode@fluffyalien_energisticscore:common_v2.container_slot_item":    { "$index": 14, "offset": [36, 64] } },
-      { "enabled@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 15, "offset": [54, 64] } },
-      { "redstone@fluffyalien_energisticscore:common_v2.container_slot_item":{ "$index": 16, "offset": [72, 64] } },
-      { "info@fluffyalien_energisticscore:common_v2.container_slot_item":    { "$index": 17, "offset": [90, 64] } }
-    ]
-  },
-
-  // -----------------------------------------------------------------------
-  // Fluid Importer / Exporter screen — 1 fluid filter slot + upgrades + controls.
-  //   filter: 0 | upgrades: 1-4 | controls: 5 enabled, 6 redstone, 7 info
-  // -----------------------------------------------------------------------
-  "fluid_io_screen@fluffyalien_energisticscore:common_v2.screen_template": {
-    "$content_ref": "rs.fluid_io_content",
-    "$root_panel_size": [198, 232]
-  },
-
-  "fluid_io_content@fluffyalien_energisticscore:common_v2.content_template": {
-    "controls": [
-      {
-        "title@fluffyalien_energisticscore:common_v2.container_title": {
-          "text": "tile.rs:fluid_importer.name"
-        }
-      },
-      { "filter@fluffyalien_energisticscore:common_v2.container_slot_item":  { "$index": 0, "offset": [18, 28] } },
-      { "up0@fluffyalien_energisticscore:common_v2.container_slot_item":   { "$index": 1, "offset": [178, 28] } },
-      { "up1@fluffyalien_energisticscore:common_v2.container_slot_item":   { "$index": 2, "offset": [178, 46] } },
-      { "up2@fluffyalien_energisticscore:common_v2.container_slot_item":   { "$index": 3, "offset": [178, 64] } },
-      { "up3@fluffyalien_energisticscore:common_v2.container_slot_item":   { "$index": 4, "offset": [178, 82] } },
-      { "enabled@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 5, "offset": [36, 28] } },
-      { "redstone@fluffyalien_energisticscore:common_v2.container_slot_item":{ "$index": 6, "offset": [54, 28] } },
-      { "info@fluffyalien_energisticscore:common_v2.container_slot_item":    { "$index": 7, "offset": [72, 28] } }
-    ]
-  },
-
-  // -----------------------------------------------------------------------
-  // Disk Drive screen — mirrors ASN's storage_drive layout.
-  //   bays: indices 0-7 (4x2), info: index 8
-  // -----------------------------------------------------------------------
-  "drive_screen@fluffyalien_energisticscore:common_v2.screen_template": {
+  "drive_screen@rs.screen_base": {
     "$content_ref": "rs.drive_content",
-    "$root_panel_size": [176, 166]
+    "$panel_size": [176, 223],
+    "$bg_texture": "textures/refinedstorage/gui/disk_drive"
   },
 
-  "drive_content@fluffyalien_energisticscore:common_v2.content_template": {
+  "drive_content": {
+    "type": "panel",
+    "size": ["100%", "100%"],
     "controls": [
       {
-        "title@fluffyalien_energisticscore:common_v2.container_title": {
-          "text": "tile.rs:disk_drive.name"
-        }
+        "title@rs.title_label": { "text": "tile.rs:disk_drive.name" }
       },
-      {
-        "grid@rs.rs_container_grid": {
-          "size": [72, 36],
-          "grid_dimensions": [4, 2],
-          "offset": ["50%-36px", 19]
-        }
-      },
-      { "info@fluffyalien_energisticscore:common_v2.container_slot_item": { "$index": 8, "offset": [25, 28] } }
+      { "info@rs.slot": { "$index": 8, "offset": [7, 19] } },
+      { "bay0@rs.slot": { "$index": 0, "offset": [61, 53] } },
+      { "bay1@rs.slot": { "$index": 1, "offset": [79, 53] } },
+      { "bay2@rs.slot": { "$index": 2, "offset": [61, 71] } },
+      { "bay3@rs.slot": { "$index": 3, "offset": [79, 71] } },
+      { "bay4@rs.slot": { "$index": 4, "offset": [61, 89] } },
+      { "bay5@rs.slot": { "$index": 5, "offset": [79, 89] } },
+      { "bay6@rs.slot": { "$index": 6, "offset": [61, 107] } },
+      { "bay7@rs.slot": { "$index": 7, "offset": [79, 107] } },
+      { "inv_label@rs.inv_label":   { "offset": [8, 129] } },
+      { "inv_grid@rs.inv_grid":     { "offset": [7, 140] } },
+      { "hotbar_grid@rs.hotbar_grid": { "offset": [7, 198] } },
+      { "take_progress@common.inventory_take_progress_icon_button": {} }
     ]
   },
 
   // -----------------------------------------------------------------------
-  // RS Furnace — vanilla furnace arrangement + upgrade column.
-  //   work: 0 input, 1 fuel, 2 output | icons: 3 flame, 4 progress
-  //   controls: 5 enabled, 6 redstone, 7 info | upgrades: 8-11
+  // Crafter — generic_filter (210x137).
+  //   patterns 0-8 (row at 7..151,19) | upgrades 9-12 (186,5/23/41/59)
+  //   enabled13 lock14 redstone15 info16 -> left edge
   // -----------------------------------------------------------------------
-  "furnace_screen@fluffyalien_energisticscore:common_v2.screen_template": {
+  "crafter_screen@rs.screen_base": {
+    "$content_ref": "rs.crafter_content",
+    "$panel_size": [210, 137],
+    "$bg_texture": "textures/refinedstorage/gui/generic_filter"
+  },
+
+  "crafter_content": {
+    "type": "panel",
+    "size": ["100%", "100%"],
+    "controls": [
+      {
+        "title@rs.title_label": { "text": "tile.rs:crafter.name" }
+      },
+      { "p0@rs.slot": { "$index": 0, "offset": [7, 19] } },
+      { "p1@rs.slot": { "$index": 1, "offset": [25, 19] } },
+      { "p2@rs.slot": { "$index": 2, "offset": [43, 19] } },
+      { "p3@rs.slot": { "$index": 3, "offset": [61, 19] } },
+      { "p4@rs.slot": { "$index": 4, "offset": [79, 19] } },
+      { "p5@rs.slot": { "$index": 5, "offset": [97, 19] } },
+      { "p6@rs.slot": { "$index": 6, "offset": [115, 19] } },
+      { "p7@rs.slot": { "$index": 7, "offset": [133, 19] } },
+      { "p8@rs.slot": { "$index": 8, "offset": [151, 19] } },
+      { "up0@rs.slot": { "$index": 9,  "offset": [186, 5] } },
+      { "up1@rs.slot": { "$index": 10, "offset": [186, 23] } },
+      { "up2@rs.slot": { "$index": 11, "offset": [186, 41] } },
+      { "up3@rs.slot": { "$index": 12, "offset": [186, 59] } },
+      { "enabled@rs.side_slot":  { "$index": 13, "offset": [-20, 19] } },
+      { "lock@rs.side_slot":     { "$index": 14, "offset": [-20, 39] } },
+      { "redstone@rs.side_slot": { "$index": 15, "offset": [-20, 59] } },
+      { "info@rs.side_slot":     { "$index": 16, "offset": [-20, 79] } },
+      { "inv_label@rs.inv_label":   { "offset": [8, 43] } },
+      { "inv_grid@rs.inv_grid":     { "offset": [7, 54] } },
+      { "hotbar_grid@rs.hotbar_grid": { "offset": [7, 112] } },
+      { "take_progress@common.inventory_take_progress_icon_button": {} }
+    ]
+  },
+
+  // -----------------------------------------------------------------------
+  // Importer / Exporter / External Storage — generic_filter (210x137).
+  //   filters 0-8 (row) | upgrades 9-12 (right col)
+  //   filterMode13 mode14 enabled15 redstone16 info17 -> left edge
+  // -----------------------------------------------------------------------
+  "importer_screen@rs.screen_base": {
+    "$content_ref": "rs.importer_content",
+    "$panel_size": [210, 137],
+    "$bg_texture": "textures/refinedstorage/gui/generic_filter"
+  },
+  "exporter_screen@rs.screen_base": {
+    "$content_ref": "rs.exporter_content",
+    "$panel_size": [210, 137],
+    "$bg_texture": "textures/refinedstorage/gui/generic_filter"
+  },
+  "storage_screen@rs.screen_base": {
+    "$content_ref": "rs.storage_content",
+    "$panel_size": [210, 137],
+    "$bg_texture": "textures/refinedstorage/gui/generic_filter"
+  },
+
+  "importer_content": {
+    "type": "panel",
+    "size": ["100%", "100%"],
+    "controls": [
+      {
+        "title@rs.title_label": { "text": "tile.rs:importer.name" }
+      },
+      { "f0@rs.slot": { "$index": 0, "offset": [7, 19] } },
+      { "f1@rs.slot": { "$index": 1, "offset": [25, 19] } },
+      { "f2@rs.slot": { "$index": 2, "offset": [43, 19] } },
+      { "f3@rs.slot": { "$index": 3, "offset": [61, 19] } },
+      { "f4@rs.slot": { "$index": 4, "offset": [79, 19] } },
+      { "f5@rs.slot": { "$index": 5, "offset": [97, 19] } },
+      { "f6@rs.slot": { "$index": 6, "offset": [115, 19] } },
+      { "f7@rs.slot": { "$index": 7, "offset": [133, 19] } },
+      { "f8@rs.slot": { "$index": 8, "offset": [151, 19] } },
+      { "up0@rs.slot": { "$index": 9,  "offset": [186, 5] } },
+      { "up1@rs.slot": { "$index": 10, "offset": [186, 23] } },
+      { "up2@rs.slot": { "$index": 11, "offset": [186, 41] } },
+      { "up3@rs.slot": { "$index": 12, "offset": [186, 59] } },
+      { "filter@rs.side_slot":   { "$index": 13, "offset": [-20, 19] } },
+      { "mode@rs.side_slot":     { "$index": 14, "offset": [-20, 39] } },
+      { "enabled@rs.side_slot":  { "$index": 15, "offset": [-20, 59] } },
+      { "redstone@rs.side_slot": { "$index": 16, "offset": [-20, 79] } },
+      { "info@rs.side_slot":     { "$index": 17, "offset": [-20, 99] } },
+      { "inv_label@rs.inv_label":   { "offset": [8, 43] } },
+      { "inv_grid@rs.inv_grid":     { "offset": [7, 54] } },
+      { "hotbar_grid@rs.hotbar_grid": { "offset": [7, 112] } },
+      { "take_progress@common.inventory_take_progress_icon_button": {} }
+    ]
+  },
+
+  "exporter_content@rs.importer_content": {
+    "controls": [
+      {
+        "title@rs.title_label": { "text": "tile.rs:exporter.name" }
+      },
+      { "f0@rs.slot": { "$index": 0, "offset": [7, 19] } },
+      { "f1@rs.slot": { "$index": 1, "offset": [25, 19] } },
+      { "f2@rs.slot": { "$index": 2, "offset": [43, 19] } },
+      { "f3@rs.slot": { "$index": 3, "offset": [61, 19] } },
+      { "f4@rs.slot": { "$index": 4, "offset": [79, 19] } },
+      { "f5@rs.slot": { "$index": 5, "offset": [97, 19] } },
+      { "f6@rs.slot": { "$index": 6, "offset": [115, 19] } },
+      { "f7@rs.slot": { "$index": 7, "offset": [133, 19] } },
+      { "f8@rs.slot": { "$index": 8, "offset": [151, 19] } },
+      { "up0@rs.slot": { "$index": 9,  "offset": [186, 5] } },
+      { "up1@rs.slot": { "$index": 10, "offset": [186, 23] } },
+      { "up2@rs.slot": { "$index": 11, "offset": [186, 41] } },
+      { "up3@rs.slot": { "$index": 12, "offset": [186, 59] } },
+      { "filter@rs.side_slot":   { "$index": 13, "offset": [-20, 19] } },
+      { "mode@rs.side_slot":     { "$index": 14, "offset": [-20, 39] } },
+      { "enabled@rs.side_slot":  { "$index": 15, "offset": [-20, 59] } },
+      { "redstone@rs.side_slot": { "$index": 16, "offset": [-20, 79] } },
+      { "info@rs.side_slot":     { "$index": 17, "offset": [-20, 99] } },
+      { "inv_label@rs.inv_label":   { "offset": [8, 43] } },
+      { "inv_grid@rs.inv_grid":     { "offset": [7, 54] } },
+      { "hotbar_grid@rs.hotbar_grid": { "offset": [7, 112] } },
+      { "take_progress@common.inventory_take_progress_icon_button": {} }
+    ]
+  },
+
+  "storage_content@rs.importer_content": {
+    "controls": [
+      {
+        "title@rs.title_label": { "text": "tile.rs:external_storage.name" }
+      },
+      { "f0@rs.slot": { "$index": 0, "offset": [7, 19] } },
+      { "f1@rs.slot": { "$index": 1, "offset": [25, 19] } },
+      { "f2@rs.slot": { "$index": 2, "offset": [43, 19] } },
+      { "f3@rs.slot": { "$index": 3, "offset": [61, 19] } },
+      { "f4@rs.slot": { "$index": 4, "offset": [79, 19] } },
+      { "f5@rs.slot": { "$index": 5, "offset": [97, 19] } },
+      { "f6@rs.slot": { "$index": 6, "offset": [115, 19] } },
+      { "f7@rs.slot": { "$index": 7, "offset": [133, 19] } },
+      { "f8@rs.slot": { "$index": 8, "offset": [151, 19] } },
+      { "up0@rs.slot": { "$index": 9,  "offset": [186, 5] } },
+      { "up1@rs.slot": { "$index": 10, "offset": [186, 23] } },
+      { "up2@rs.slot": { "$index": 11, "offset": [186, 41] } },
+      { "up3@rs.slot": { "$index": 12, "offset": [186, 59] } },
+      { "filter@rs.side_slot":   { "$index": 13, "offset": [-20, 19] } },
+      { "mode@rs.side_slot":     { "$index": 14, "offset": [-20, 39] } },
+      { "enabled@rs.side_slot":  { "$index": 15, "offset": [-20, 59] } },
+      { "redstone@rs.side_slot": { "$index": 16, "offset": [-20, 79] } },
+      { "info@rs.side_slot":     { "$index": 17, "offset": [-20, 99] } },
+      { "inv_label@rs.inv_label":   { "offset": [8, 43] } },
+      { "inv_grid@rs.inv_grid":     { "offset": [7, 54] } },
+      { "hotbar_grid@rs.hotbar_grid": { "offset": [7, 112] } },
+      { "take_progress@common.inventory_take_progress_icon_button": {} }
+    ]
+  },
+
+  // -----------------------------------------------------------------------
+  // Fluid Importer / Exporter — generic_filter_small (176x137).
+  //   filter0 (7,19) | upgrades 1-4 (in spare row wells)
+  //   enabled5 redstone6 info7 -> left edge
+  // -----------------------------------------------------------------------
+  "fluid_io_screen@rs.screen_base": {
+    "$content_ref": "rs.fluid_io_content",
+    "$panel_size": [176, 137],
+    "$bg_texture": "textures/refinedstorage/gui/generic_filter_small"
+  },
+
+  "fluid_io_content": {
+    "type": "panel",
+    "size": ["100%", "100%"],
+    "controls": [
+      {
+        "title@rs.title_label": { "text": "tile.rs:fluid_importer.name" }
+      },
+      { "filter@rs.slot": { "$index": 0, "offset": [7, 19] } },
+      { "up0@rs.slot":    { "$index": 1, "offset": [25, 19] } },
+      { "up1@rs.slot":    { "$index": 2, "offset": [43, 19] } },
+      { "up2@rs.slot":    { "$index": 3, "offset": [61, 19] } },
+      { "up3@rs.slot":    { "$index": 4, "offset": [79, 19] } },
+      { "enabled@rs.side_slot":  { "$index": 5, "offset": [-20, 19] } },
+      { "redstone@rs.side_slot": { "$index": 6, "offset": [-20, 39] } },
+      { "info@rs.side_slot":     { "$index": 7, "offset": [-20, 59] } },
+      { "inv_label@rs.inv_label":   { "offset": [8, 43] } },
+      { "inv_grid@rs.inv_grid":     { "offset": [7, 54] } },
+      { "hotbar_grid@rs.hotbar_grid": { "offset": [7, 112] } },
+      { "take_progress@common.inventory_take_progress_icon_button": {} }
+    ]
+  },
+
+  // -----------------------------------------------------------------------
+  // RS Furnace — generic_filter (210x137) chrome.
+  //   input0 fuel1 output2 flame3 progress4 | enabled5 redstone6 info7
+  //   upgrades 8-11 (right col)
+  // -----------------------------------------------------------------------
+  "furnace_screen@rs.screen_base": {
     "$content_ref": "rs.furnace_content",
-    "$root_panel_size": [198, 232]
+    "$panel_size": [210, 137],
+    "$bg_texture": "textures/refinedstorage/gui/generic_filter"
   },
 
-  "furnace_content@fluffyalien_energisticscore:common_v2.content_template": {
+  "furnace_content": {
+    "type": "panel",
+    "size": ["100%", "100%"],
     "controls": [
       {
-        "title@fluffyalien_energisticscore:common_v2.container_title": {
-          "text": "tile.rs:furnace.name"
-        }
+        "title@rs.title_label": { "text": "tile.rs:furnace.name" }
       },
-      { "input@fluffyalien_energisticscore:common_v2.container_slot_item":      { "$index": 0,  "offset": [56, 24] } },
-      { "fuel@fluffyalien_energisticscore:common_v2.container_slot_item":       { "$index": 1,  "offset": [56, 60] } },
-      { "output@fluffyalien_energisticscore:common_v2.container_slot_item":     { "$index": 2,  "offset": [114, 43] } },
-      { "flame@fluffyalien_energisticscore:common_v2.container_slot_item":      { "$index": 3,  "offset": [57, 42] } },
-      { "progress@fluffyalien_energisticscore:common_v2.container_slot_item":   { "$index": 4,  "offset": [80, 43] } },
-      { "enabled@fluffyalien_energisticscore:common_v2.container_slot_item":    { "$index": 5,  "offset": [10, 86] } },
-      { "redstone@fluffyalien_energisticscore:common_v2.container_slot_item":   { "$index": 6,  "offset": [28, 86] } },
-      { "info@fluffyalien_energisticscore:common_v2.container_slot_item":       { "$index": 7,  "offset": [46, 86] } },
-      { "up0@fluffyalien_energisticscore:common_v2.container_slot_item":        { "$index": 8,  "offset": [170, 24] } },
-      { "up1@fluffyalien_energisticscore:common_v2.container_slot_item":        { "$index": 9,  "offset": [170, 42] } },
-      { "up2@fluffyalien_energisticscore:common_v2.container_slot_item":        { "$index": 10, "offset": [170, 60] } },
-      { "up3@fluffyalien_energisticscore:common_v2.container_slot_item":        { "$index": 11, "offset": [170, 78] } }
+      { "input@rs.slot":    { "$index": 0, "offset": [7, 19] } },
+      { "fuel@rs.slot":     { "$index": 1, "offset": [25, 19] } },
+      { "flame@rs.slot":    { "$index": 3, "offset": [43, 19] } },
+      { "progress@rs.slot": { "$index": 4, "offset": [61, 19] } },
+      { "output@rs.slot":   { "$index": 2, "offset": [97, 19] } },
+      { "up0@rs.slot": { "$index": 8,  "offset": [186, 5] } },
+      { "up1@rs.slot": { "$index": 9,  "offset": [186, 23] } },
+      { "up2@rs.slot": { "$index": 10, "offset": [186, 41] } },
+      { "up3@rs.slot": { "$index": 11, "offset": [186, 59] } },
+      { "enabled@rs.side_slot":  { "$index": 5, "offset": [-20, 19] } },
+      { "redstone@rs.side_slot": { "$index": 6, "offset": [-20, 39] } },
+      { "info@rs.side_slot":     { "$index": 7, "offset": [-20, 59] } },
+      { "inv_label@rs.inv_label":   { "offset": [8, 43] } },
+      { "inv_grid@rs.inv_grid":     { "offset": [7, 54] } },
+      { "hotbar_grid@rs.hotbar_grid": { "offset": [7, 112] } },
+      { "take_progress@common.inventory_take_progress_icon_button": {} }
     ]
   },
 
   // -----------------------------------------------------------------------
-  // RS Smithing Table — template + base + addition -> result.
-  //   work: 0 template, 1 base, 2 addition, 3 result | icons: 4 progress
-  //   controls: 5 enabled, 6 redstone, 7 info | upgrades: 8-11
+  // RS Smithing Table — generic_filter (210x137).
+  //   template0 base1 addition2 result3 progress4 | enabled5 redstone6 info7
+  //   upgrades 8-11
   // -----------------------------------------------------------------------
-  "smithing_screen@fluffyalien_energisticscore:common_v2.screen_template": {
+  "smithing_screen@rs.screen_base": {
     "$content_ref": "rs.smithing_content",
-    "$root_panel_size": [198, 232]
+    "$panel_size": [210, 137],
+    "$bg_texture": "textures/refinedstorage/gui/generic_filter"
   },
 
-  "smithing_content@fluffyalien_energisticscore:common_v2.content_template": {
+  "smithing_content": {
+    "type": "panel",
+    "size": ["100%", "100%"],
     "controls": [
       {
-        "title@fluffyalien_energisticscore:common_v2.container_title": {
-          "text": "tile.rs:smithing_table.name"
-        }
+        "title@rs.title_label": { "text": "tile.rs:smithing_table.name" }
       },
-      { "template@fluffyalien_energisticscore:common_v2.container_slot_item":   { "$index": 0, "offset": [24, 44] } },
-      { "base@fluffyalien_energisticscore:common_v2.container_slot_item":       { "$index": 1, "offset": [42, 44] } },
-      { "addition@fluffyalien_energisticscore:common_v2.container_slot_item":   { "$index": 2, "offset": [60, 44] } },
-      { "result@fluffyalien_energisticscore:common_v2.container_slot_item":     { "$index": 3, "offset": [116, 44] } },
-      { "progress@fluffyalien_energisticscore:common_v2.container_slot_item":   { "$index": 4, "offset": [86, 45] } },
-      { "enabled@fluffyalien_energisticscore:common_v2.container_slot_item":    { "$index": 5, "offset": [10, 86] } },
-      { "redstone@fluffyalien_energisticscore:common_v2.container_slot_item":   { "$index": 6, "offset": [28, 86] } },
-      { "info@fluffyalien_energisticscore:common_v2.container_slot_item":       { "$index": 7, "offset": [46, 86] } },
-      { "up0@fluffyalien_energisticscore:common_v2.container_slot_item":        { "$index": 8,  "offset": [170, 24] } },
-      { "up1@fluffyalien_energisticscore:common_v2.container_slot_item":        { "$index": 9,  "offset": [170, 42] } },
-      { "up2@fluffyalien_energisticscore:common_v2.container_slot_item":        { "$index": 10, "offset": [170, 60] } },
-      { "up3@fluffyalien_energisticscore:common_v2.container_slot_item":        { "$index": 11, "offset": [170, 78] } }
+      { "template@rs.slot": { "$index": 0, "offset": [7, 19] } },
+      { "base@rs.slot":     { "$index": 1, "offset": [25, 19] } },
+      { "addition@rs.slot": { "$index": 2, "offset": [43, 19] } },
+      { "progress@rs.slot": { "$index": 4, "offset": [61, 19] } },
+      { "result@rs.slot":   { "$index": 3, "offset": [97, 19] } },
+      { "up0@rs.slot": { "$index": 8,  "offset": [186, 5] } },
+      { "up1@rs.slot": { "$index": 9,  "offset": [186, 23] } },
+      { "up2@rs.slot": { "$index": 10, "offset": [186, 41] } },
+      { "up3@rs.slot": { "$index": 11, "offset": [186, 59] } },
+      { "enabled@rs.side_slot":  { "$index": 5, "offset": [-20, 19] } },
+      { "redstone@rs.side_slot": { "$index": 6, "offset": [-20, 39] } },
+      { "info@rs.side_slot":     { "$index": 7, "offset": [-20, 59] } },
+      { "inv_label@rs.inv_label":   { "offset": [8, 43] } },
+      { "inv_grid@rs.inv_grid":     { "offset": [7, 54] } },
+      { "hotbar_grid@rs.hotbar_grid": { "offset": [7, 112] } },
+      { "take_progress@common.inventory_take_progress_icon_button": {} }
     ]
   },
 
   // -----------------------------------------------------------------------
-  // RS Anvil — item + material -> repaired result.
-  //   work: 0 item, 1 material, 2 result | icons: 3 progress
-  //   controls: 4 enabled, 5 redstone, 6 info | upgrades: 7-10
+  // RS Anvil — generic_filter (210x137).
+  //   item0 material1 result2 progress3 | enabled4 redstone5 info6
+  //   upgrades 7-10
   // -----------------------------------------------------------------------
-  "anvil_screen@fluffyalien_energisticscore:common_v2.screen_template": {
+  "anvil_screen@rs.screen_base": {
     "$content_ref": "rs.anvil_content",
-    "$root_panel_size": [198, 232]
+    "$panel_size": [210, 137],
+    "$bg_texture": "textures/refinedstorage/gui/generic_filter"
   },
 
-  "anvil_content@fluffyalien_energisticscore:common_v2.content_template": {
+  "anvil_content": {
+    "type": "panel",
+    "size": ["100%", "100%"],
     "controls": [
       {
-        "title@fluffyalien_energisticscore:common_v2.container_title": {
-          "text": "tile.rs:anvil.name"
-        }
+        "title@rs.title_label": { "text": "tile.rs:anvil.name" }
       },
-      { "item@fluffyalien_energisticscore:common_v2.container_slot_item":       { "$index": 0, "offset": [30, 44] } },
-      { "material@fluffyalien_energisticscore:common_v2.container_slot_item":   { "$index": 1, "offset": [64, 44] } },
-      { "result@fluffyalien_energisticscore:common_v2.container_slot_item":     { "$index": 2, "offset": [118, 44] } },
-      { "progress@fluffyalien_energisticscore:common_v2.container_slot_item":   { "$index": 3, "offset": [92, 45] } },
-      { "enabled@fluffyalien_energisticscore:common_v2.container_slot_item":    { "$index": 4, "offset": [10, 86] } },
-      { "redstone@fluffyalien_energisticscore:common_v2.container_slot_item":   { "$index": 5, "offset": [28, 86] } },
-      { "info@fluffyalien_energisticscore:common_v2.container_slot_item":       { "$index": 6, "offset": [46, 86] } },
-      { "up0@fluffyalien_energisticscore:common_v2.container_slot_item":        { "$index": 7,  "offset": [170, 24] } },
-      { "up1@fluffyalien_energisticscore:common_v2.container_slot_item":        { "$index": 8,  "offset": [170, 42] } },
-      { "up2@fluffyalien_energisticscore:common_v2.container_slot_item":        { "$index": 9,  "offset": [170, 60] } },
-      { "up3@fluffyalien_energisticscore:common_v2.container_slot_item":        { "$index": 10, "offset": [170, 78] } }
+      { "item@rs.slot":     { "$index": 0, "offset": [7, 19] } },
+      { "material@rs.slot": { "$index": 1, "offset": [25, 19] } },
+      { "progress@rs.slot": { "$index": 3, "offset": [43, 19] } },
+      { "result@rs.slot":   { "$index": 2, "offset": [61, 19] } },
+      { "up0@rs.slot": { "$index": 7,  "offset": [186, 5] } },
+      { "up1@rs.slot": { "$index": 8,  "offset": [186, 23] } },
+      { "up2@rs.slot": { "$index": 9,  "offset": [186, 41] } },
+      { "up3@rs.slot": { "$index": 10, "offset": [186, 59] } },
+      { "enabled@rs.side_slot":  { "$index": 4, "offset": [-20, 19] } },
+      { "redstone@rs.side_slot": { "$index": 5, "offset": [-20, 39] } },
+      { "info@rs.side_slot":     { "$index": 6, "offset": [-20, 59] } },
+      { "inv_label@rs.inv_label":   { "offset": [8, 43] } },
+      { "inv_grid@rs.inv_grid":     { "offset": [7, 54] } },
+      { "hotbar_grid@rs.hotbar_grid": { "offset": [7, 112] } },
+      { "take_progress@common.inventory_take_progress_icon_button": {} }
     ]
   },
 
   // -----------------------------------------------------------------------
-  // RS Enchanting Table — item + lapis -> enchanted result.
-  //   work: 0 item, 1 lapis, 2 result | icons: 3 progress
-  //   controls: 4 enabled, 5 redstone, 6 info | upgrades: 7-10
+  // RS Enchanting Table — generic_filter (210x137).
+  //   item0 lapis1 result2 progress3 | enabled4 redstone5 info6
+  //   upgrades 7-10
   // -----------------------------------------------------------------------
-  "enchanting_screen@fluffyalien_energisticscore:common_v2.screen_template": {
+  "enchanting_screen@rs.screen_base": {
     "$content_ref": "rs.enchanting_content",
-    "$root_panel_size": [198, 232]
+    "$panel_size": [210, 137],
+    "$bg_texture": "textures/refinedstorage/gui/generic_filter"
   },
 
-  "enchanting_content@fluffyalien_energisticscore:common_v2.content_template": {
+  "enchanting_content": {
+    "type": "panel",
+    "size": ["100%", "100%"],
     "controls": [
       {
-        "title@fluffyalien_energisticscore:common_v2.container_title": {
-          "text": "tile.rs:enchanting_table.name"
-        }
+        "title@rs.title_label": { "text": "tile.rs:enchanting_table.name" }
       },
-      { "item@fluffyalien_energisticscore:common_v2.container_slot_item":       { "$index": 0, "offset": [34, 44] } },
-      { "lapis@fluffyalien_energisticscore:common_v2.container_slot_item":      { "$index": 1, "offset": [52, 44] } },
-      { "result@fluffyalien_energisticscore:common_v2.container_slot_item":     { "$index": 2, "offset": [118, 44] } },
-      { "progress@fluffyalien_energisticscore:common_v2.container_slot_item":   { "$index": 3, "offset": [92, 45] } },
-      { "enabled@fluffyalien_energisticscore:common_v2.container_slot_item":    { "$index": 4, "offset": [10, 86] } },
-      { "redstone@fluffyalien_energisticscore:common_v2.container_slot_item":   { "$index": 5, "offset": [28, 86] } },
-      { "info@fluffyalien_energisticscore:common_v2.container_slot_item":       { "$index": 6, "offset": [46, 86] } },
-      { "up0@fluffyalien_energisticscore:common_v2.container_slot_item":        { "$index": 7,  "offset": [170, 24] } },
-      { "up1@fluffyalien_energisticscore:common_v2.container_slot_item":        { "$index": 8,  "offset": [170, 42] } },
-      { "up2@fluffyalien_energisticscore:common_v2.container_slot_item":        { "$index": 9,  "offset": [170, 60] } },
-      { "up3@fluffyalien_energisticscore:common_v2.container_slot_item":        { "$index": 10, "offset": [170, 78] } }
+      { "item@rs.slot":     { "$index": 0, "offset": [7, 19] } },
+      { "lapis@rs.slot":    { "$index": 1, "offset": [25, 19] } },
+      { "progress@rs.slot": { "$index": 3, "offset": [43, 19] } },
+      { "result@rs.slot":   { "$index": 2, "offset": [61, 19] } },
+      { "up0@rs.slot": { "$index": 7,  "offset": [186, 5] } },
+      { "up1@rs.slot": { "$index": 8,  "offset": [186, 23] } },
+      { "up2@rs.slot": { "$index": 9,  "offset": [186, 41] } },
+      { "up3@rs.slot": { "$index": 10, "offset": [186, 59] } },
+      { "enabled@rs.side_slot":  { "$index": 4, "offset": [-20, 19] } },
+      { "redstone@rs.side_slot": { "$index": 5, "offset": [-20, 39] } },
+      { "info@rs.side_slot":     { "$index": 6, "offset": [-20, 59] } },
+      { "inv_label@rs.inv_label":   { "offset": [8, 43] } },
+      { "inv_grid@rs.inv_grid":     { "offset": [7, 54] } },
+      { "hotbar_grid@rs.hotbar_grid": { "offset": [7, 112] } },
+      { "take_progress@common.inventory_take_progress_icon_button": {} }
     ]
   }
 }
