@@ -88,11 +88,10 @@ def desat_tint(img, target, strength=1.0):
     return out
 
 
-def multiply_tint(img, target, gain=220):
-    """Desaturate to luminance, then multiply each channel by the target
-    color / gain — keeps the soil dark and dirt-like (the Java MA look),
-    preserving specks and furrow contrast instead of flattening to a
-    bright wash."""
+def multiply_tint(img, target, gain=200):
+    """Multiply every ORIGINAL pixel by the target color / gain — the brown
+    soil base survives so the block reads as vanilla farmland dyed a tier
+    color (Java MA look), not a flat recolor."""
     tr, tg, tb = _hex(target)
     out = img.copy().convert("RGBA")
     px = out.load()
@@ -101,11 +100,10 @@ def multiply_tint(img, target, gain=220):
             r, g, b, a = px[x, y]
             if a == 0:
                 continue
-            l = _lum((r, g, b))
             px[x, y] = (
-                min(255, int(l * tr / gain)),
-                min(255, int(l * tg / gain)),
-                min(255, int(l * tb / gain)),
+                min(255, int(r * tr / gain)),
+                min(255, int(g * tg / gain)),
+                min(255, int(b * tb / gain)),
                 a,
             )
     return out
