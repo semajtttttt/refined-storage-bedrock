@@ -338,8 +338,22 @@ def make_farmland_texture(name, top_hex):
                         int(b * (1 - strength) + tint[2] * strength), a)
             return out
 
+        def multiply_tint(img, gain=220):
+            out = img.convert("RGBA")
+            px = out.load()
+            for y in range(out.height):
+                for x in range(out.width):
+                    r, g, b, a = px[x, y]
+                    if a == 0:
+                        continue
+                    l = _lum((r, g, b))
+                    px[x, y] = (min(255, int(l * tr / gain)),
+                                min(255, int(l * tg / gain)),
+                                min(255, int(l * tb / gain)), a)
+            return out
+
         side = desat_tint(Image.open(dirt_p), 0.45)
-        top = desat_tint(Image.open(dry_p), 1.0)
+        top = multiply_tint(Image.open(dry_p))
         return side, top
     import random
     rnd = random.Random(name)

@@ -88,6 +88,29 @@ def desat_tint(img, target, strength=1.0):
     return out
 
 
+def multiply_tint(img, target, gain=220):
+    """Desaturate to luminance, then multiply each channel by the target
+    color / gain — keeps the soil dark and dirt-like (the Java MA look),
+    preserving specks and furrow contrast instead of flattening to a
+    bright wash."""
+    tr, tg, tb = _hex(target)
+    out = img.copy().convert("RGBA")
+    px = out.load()
+    for y in range(out.height):
+        for x in range(out.width):
+            r, g, b, a = px[x, y]
+            if a == 0:
+                continue
+            l = _lum((r, g, b))
+            px[x, y] = (
+                min(255, int(l * tr / gain)),
+                min(255, int(l * tg / gain)),
+                min(255, int(l * tb / gain)),
+                a,
+            )
+    return out
+
+
 def main():
     leaves = os.path.join(VANILLA, "leaves_oak.tga")
     dry = os.path.join(VANILLA, "farmland_dry.png")
@@ -104,7 +127,7 @@ def main():
     dry_im = Image.open(dry).convert("RGBA")
     dirt_im = Image.open(dirt).convert("RGBA")
     for t, color in TIER_TINTS.items():
-        desat_tint(dry_im, color).save(os.path.join(MA_BLOCKS, f"ma_{t}_farmland_top.png"))
+        multiply_tint(dry_im, color).save(os.path.join(MA_BLOCKS, f"ma_{t}_farmland_top.png"))
         desat_tint(dirt_im, color, strength=0.45).save(os.path.join(MA_BLOCKS, f"ma_{t}_farmland_side.png"))
     print(f"retinted {len(TIER_TINTS)} farmland tops+sides from farmland_dry/dirt")
 
