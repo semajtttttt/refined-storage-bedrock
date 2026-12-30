@@ -157,11 +157,16 @@ def crop_block_json(crop_id, texture_base):
 
 def farmland_json(farm_id, tex):
     """Tiered farmland: 15/16-height block (matches vanilla farmland),
-    tinted top face + dirt sides."""
+    striped top face + dirt sides, ma:moist hydration state like vanilla
+    dry/wet farmland."""
     return {
         "format_version": "1.21.50",
         "minecraft:block": {
-            "description": {"identifier": farm_id, "menu_category": {"category": "construction"}},
+            "description": {
+                "identifier": farm_id,
+                "menu_category": {"category": "construction"},
+                "states": {"ma:moist": [0, 1]},
+            },
             "components": {
                 "minecraft:display_name": f"tile.{farm_id}.name",
                 "minecraft:geometry": "geometry.ma_farmland",
@@ -169,11 +174,25 @@ def farmland_json(farm_id, tex):
                     "up": {"texture": f"{tex}_top", "render_method": "opaque"},
                     "*": {"texture": f"{tex}_side", "render_method": "opaque"},
                 },
+                "ma:farmland": {},
+                "minecraft:on_random_tick": {},
                 "minecraft:collision_box": {"origin": [-8, 0, -8], "size": [16, 15, 16]},
                 "minecraft:selection_box": {"origin": [-8, 0, -8], "size": [16, 15, 16]},
                 "minecraft:destructible_by_mining": {"seconds_to_destroy": 0.6},
                 "minecraft:destructible_by_explosion": {"explosion_resistance": 0.6},
             },
+            # moist=1 swaps the top face for the darker hydrated texture
+            "permutations": [
+                {
+                    "condition": "q.block_state('ma:moist') == 1",
+                    "components": {
+                        "minecraft:material_instances": {
+                            "up": {"texture": f"{tex}_top_moist", "render_method": "opaque"},
+                            "*": {"texture": f"{tex}_side", "render_method": "opaque"},
+                        },
+                    },
+                },
+            ],
         },
     }
 
@@ -302,10 +321,29 @@ def feature_rule(rule_id, feat_id, iterations, y_lo, y_hi):
     }
 
 
+def _stripe_top(tr, tg, tb, moist, seed=0):
+    """Java-MA-style tiered farmland top: diagonal two-tone stripes in the
+    tier color. `moist` darkens everything like hydrated vanilla soil."""
+    import random
+    rnd = random.Random(seed)
+    damp = 0.6 if moist else 1.0
+    img = Image.new("RGBA", (16, 16))
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            f = 0.62 if ((x + y) % 8) < 3 else 1.0
+            f *= 1.0 + rnd.uniform(-0.05, 0.05)
+            px[x, y] = (min(255, int(tr * f * damp)),
+                        min(255, int(tg * f * damp)),
+                        min(255, int(tb * f * damp)), 255)
+    return img
+
+
 def make_farmland_texture(name, top_hex):
     """Farmland faces: brown dirt side + tier-tinted top."""
     """16x16 dirt face: brown noise; top face gets the tier color seeded in
     like moisture-darkened, tinted soil."""
+    tr0, tg0, tb0 = _hex(top_hex)
     # Prefer real vanilla art when available: farmland_dry.png desaturated +
     # tier-tinted for the top, dirt.png lightly tinted for the side — same
     # treatment as tools/gen_vanilla_tints.py.
@@ -352,8 +390,7 @@ def make_farmland_texture(name, top_hex):
             return out
 
         side = desat_tint(Image.open(dirt_p), 0.45)
-        top = multiply_tint(Image.open(dry_p))
-        return side, top
+        return side, _stripe_top(tr, tg, tb, False), _stripe_top(tr, tg, tb, True)
     import random
     rnd = random.Random(name)
     side = Image.new("RGBA", (16, 16))
@@ -376,7 +413,8 @@ def make_farmland_texture(name, top_hex):
                 min(255, int((tb * 0.55 + 38 * 0.45) * f + 18)),
                 255,
             )
-    return side, top
+    moist = top.point(lambda v: int(v * 0.6)) if hasattr(top, "point") else top
+    return side, top, _stripe_top(tr, tg, tb, True)
 
 
 def make_shard_texture():
@@ -453,11 +491,13 @@ def main():
 
     for tier, color in TIERS:
         write_json(os.path.join(BP, "blocks", f"{tier}_farmland.json"), farmland_json(f"ma:{tier}_farmland", f"ma_{tier}_farmland"))
-        side, top = make_farmland_texture(f"ma_{tier}_farmland", color)
+        side, top, top_moist = make_farmland_texture(f"ma_{tier}_farmland", color)
         side.save(os.path.join(blk_dir, f"ma_{tier}_farmland_side.png"))
         top.save(os.path.join(blk_dir, f"ma_{tier}_farmland_top.png"))
+        top_moist.save(os.path.join(blk_dir, f"ma_{tier}_farmland_top_moist.png"))
         terrain[f"ma_{tier}_farmland_side"] = {"textures": f"textures/blocks/ma_{tier}_farmland_side"}
         terrain[f"ma_{tier}_farmland_top"] = {"textures": f"textures/blocks/ma_{tier}_farmland_top"}
+        terrain[f"ma_{tier}_farmland_top_moist"] = {"textures": f"textures/blocks/ma_{tier}_farmland_top_moist"}
         lang[f"tile.ma:{tier}_farmland.name"] = f"{tier.capitalize()} Farmland"
 
     # ---------- tiered inferium seeds + crops ----------

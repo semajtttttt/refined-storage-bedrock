@@ -88,6 +88,31 @@ def desat_tint(img, target, strength=1.0):
     return out
 
 
+def make_farmland_stripe(hex_color, moist=False, seed=0):
+    """Java-MA-style tiered farmland top: diagonal two-tone stripes in the
+    tier color, not tinted till rows. `moist` darkens the whole face like
+    vanilla hydrated farmland. Returns a 16x16 RGBA image."""
+    import random
+    rnd = random.Random(seed)
+    tr, tg, tb = _hex(hex_color)
+    damp = 0.6 if moist else 1.0
+    img = Image.new("RGBA", (16, 16))
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            # 45-degree diagonal bands, 8px period, 3px wide
+            stripe = ((x + y) % 8) < 3
+            f = 0.62 if stripe else 1.0
+            f *= 1.0 + rnd.uniform(-0.05, 0.05)
+            px[x, y] = (
+                min(255, int(tr * f * damp)),
+                min(255, int(tg * f * damp)),
+                min(255, int(tb * f * damp)),
+                255,
+            )
+    return img
+
+
 def multiply_tint(img, target, gain=200):
     """Multiply every ORIGINAL pixel by the target color / gain — the brown
     soil base survives so the block reads as vanilla farmland dyed a tier
@@ -122,12 +147,12 @@ def main():
         desat_tint(oak, color).save(os.path.join(ORCHARD_BLOCKS, f"orchard_leaves_{t}.png"))
     print(f"retinted {len(TREE_TINTS)} orchard leaves from leaves_oak.tga")
 
-    dry_im = Image.open(dry).convert("RGBA")
     dirt_im = Image.open(dirt).convert("RGBA")
     for t, color in TIER_TINTS.items():
-        multiply_tint(dry_im, color).save(os.path.join(MA_BLOCKS, f"ma_{t}_farmland_top.png"))
+        make_farmland_stripe(color).save(os.path.join(MA_BLOCKS, f"ma_{t}_farmland_top.png"))
+        make_farmland_stripe(color, moist=True).save(os.path.join(MA_BLOCKS, f"ma_{t}_farmland_top_moist.png"))
         desat_tint(dirt_im, color, strength=0.45).save(os.path.join(MA_BLOCKS, f"ma_{t}_farmland_side.png"))
-    print(f"retinted {len(TIER_TINTS)} farmland tops+sides from farmland_dry/dirt")
+    print(f"generated {len(TIER_TINTS)} striped farmland tops (dry+moist) + sides")
 
 
 if __name__ == "__main__":

@@ -2405,6 +2405,21 @@
     },
     "ma_bonsai_ma_inferium_t5": {
       "textures": "textures/blocks/ma_bonsai_ma_inferium_t5"
+    },
+    "ma_inferium_farmland_top_moist": {
+      "textures": "textures/blocks/ma_inferium_farmland_top_moist"
+    },
+    "ma_prudentium_farmland_top_moist": {
+      "textures": "textures/blocks/ma_prudentium_farmland_top_moist"
+    },
+    "ma_tertium_farmland_top_moist": {
+      "textures": "textures/blocks/ma_tertium_farmland_top_moist"
+    },
+    "ma_imperium_farmland_top_moist": {
+      "textures": "textures/blocks/ma_imperium_farmland_top_moist"
+    },
+    "ma_supremium_farmland_top_moist": {
+      "textures": "textures/blocks/ma_supremium_farmland_top_moist"
     }
   }
 }

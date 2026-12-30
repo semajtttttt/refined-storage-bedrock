@@ -5,6 +5,12 @@
       "identifier": "ma:inferium_farmland",
       "menu_category": {
         "category": "construction"
+      },
+      "states": {
+        "ma:moist": [
+          0,
+          1
+        ]
       }
     },
     "components": {
@@ -20,12 +26,8 @@
           "render_method": "opaque"
         }
       },
-      "minecraft:destructible_by_mining": {
-        "seconds_to_destroy": 0.6
-      },
-      "minecraft:destructible_by_explosion": {
-        "explosion_resistance": 0.6
-      },
+      "ma:farmland": {},
+      "minecraft:on_random_tick": {},
       "minecraft:collision_box": {
         "origin": [
           -8,
@@ -49,7 +51,30 @@
           15,
           16
         ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.6
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 0.6
       }
-    }
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('ma:moist') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "up": {
+              "texture": "ma_inferium_farmland_top_moist",
+              "render_method": "opaque"
+            },
+            "*": {
+              "texture": "ma_inferium_farmland_side",
+              "render_method": "opaque"
+            }
+          }
+        }
+      }
+    ]
   }
 }

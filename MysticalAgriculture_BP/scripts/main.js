@@ -679,15 +679,45 @@ const ORCHARD_SAPLING_COMPONENT = {
   },
 };
 
+// Tiered farmland hydration: on random ticks, the block is "moist" when any
+// water sits within 4 blocks horizontally at the same level or one above —
+// the same rule vanilla farmland uses. Toggles the ma:moist permutation
+// (dry striped top <-> dark hydrated top).
+const FARMLAND_COMPONENT = {
+  onRandomTick(e) {
+    try {
+      const b = e.block, p = b.location, dim = b.dimension;
+      let wet = false;
+      outer:
+      for (let dx = -4; dx <= 4; dx++) {
+        for (let dz = -4; dz <= 4; dz++) {
+          for (let dy = 0; dy <= 1; dy++) {
+            const t = getB(dim, p.x + dx, p.y + dy, p.z + dz);
+            if (t && (t.typeId === "minecraft:water" || t.typeId === "minecraft:flowing_water")) { wet = true; break outer; }
+          }
+        }
+      }
+      const cur = Number(b.permutation.getState("ma:moist")) || 0;
+      const want = wet ? 1 : 0;
+      if (cur !== want) {
+        const perm = b.permutation.withState("ma:moist", want);
+        if (perm.getState("ma:moist") === want) b.setPermutation(perm);
+      }
+    } catch (err) {}
+  },
+};
+
 // Custom block components register at startup (@minecraft/server 2.x).
 if (system.beforeEvents && system.beforeEvents.startup) {
   system.beforeEvents.startup.subscribe((event) => {
     try { event.blockComponentRegistry.registerCustomComponent("ma:bonsai", BONSAI_COMPONENT); } catch (e) {}
     try { event.blockComponentRegistry.registerCustomComponent("ma:orchard_sapling", ORCHARD_SAPLING_COMPONENT); } catch (e) {}
+    try { event.blockComponentRegistry.registerCustomComponent("ma:farmland", FARMLAND_COMPONENT); } catch (e) {}
   });
 } else if (world.beforeEvents && world.beforeEvents.worldInitialize) {
   world.beforeEvents.worldInitialize.subscribe((event) => {
     try { event.blockComponentRegistry.registerCustomComponent("ma:bonsai", BONSAI_COMPONENT); } catch (e) {}
     try { event.blockComponentRegistry.registerCustomComponent("ma:orchard_sapling", ORCHARD_SAPLING_COMPONENT); } catch (e) {}
+    try { event.blockComponentRegistry.registerCustomComponent("ma:farmland", FARMLAND_COMPONENT); } catch (e) {}
   });
 }
