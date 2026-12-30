@@ -303,6 +303,41 @@ def make_farmland_texture(name, top_hex):
     """Farmland faces: brown dirt side + tier-tinted top."""
     """16x16 dirt face: brown noise; top face gets the tier color seeded in
     like moisture-darkened, tinted soil."""
+    # Prefer real vanilla art when available: farmland_dry.png desaturated +
+    # tier-tinted for the top, dirt.png lightly tinted for the side — same
+    # treatment as tools/gen_vanilla_tints.py.
+    vanilla = os.path.join(
+        os.environ.get(
+            "VANILLA_BLOCKS",
+            "/var/home/jtaylor91/Games/mcpelauncher/data/mcpelauncher/versions/"
+            "1.26.44.3/assets/assets/resource_packs/vanilla/textures/blocks",
+        ),
+    )
+    dry_p, dirt_p = os.path.join(vanilla, "farmland_dry.png"), os.path.join(vanilla, "dirt.png")
+    if os.path.exists(dry_p) and os.path.exists(dirt_p):
+        tr, tg, tb = _hex(top_hex)
+
+        def desat_tint(img, strength):
+            out = img.convert("RGBA")
+            px = out.load()
+            for y in range(out.height):
+                for x in range(out.width):
+                    r, g, b, a = px[x, y]
+                    if a == 0:
+                        continue
+                    k = _lum((r, g, b)) / 170.0
+                    tint = (min(255, int(tr * k + 12)),
+                            min(255, int(tg * k + 12)),
+                            min(255, int(tb * k + 12)))
+                    px[x, y] = (
+                        int(r * (1 - strength) + tint[0] * strength),
+                        int(g * (1 - strength) + tint[1] * strength),
+                        int(b * (1 - strength) + tint[2] * strength), a)
+            return out
+
+        side = desat_tint(Image.open(dirt_p), 0.45)
+        top = desat_tint(Image.open(dry_p), 1.0)
+        return side, top
     import random
     rnd = random.Random(name)
     side = Image.new("RGBA", (16, 16))

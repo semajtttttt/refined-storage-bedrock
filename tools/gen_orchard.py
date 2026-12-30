@@ -300,6 +300,19 @@ def main():
 
     load = lambda p: Image.open(p).convert("RGBA")
     base_sapling = load(os.path.join(blk_dir, "orchard_sapling_iron.png"))
+    # Leaf art prefers the real vanilla oak texture (desaturated + tinted per
+    # tree, alpha holes kept) — see tools/gen_vanilla_tints.py. Falls back to
+    # the procedural iron-leaf base + punched holes when vanilla assets are
+    # absent.
+    vanilla_oak = os.path.join(
+        os.environ.get(
+            "VANILLA_BLOCKS",
+            "/var/home/jtaylor91/Games/mcpelauncher/data/mcpelauncher/versions/"
+            "1.26.44.3/assets/assets/resource_packs/vanilla/textures/blocks",
+        ),
+        "leaves_oak.tga",
+    )
+    vanilla_leaves = load(vanilla_oak) if os.path.exists(vanilla_oak) else None
     base_leaves = load(os.path.join(blk_dir, "orchard_leaves_iron.png"))
     base_acorn = load(os.path.join(item_dir, "orchard_iron_acorn.png"))
     base_resin = load(os.path.join(item_dir, "orchard_iron_resin.png"))
@@ -329,7 +342,8 @@ def main():
                    shapeless(f"{t}_sapling_acorn", ["minecraft:oak_sapling"] + [f"orchard:{t}_acorn"] * 8, f"orchard:{t}_sapling"))
         # textures
         make_sapling(color, seed=t).save(os.path.join(blk_dir, f"orchard_sapling_{t}.png"))
-        punch_holes(tint_lum(base_leaves, color), 0.42, t).save(os.path.join(blk_dir, f"orchard_leaves_{t}.png"))
+        leaves_img = tint_lum(vanilla_leaves, color) if vanilla_leaves is not None else punch_holes(tint_lum(base_leaves, color), 0.42, t)
+        leaves_img.save(os.path.join(blk_dir, f"orchard_leaves_{t}.png"))
         tint_lum(base_acorn, color).save(os.path.join(item_dir, f"orchard_{t}_acorn.png"))
         tint_lum(base_resin, color).save(os.path.join(item_dir, f"orchard_{t}_resin.png"))
         make_amber(color).save(os.path.join(item_dir, f"orchard_{t}_amber.png"))
