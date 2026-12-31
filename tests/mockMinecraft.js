@@ -270,7 +270,16 @@ export class MockDimension {
   /** Spawn by type id (auto container) or adopt a prebuilt entity. */
   spawnEntity(entityOrType, loc = null) {
     if (typeof entityOrType === "string") {
-      const size = entityOrType === "rs:disk_drive_ui" ? 9 : 54;
+      const size =
+        entityOrType === "rs:grid_ui" ||
+        entityOrType === "rs:fluid_grid_ui" ||
+        entityOrType === "rs:crafting_grid_ui" ||
+        entityOrType === "rs:manager_ui" ||
+        entityOrType === "rs:monitor_ui"
+          ? 255
+          : entityOrType === "rs:disk_drive_ui"
+            ? 9
+            : 54;
       const e = new MockEntity(entityOrType, loc || { x: 0, y: 0, z: 0 }, new MockContainer(size));
       this.entities.push(e);
       return e;

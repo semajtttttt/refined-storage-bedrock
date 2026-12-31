@@ -53,7 +53,12 @@ function makeEngine(env) {
 }
 
 function makeTerminal(dim, pos, entityType) {
-  const size = entityType === "rs:crafting_grid_ui" || entityType === "rs:pattern_terminal_ui" ? 104 : 64;
+  const size =
+    entityType === "rs:grid_ui" || entityType === "rs:fluid_grid_ui" || entityType === "rs:crafting_grid_ui"
+      ? 255
+      : entityType === "rs:pattern_terminal_ui" || entityType === "rs:pattern_ui"
+        ? 108
+        : 64;
   const e = new MockEntity(entityType, { x: pos.x + 0.5, y: pos.y + 0.5, z: pos.z + 0.5 }, new MockContainer(size));
   dim.entities.push(e);
   return e;
@@ -200,19 +205,19 @@ test("LiveContainerEngine: crafting grid crafts and auto-refills from network", 
   // cursor must already be busy during the scan before items appear.
   player.cursorInventory.item = new MockItemStack("minecraft:stick", 1);
   engine.scanEntity(entity, dim);
-  // matrix slots are 81..89, output 90
+  // matrix slots are 234..242, output 243
   const ring = [0, 1, 2, 3, 5, 6, 7, 8];
-  for (const i of ring) c.setItem(81 + i, new MockItemStack("rs:quartz_enriched_iron", 1));
-  c.setItem(85, new MockItemStack("minecraft:stone", 1));
+  for (const i of ring) c.setItem(234 + i, new MockItemStack("rs:quartz_enriched_iron", 1));
+  c.setItem(238, new MockItemStack("minecraft:stone", 1));
   engine.scanEntity(entity, dim);
   player.cursorInventory.clear();
-  assert.equal(c.getItem(90)?.typeId, "rs:machine_casing");
+  assert.equal(c.getItem(243)?.typeId, "rs:machine_casing");
 
   // Take output -> consume + auto-refill from network
-  player.cursorInventory.item = c.getItem(90);
-  c.setItem(90, undefined);
+  player.cursorInventory.item = c.getItem(243);
+  c.setItem(243, undefined);
   engine.scanEntity(entity, dim);
-  assert.equal(c.getItem(90)?.typeId, "rs:machine_casing");
+  assert.equal(c.getItem(243)?.typeId, "rs:machine_casing");
   const iron = networkManager.listItems(net, dim).find((e) => e.item.typeId === "rs:quartz_enriched_iron");
   assert.equal(iron?.count, 12);
 });
@@ -267,7 +272,7 @@ test("LiveContainerEngine: recipe-book icons fill the matrix and never reach the
   engine.scanEntity(entity, dim);
 
   let iconSlot = -1;
-  for (let s = 0; s < 81; s++) {
+  for (let s = 0; s < 234; s++) {
     if (c.getItem(s)?.typeId === "rs:machine_casing") { iconSlot = s; break; }
   }
   assert.ok(iconSlot >= 0, "recipe book should offer machine_casing from network items");
@@ -281,8 +286,8 @@ test("LiveContainerEngine: recipe-book icons fill the matrix and never reach the
   c.setItem(iconSlot, undefined);
   engine.scanEntity(entity, dim);
   assert.equal(player.cursorInventory.item, undefined, "recipe icon must be cleared from cursor");
-  assert.equal(c.getItem(85)?.typeId, "minecraft:stone", "matrix center filled from recipe");
-  assert.equal(c.getItem(81)?.typeId, "rs:quartz_enriched_iron", "matrix ring filled from recipe");
+  assert.equal(c.getItem(238)?.typeId, "minecraft:stone", "matrix center filled from recipe");
+  assert.equal(c.getItem(234)?.typeId, "rs:quartz_enriched_iron", "matrix ring filled from recipe");
 });
 
 test("LiveContainerEngine: unmaterializable recipe outputs are hidden from the book", () => {
@@ -332,7 +337,7 @@ test("LiveContainerEngine: unmaterializable recipe outputs are hidden from the b
     !(rt.selectEntries || []).some((e) => e.recipe?.outputTypeId === "rs:machine_casing"),
     "unmaterializable recipe must not be listed"
   );
-  for (let s = 0; s < 81; s++) {
+  for (let s = 0; s < 234; s++) {
     assert.ok(
       c.getItem(s)?.typeId !== "rs:machine_casing" && c.getItem(s)?.typeId !== "rs:ui_craft_arrow",
       `slot ${s} should not hold a dead icon`

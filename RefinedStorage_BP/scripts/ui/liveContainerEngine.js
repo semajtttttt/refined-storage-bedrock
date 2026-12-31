@@ -288,6 +288,9 @@ const ALL_UI_ITEM_IDS = new Set(Object.values(UI_ITEMS));
 // Hidden marker placed as the first lore line of every display stack. The
 // format codes render no visible text, but we can read it back via getLore().
 const DISPLAY_MARKER = "§r§s§r";
+
+// tatuto's amount_label encoding: amt padStart(6,'a') + '~' + flag + '§r'.
+const LABEL_RE = /^[a-zA-Z0-9.]{6}~[ncxy]§r/;
 const ENGINE_LORE_PREFIX = "§8RS: ";
 const CUSTOM_RECIPES_KEY = "rs:custom_recipes";
 const STATE_PREFIX = "rs:uistate:";
@@ -311,53 +314,52 @@ function storageRange(start, end) {
 // grow to a full 9x6 page (slots 0-53) without reindexing the matrix/output
 // region that crafting & pattern screens share at 27-40.
 const CTRL = {
-  prev: 81,
-  next: 82,
-  sortMode: 83,
-  sortDir: 84,
-  depositAll: 85,
-  takeAmount: 86,
-  search: 87,
-  recipeBook: 88,
-  craftRequests: 89,
+  prev: 234,
+  next: 235,
+  sortMode: 236,
+  sortDir: 237,
+  depositAll: 238,
+  takeAmount: 239,
+  search: 240,
+  recipeBook: 241,
+  craftRequests: 242,
 };
 
 const GRID_LAYOUT = {
   crafting: false,
   fluid: false,
-  storage: storageRange(0, 80), // 9x9 page
+  storage: storageRange(0, 233), // 26x9 scroll content (9-row viewport)
   matrix: [],
   output: -1,
   clear: -1,
   arrow: -1,
   controls: CTRL,
-  pageSize: 81,
+  pageSize: 234,
 };
 
 const FLUID_LAYOUT = { ...GRID_LAYOUT, fluid: true };
 
-// Crafting/pattern screens keep their own control block ABOVE the 62-slot
-// grid control range: storage (0-53) + matrix (54-62) + output row (63-67)
-// + controls (68-76) in an 80-slot entity.
+// The crafting screen's control block sits above the 234-slot scroll
+// content: matrix (234-242) + output/clear (243-244) + controls (245-253).
 const CTRL_CRAFT = {
-  prev: 92,
-  next: 93,
-  sortMode: 94,
-  sortDir: 95,
-  depositAll: 96,
-  takeAmount: 97,
-  search: 98,
-  recipeBook: 99,
-  craftRequests: 100,
+  prev: 245,
+  next: 246,
+  sortMode: 247,
+  sortDir: 248,
+  depositAll: 249,
+  takeAmount: 250,
+  search: 251,
+  recipeBook: 252,
+  craftRequests: 253,
 };
 
 const CRAFTING_LAYOUT = {
   crafting: true,
   fluid: false,
-  storage: storageRange(0, 80), // 9x9 page
-  matrix: storageRange(81, 89),
-  output: 90,
-  clear: 91,
+  storage: storageRange(0, 233), // 26x9 scroll content
+  matrix: storageRange(234, 242),
+  output: 243,
+  clear: 244,
   arrow: -1,
   controls: CTRL_CRAFT,
   pageSize: 81,
@@ -369,6 +371,9 @@ const CRAFTING_LAYOUT = {
 const PATTERN_LAYOUT = {
   ...CRAFTING_LAYOUT,
   storage: storageRange(0, 53),
+  matrix: storageRange(81, 89),
+  output: 90,
+  clear: 91,
   pageSize: 54,
   patternSlot: 101, // blank rs:pattern items live here; encode writes back into it
   controls: { ...CTRL_CRAFT, encode: 102, encodeProc: 103 },
@@ -784,9 +789,19 @@ export class LiveContainerEngine {
     return lore.length > 0 && typeof lore[0] === "string" && lore[0].startsWith(DISPLAY_MARKER);
   }
 
-  /** Serialize an item for network storage, without any UI-only lore. */
+  /** Serialize an item for network storage, without any UI-only lore.
+      Also strips the amount_label nameTag prefix (LABEL_RE) — the encoding is
+      display-only and must never persist onto stored or taken items. */
   _serializeClean(item) {
-    return serializeItem(this._stripDisplayLore(item));
+    let it = this._stripDisplayLore(item);
+    if (it && typeof it.nameTag === "string" && LABEL_RE.test(it.nameTag)) {
+      if (it === item) it = it.clone();
+      // Flag 'n' remainder is just the pretty name — drop the whole tag;
+      // 'c'/'x'/'y' keep the remainder (the item's real custom name).
+      const rest = it.nameTag.replace(LABEL_RE, "");
+      it.nameTag = it.nameTag.charAt(7) === "n" ? undefined : rest;
+    }
+    return serializeItem(it);
   }
 
   /** Stable identity sig of the stack's stored form (null if it can't be
@@ -1279,6 +1294,24 @@ export class LiveContainerEngine {
     const inv = entity.getComponent("minecraft:inventory");
     const container = inv && inv.container;
     if (!container) return;
+
+    // Persisted grid entities spawned before the 255-slot scroll rework are
+    // undersized: drain (display items are skipped) and remove — the next
+    // interact respawns them at the new size.
+    if (
+      (entity.typeId === "rs:grid_ui" ||
+        entity.typeId === "rs:fluid_grid_ui" ||
+        entity.typeId === "rs:crafting_grid_ui") &&
+      container.size < 250
+    ) {
+      this._drainEntityToNetwork(entity, container, blockPos, dim);
+      try {
+        entity.remove();
+      } catch (e) {}
+      this.runtime.delete(entity.id);
+      this._log(`${entity.typeId} @ ${blockPos.x},${blockPos.y},${blockPos.z}: undersized container, rebuilt on next open`);
+      return;
+    }
 
     // Per-player instance: the entity belongs to one viewer. If the owner is
     // gone (offline or out of range) drain real contents and remove it; while
@@ -2655,6 +2688,14 @@ export class LiveContainerEngine {
       }
       const targetAmount = stack.amount;
       try {
+        // Encode the real total into the nameTag for the UI amount_label
+        // overlay — tatuto's protocol: amt padStart(6,'a') + '~' + flag +
+        // '§r' + name (flag 'c' preserves a stored custom name).
+        if (entry.count > 1) {
+          const flag = stack.nameTag ? "c" : "n";
+          const nm = stack.nameTag || prettyId(stack.typeId);
+          stack.nameTag = `${compactCount(entry.count).padStart(6, "a")}~${flag}§r${nm}`;
+        }
         const baseLore = typeof stack.getLore === "function" ? stack.getLore() || [] : [];
         stack.setLore([
           `${DISPLAY_MARKER}${targetSig}`,
@@ -2809,6 +2850,9 @@ export class LiveContainerEngine {
 
       try {
         const stack = new this.ItemStack(def.bucketItemId, 1);
+        if (entry.amountMb > 1000) {
+          stack.nameTag = `${compactCount(entry.amountMb).padStart(6, "a")}~n§r${def.name || prettyId(def.bucketItemId)}`;
+        }
         stack.setLore([
           `${DISPLAY_MARKER}${entry.fluidId}`,
           `${ENGINE_LORE_PREFIX}${compactCount(entry.amountMb)} mB in network`,

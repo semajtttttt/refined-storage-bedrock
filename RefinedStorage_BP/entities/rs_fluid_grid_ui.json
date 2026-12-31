@@ -10,7 +10,7 @@
     "components": {
       "minecraft:inventory": {
         "container_type": "container",
-        "inventory_size": 90
+        "inventory_size": 255
       },
       "minecraft:type_family": {
         "family": [
