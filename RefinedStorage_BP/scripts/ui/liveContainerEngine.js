@@ -19,7 +19,7 @@
  *   - Stray UI/display items are stripped from players' cursor + inventory.
  */
 
-import { parsePosKey, posKey, prettyId, UPGRADE_ITEMS, DEVICE_UPGRADE_SLOTS , substitutePool, getDeviceTargetOffset } from "../config.js";
+import { parsePosKey, posKey, prettyId, UPGRADE_ITEMS, DEVICE_UPGRADE_SLOTS , substitutePool, getDeviceTargetOffset, ALL_DIRECTIONS, STORAGE_BLOCK_SPECS, STORAGE_BLOCK_DISK_PROXY } from "../config.js";
 import { getDiskSpec, isAnyDiskType } from "../storage/diskManager.js";
 import { defaultDeviceConfig } from "../devices/deviceRegistry.js";
 import {
@@ -43,6 +43,7 @@ export const RS_ANVIL_ENTITY = "rs:anvil_ui";
 export const RS_ENCHANTING_ENTITY = "rs:enchanting_ui";
 export const RS_MANAGER_ENTITY = "rs:manager_ui";
 export const RS_MONITOR_ENTITY = "rs:monitor_ui";
+export const RS_DEVICE_ENTITY = "rs:device_ui";
 
 /** Map a placed device block id to the UI entity type that renders its
     screen, or null for blocks with no screen. */
@@ -67,6 +68,7 @@ export function entityTypeForBlock(blockTypeId) {
   ) {
     return RS_IO_ENTITY;
   }
+  if (DEVICE_SCREEN_BLOCKS.has(blockTypeId)) return RS_DEVICE_ENTITY;
   return RS_GRID_ENTITY;
 }
 
@@ -83,6 +85,7 @@ const GRID_ENTITY_TYPES = [
   RS_ENCHANTING_ENTITY,
   RS_MANAGER_ENTITY,
   RS_MONITOR_ENTITY,
+  RS_DEVICE_ENTITY,
 ];
 
 // Grid-type screens get per-player instances (each viewer gets their own
@@ -136,6 +139,108 @@ const GUI_ITEMS = {
   MSEARCH: { all: "rs:gui_msearch_all", pattern_inputs: "rs:gui_msearch_pattern_inputs", pattern_outputs: "rs:gui_msearch_pattern_outputs", autocrafter_names: "rs:gui_msearch_autocrafter_names" },
   REDSTONE: { ignore: "rs:gui_redstone_ignore", high: "rs:gui_redstone_high", low: "rs:gui_redstone_low" },
 };
+
+// ---------- generic device screens (rs:device_ui, 64 slots) ----------
+// Slot scheme follows tatuto's panel geometry (see ui/rs_device_uis.json):
+//   generic_filter      (210x137): filters 0-8, upgrades 9-12, side ctl 13-17
+//   generic_filter_small(176x137): filters 0-8, side ctl 13-18
+//   controller          (176x189): side 0, progress bar 1, info 2
+//   security_manager    (197x154): cards 0-18, edit 19, sides 20-24
+//   interface           (210x182): filters 0-8, buffer 9-17, sides 18-19, upg 20
+//   disk_interface      (210x211): disks 0-5, filters 6-14, upg 15-18, sides 19-22
+//   detector            (176x188): item 22, ctl 23-28, label 30
+//   storage_monitor     (176x137): item 0, sides 13/15, label 14
+//   wireless_transmitter(211x137): upgrades 9-12, side 13, label 20
+//   network_transmitter (176x137): card 9, side 13, label 20
+//   storage_block       (176x223): filters 0-8, sides 15-19, bar 20, label 21
+//   vending_machine     (176x137): price 0, sell 1, sides 13-14
+const DEV_GF_FILTERS = storageRange(0, 8);   // 9-slot filter row
+const DEV_GF_UPGRADES = storageRange(9, 12); // upgrade column
+
+function DEV_LAYOUT(over) {
+  return Object.assign(
+    { device: "custom", storage: null, patterns: [], filters: [],
+      upgrades: [], matrix: null, output: null, clear: null, arrow: null,
+      controls: {}, managed: [], post: null },
+    over || {}
+  );
+}
+
+const DEVICE_SCREEN_LAYOUTS = {
+  // generic_filter row machines
+  "rs:block_placer":   DEV_LAYOUT({ filters: DEV_GF_FILTERS, upgrades: DEV_GF_UPGRADES, controls: { filterMode: 13, direction: 14, enabled: 15, redstone: 16, info: 17 } }),
+  "rs:block_breaker":  DEV_LAYOUT({ filters: DEV_GF_FILTERS, upgrades: DEV_GF_UPGRADES, controls: { filterMode: 13, direction: 14, enabled: 15, redstone: 16, info: 17 } }),
+  "rs:farmer":         DEV_LAYOUT({ filters: DEV_GF_FILTERS, upgrades: DEV_GF_UPGRADES, controls: { till: 13, fertilize: 14, enabled: 15, redstone: 16, info: 17 } }),
+  "rs:rancher":        DEV_LAYOUT({ filters: DEV_GF_FILTERS, upgrades: DEV_GF_UPGRADES, controls: { milk: 13, shear: 14, enabled: 15, redstone: 16, info: 17 } }),
+  "rs:mob_grinder":    DEV_LAYOUT({ filters: DEV_GF_FILTERS, upgrades: DEV_GF_UPGRADES, controls: { filterMode: 13, enabled: 14, redstone: 15, info: 16 } }),
+  "rs:quarry":         DEV_LAYOUT({ filters: DEV_GF_FILTERS, upgrades: DEV_GF_UPGRADES, controls: { filterMode: 13, resetCursor: 14, enabled: 15, redstone: 16, info: 17 } }),
+  "rs:tree_planter":   DEV_LAYOUT({ filters: DEV_GF_FILTERS, upgrades: DEV_GF_UPGRADES, controls: { filterMode: 13, enabled: 14, redstone: 15, info: 16 } }),
+  "rs:absorber":       DEV_LAYOUT({ filters: DEV_GF_FILTERS, upgrades: DEV_GF_UPGRADES, controls: { filterMode: 13, enabled: 14, redstone: 15, info: 16 } }),
+  "rs:xp_shower":      DEV_LAYOUT({ filters: DEV_GF_FILTERS, upgrades: DEV_GF_UPGRADES, controls: { enabled: 13, redstone: 14, info: 15 } }),
+  "rs:fan":            DEV_LAYOUT({ filters: DEV_GF_FILTERS, upgrades: DEV_GF_UPGRADES, controls: { filterMode: 13, enabled: 14, redstone: 15, info: 16 } }),
+  "rs:fluid_placer":   DEV_LAYOUT({ device: "fluid_io", filters: [0], controls: { enabled: 13, redstone: 14, info: 15 } }),
+  "rs:fluid_absorber": DEV_LAYOUT({ device: "fluid_io", filters: [0], controls: { enabled: 13, redstone: 14, info: 15 } }),
+  // generic_filter_small machines
+  "rs:recycler":       DEV_LAYOUT({ filters: DEV_GF_FILTERS, controls: { enabled: 13, redstone: 14, info: 15 } }),
+  "rs:relay":          DEV_LAYOUT({ controls: { passThrough: 13, passStorage: 14, passAutocrafting: 15, enabled: 16, redstone: 17, info: 18 } }),
+  "rs:network_receiver": DEV_LAYOUT({ controls: { enabled: 13, redstone: 14, info: 15 } }),
+  "rs:xp_drain":       DEV_LAYOUT({ controls: { enabled: 13, redstone: 14, info: 15 } }),
+  "rs:elevator":       DEV_LAYOUT({ controls: { enabled: 13, info: 14 } }),
+  // dedicated layouts
+  "rs:controller":          DEV_LAYOUT({ controls: { info: 0 }, managed: [1, 2], post: "postController" }),
+  "rs:creative_controller": DEV_LAYOUT({ controls: { info: 0 }, managed: [1, 2], post: "postController" }),
+  "rs:security_manager":    DEV_LAYOUT({ controls: { info: 19 }, managed: storageRange(0, 18), post: "postSecurity" }),
+  "rs:interface":           DEV_LAYOUT({ filters: DEV_GF_FILTERS, upgrades: [20], controls: { enabled: 18, redstone: 19 }, managed: storageRange(9, 17), post: "postInterface" }),
+  "rs:disk_interface":      DEV_LAYOUT({ filters: storageRange(6, 14), upgrades: storageRange(15, 18), controls: { mode: 19, enabled: 20, redstone: 21, info: 22 }, managed: storageRange(0, 5), post: "postDiskInterface" }),
+  "rs:detector":            DEV_LAYOUT({ controls: { detPlus1: 23, detPlus10: 24, detPlus64: 25, detMinus1: 26, detMinus10: 27, detMinus64: 28, detMode: 15, detFuzzy: 33 }, managed: [22, 30], post: "postDetector" }),
+  "rs:storage_monitor":     DEV_LAYOUT({ controls: { direction: 13, info: 15 }, managed: [0, 14], post: "postStorageMonitor" }),
+  "rs:stock_board":         DEV_LAYOUT({ controls: { info: 13 }, managed: [0, 14], post: "postStockBoard" }),
+  "rs:wireless_transmitter": DEV_LAYOUT({ upgrades: DEV_GF_UPGRADES, controls: { enabled: 13 }, managed: [20], post: "postWireless" }),
+  "rs:network_transmitter":  DEV_LAYOUT({ controls: { enabled: 13 }, managed: [9, 20], post: "postNettrans" }),
+  "rs:vending_machine":      DEV_LAYOUT({ controls: { info: 13 }, managed: [0, 1], post: "postVending" }),
+};
+
+for (const blk of Object.keys(STORAGE_BLOCK_SPECS)) {
+  DEVICE_SCREEN_LAYOUTS[blk] = DEV_LAYOUT({
+    filters: DEV_GF_FILTERS,
+    controls: { filterMode: 13, info: 15 },
+    managed: [20, 21],
+    post: "postStorageBlock",
+  });
+}
+
+const DEVICE_SCREEN_BLOCKS = new Set(Object.keys(DEVICE_SCREEN_LAYOUTS));
+
+/** Declarative side-button controls for "custom" device screens.
+    name(cfg, eng) renders the label; click=true cycles via
+    _cycleDeviceControl. */
+const DEVICE_CONTROLS = {
+  enabled:    { item: UI_ITEMS.POWER, click: true, name: (cfg) => (cfg.enabled !== false ? "§aEnabled" : "§cDisabled") },
+  redstone:   { item: UI_ITEMS.REDSTONE, click: true, name: (cfg) => `§cRedstone: ${prettyId(cfg.redstoneMode || "ignore")}` },
+  filterMode: { item: UI_ITEMS.TAKE_AMOUNT, click: true, name: (cfg) => `§e${cfg.filterMode === "blacklist" ? "Blacklist" : "Whitelist"}` },
+  mode:       { item: UI_ITEMS.MODE, click: true, name: (cfg) => `§eMode: ${prettyId(cfg.mode || "both")}` },
+  direction:  { item: UI_ITEMS.SORT_DIR, click: true, name: (cfg) => `§eFacing: ${prettyId(cfg.direction || "north")}` },
+  till:       { item: UI_ITEMS.MODE, click: true, name: (cfg) => `§eTill soil: ${cfg.till === false ? "§coff" : "§aon"}` },
+  fertilize:  { item: UI_ITEMS.MODE, click: true, name: (cfg) => `§eFertilize: ${cfg.fertilize === false ? "§coff" : "§aon"}` },
+  milk:       { item: UI_ITEMS.MODE, click: true, name: (cfg) => `§eMilk: ${cfg.milk === false ? "§coff" : "§aon"}` },
+  shear:      { item: UI_ITEMS.MODE, click: true, name: (cfg) => `§eShear: ${cfg.shear === false ? "§coff" : "§aon"}` },
+  passThrough:      { item: UI_ITEMS.MODE, click: true, name: (cfg) => `§ePass items: ${cfg.passThrough === false ? "§coff" : "§aon"}` },
+  passStorage:      { item: UI_ITEMS.MODE, click: true, name: (cfg) => `§ePass storage: ${cfg.passStorage === false ? "§coff" : "§aon"}` },
+  passAutocrafting: { item: UI_ITEMS.MODE, click: true, name: (cfg) => `§ePass autocrafting: ${cfg.passAutocrafting === false ? "§coff" : "§aon"}` },
+  resetCursor:{ item: UI_ITEMS.CLEAR_CRAFT, click: true, name: () => "§eReset quarry cursor" },
+  detMode:    { item: UI_ITEMS.MODE, click: true, name: (cfg) => `§eTrigger: ${prettyId(cfg.mode || "above")}` },
+  detFuzzy:   { item: UI_ITEMS.MODE, click: true, name: (cfg) => `§eMatch: ${cfg.fuzzy ? "§aFuzzy" : "§fExact"}` },
+  detMinus64: { item: GUI_ITEMS.HIDE, dmg: 975, click: true, name: () => " " },
+  detMinus10: { item: GUI_ITEMS.HIDE, dmg: 975, click: true, name: () => " " },
+  detMinus1:  { item: GUI_ITEMS.HIDE, dmg: 975, click: true, name: () => " " },
+  detPlus1:   { item: GUI_ITEMS.HIDE, dmg: 975, click: true, name: () => " " },
+  detPlus10:  { item: GUI_ITEMS.HIDE, dmg: 975, click: true, name: () => " " },
+  detPlus64:  { item: GUI_ITEMS.HIDE, dmg: 975, click: true, name: () => " " },
+  info:       { item: UI_ITEMS.DRIVE_INFO, click: false, name: (cfg) => (cfg.infoNote || "§6Device status") },
+};
+
+// Detector mode order for _cycleDeviceControl ("detMode").
+const DETECTOR_MODES = ["above", "equal", "under"];
 
 // Manager / monitor slot-index scheme inside the 255-slot UI entities —
 // matches tools/gen_manager_monitor_ui.py (tatuto's layout).
@@ -422,6 +527,7 @@ function layoutForBlock(blockTypeId) {
   ) {
     return IO_DEV_LAYOUT;
   }
+  if (DEVICE_SCREEN_LAYOUTS[blockTypeId]) return DEVICE_SCREEN_LAYOUTS[blockTypeId];
   return GRID_LAYOUT;
 }
 
@@ -465,7 +571,68 @@ function titleForBlock(blockTypeId) {
       return "Autocrafter Manager";
     case "rs:autocrafting_monitor":
       return "Autocrafting Monitor";
+    case "rs:controller":
+      return "Controller";
+    case "rs:creative_controller":
+      return "Creative Controller";
+    case "rs:block_placer":
+      return "Block Placer";
+    case "rs:block_breaker":
+      return "Block Breaker";
+    case "rs:farmer":
+      return "Farmer";
+    case "rs:rancher":
+      return "Rancher";
+    case "rs:mob_grinder":
+      return "Mob Grinder";
+    case "rs:quarry":
+      return "Quarry";
+    case "rs:tree_planter":
+      return "Tree Planter";
+    case "rs:absorber":
+      return "Absorber";
+    case "rs:xp_shower":
+      return "XP Shower";
+    case "rs:fan":
+      return "Fan";
+    case "rs:recycler":
+      return "Recycler";
+    case "rs:fluid_placer":
+      return "Fluid Placer";
+    case "rs:fluid_absorber":
+      return "Fluid Absorber";
+    case "rs:relay":
+      return "Relay";
+    case "rs:network_receiver":
+      return "Network Receiver";
+    case "rs:xp_drain":
+      return "XP Drain";
+    case "rs:vending_machine":
+      return "Vending Machine";
+    case "rs:elevator":
+      return "Elevator";
+    case "rs:security_manager":
+      return "Security Manager";
+    case "rs:interface":
+      return "Interface";
+    case "rs:disk_interface":
+      return "Disk Interface";
+    case "rs:detector":
+      return "Detector";
+    case "rs:storage_monitor":
+      return "Storage Monitor";
+    case "rs:stock_board":
+      return "Stock Board";
+    case "rs:wireless_transmitter":
+      return "Wireless Transmitter";
+    case "rs:network_transmitter":
+      return "Network Transmitter";
     default:
+      if (STORAGE_BLOCK_SPECS[blockTypeId]) {
+        const spec = STORAGE_BLOCK_SPECS[blockTypeId];
+        const sz = blockTypeId.match(/^rs:(\d+k|creative)_/);
+        return `${spec.creative ? "Creative " : (sz ? sz[1] + " " : "")}${spec.kind === "fluid" ? "Fluid " : ""}Storage Block`;
+      }
       return null;
   }
 }
@@ -1173,7 +1340,7 @@ export class LiveContainerEngine {
 
     const layout = layoutForBlock(block.typeId);
     if (layout.device) {
-      this._scanDeviceEntity(entity, container, layout, blockPos, key, dim, rt, block.typeId);
+      this._scanDeviceEntity(entity, container, layout, blockPos, key, dim, rt, block.typeId, block);
       return;
     }
 
@@ -4227,7 +4394,477 @@ export class LiveContainerEngine {
         cfg.lockMode = order[(order.indexOf(cfg.lockMode) + 1) % order.length];
         break;
       }
+      case "direction": {
+        const i = ALL_DIRECTIONS.indexOf(cfg.direction);
+        cfg.direction = ALL_DIRECTIONS[(i + 1) % ALL_DIRECTIONS.length];
+        break;
+      }
+      case "till":
+      case "fertilize":
+      case "milk":
+      case "shear":
+      case "passThrough":
+      case "passStorage":
+      case "passAutocrafting":
+        cfg[click] = cfg[click] === false;
+        break;
+      case "resetCursor":
+        cfg.qc = null;
+        cfg.qDone = false;
+        break;
+      case "detMode": {
+        const i = DETECTOR_MODES.indexOf(cfg.mode);
+        cfg.mode = DETECTOR_MODES[(i + 1) % DETECTOR_MODES.length];
+        break;
+      }
+      case "detFuzzy":
+        cfg.fuzzy = !cfg.fuzzy;
+        break;
+      case "detMinus64": cfg.amount = Math.max(0, (Number(cfg.amount) || 0) - 64); break;
+      case "detMinus10": cfg.amount = Math.max(0, (Number(cfg.amount) || 0) - 10); break;
+      case "detMinus1":  cfg.amount = Math.max(0, (Number(cfg.amount) || 0) - 1);  break;
+      case "detPlus1":   cfg.amount = (Number(cfg.amount) || 0) + 1;  break;
+      case "detPlus10":  cfg.amount = (Number(cfg.amount) || 0) + 10; break;
+      case "detPlus64":  cfg.amount = (Number(cfg.amount) || 0) + 64; break;
     }
+  }
+
+  // ---------- dedicated device screens (post hooks) ----------
+
+  /** Write a bar item into a slot — durability encodes fill (dmg_img cell). */
+  _barCell(container, slot, fill, nameTag) {
+    const wantDmg = Math.max(0, Math.min(70, Math.round(70 - Math.max(0, Math.min(1, fill)) * 70)));
+    const cur = container.getItem(slot);
+    let curDmg = -1;
+    try { curDmg = cur ? cur.getComponent("minecraft:durability").damage : -1; } catch (e) {}
+    if (!cur || cur.typeId !== UI_ITEMS.DRIVE_INFO || curDmg !== wantDmg) {
+      const it = this._controlStack(UI_ITEMS.DRIVE_INFO, nameTag || " ");
+      try { it.getComponent("minecraft:durability").damage = wantDmg; } catch (e) {}
+      try { container.setItem(slot, it); } catch (e) {}
+    }
+  }
+
+  /** Write a text cell (rs:gui_label nameTag → on-screen label). */
+  _labelCell(container, slot, text) {
+    const cur = container.getItem(slot);
+    if (!cur || cur.typeId !== GUI_ITEMS.LABEL || cur.nameTag !== text) {
+      try { container.setItem(slot, this._guiStack(GUI_ITEMS.LABEL, text)); } catch (e) {}
+    }
+  }
+
+  /** Ghost-slot read: {typeId} display ghost present, {real} player item,
+      null empty (ui junk is wiped and reported empty). */
+  _readGhostSlot(container, slot) {
+    const item = container.getItem(slot);
+    if (!item) return null;
+    if (this._isDisplayItem(item)) return { typeId: item.typeId };
+    if (isUiItem(item.typeId)) {
+      try { container.setItem(slot, undefined); } catch (e) {}
+      return null;
+    }
+    return { real: item };
+  }
+
+  /** Ghost-slot write: display-marked copy of a real item. */
+  _putGhost(container, slot, typeId, note) {
+    try {
+      const g = new this.ItemStack(typeId, 1);
+      g.setLore([`${DISPLAY_MARKER}${typeId}`, `${ENGINE_LORE_PREFIX}${note || "filter"}`]);
+      container.setItem(slot, g);
+    } catch (e) {}
+  }
+
+  /** Live network amount for an item/fluid ghost slot's resource. */
+  _networkAmount(resource, isFluid, dim, blockPos, rt) {
+    if (!resource) return 0;
+    const network = this._getNetwork(dim, blockPos, rt, rt.tick * SCAN_INTERVAL);
+    if (!network) return 0;
+    let n = 0;
+    try {
+      if (isFluid) {
+        for (const f of this.networkManager.listFluids(network) || []) {
+          if (f.fluidId === resource) n += f.amountMb || 0;
+        }
+      } else {
+        for (const e of this.networkManager.listItems(network, dim) || []) {
+          if (e.item && e.item.typeId === resource) n += e.count || 0;
+        }
+      }
+    } catch (e) {}
+    return n;
+  }
+
+  /** Controller: durability energy bar (slot 1) + status text (slot 2). */
+  postController(ctx) {
+    const { container, cfg, blockTypeId, dim, blockPos, rt } = ctx;
+    const creative = blockTypeId === "rs:creative_controller";
+    let stored = 0, cap = 0;
+    if (this.automation) {
+      const network = this._getNetwork(dim, blockPos, rt, rt.tick * SCAN_INTERVAL);
+      if (network) {
+        const e = this.automation.energyOf(network) || {};
+        stored = e.stored || 0;
+        cap = e.cap || 0;
+      }
+    }
+    const fill = creative ? 1 : cap > 0 ? Math.max(0, Math.min(1, stored / cap)) : 0;
+    this._barCell(container, 1, fill, creative ? "§d∞" : `§6${Math.round(fill * 100)}%`);
+    // Slot 2 backs both the icon cell (item render) and the label (nameTag)
+    // — use a visible item so the power glyph draws.
+    const status = creative
+      ? "§dCreative Controller\n§7Unlimited energy"
+      : `§f${compactCount(stored)} / ${compactCount(cap)} FE\n§7${Math.round(fill * 100)}% charged`;
+    const cur2 = container.getItem(2);
+    if (!cur2 || cur2.typeId !== UI_ITEMS.POWER || cur2.nameTag !== status) {
+      try { container.setItem(2, this._controlStack(UI_ITEMS.POWER, status)); } catch (e) {}
+    }
+    const note = creative ? "§dCreative Controller" : `§6${compactCount(stored)} FE`;
+    if (cfg.infoNote !== note) { cfg.infoNote = note; return true; }
+    return false;
+  }
+
+  /** Storage block: filter row is generic; this adds the capacity bar (20)
+      + usage label (21) off the virtual disk record. */
+  postStorageBlock(ctx) {
+    const { container, cfg, blockTypeId, key } = ctx;
+    const spec = STORAGE_BLOCK_SPECS[blockTypeId];
+    if (!spec) return false;
+    const diskId = `rs:sblk:${key}`;
+    const used = this.diskManager ? this.diskManager.getUsedAmount(diskId) : 0;
+    const cap = spec.capacity;
+    const fill = spec.creative ? (used > 0 ? 1 : 0) : cap > 0 ? Math.max(0, Math.min(1, used / cap)) : 0;
+    this._barCell(container, 20, fill, " ");
+    this._labelCell(container, 21, spec.creative
+      ? `§d${compactCount(used)} stored`
+      : `§f${compactCount(used)} / ${compactCount(cap)} ${spec.kind === "fluid" ? "mB" : "items"}`);
+    const note = spec.creative
+      ? `§6${compactCount(used)} stored (creative)`
+      : `§6${compactCount(used)} / ${compactCount(cap)}`;
+    if (cfg.infoNote !== note) { cfg.infoNote = note; return true; }
+    return false;
+  }
+
+  /** Security Manager: 20 real card slots (0-18) mirrored into cfg.cards —
+      inserting a card consumes it into the registry; taking a card ghost
+      ejects a fresh card item and drops the record. Slot 19 = fallback. */
+  postSecurity(ctx) {
+    const { container, cfg, dim, blockPos, rt } = ctx;
+    let dirty = false;
+    const dropPos = { x: blockPos.x + 0.5, y: blockPos.y + 1, z: blockPos.z + 0.5 };
+    const cards = Array.isArray(cfg.cards) ? cfg.cards.slice() : [];
+
+    // Inserts: real security_card items become card records (slot 18 is
+    // the dedicated insert well, but any card slot accepts them).
+    for (let i = 0; i < 19; i++) {
+      const item = container.getItem(i);
+      if (!item || this._isDisplayItem(item) || isUiItem(item.typeId)) continue;
+      if (item.typeId === "rs:security_card") {
+        let owner = "Unknown";
+        try { owner = item.getDynamicProperty("rs:card_owner") || item.nameTag || "Unknown"; } catch (e) {}
+        for (let j = cards.length - 1; j >= 0; j--) {
+          if (cards[j] && cards[j].playerName === owner) cards.splice(j, 1);
+        }
+        cards.push({ playerName: owner, insert: true, extract: true, autocrafting: true, security: false, crossdim: false });
+        try { container.setItem(i, undefined); } catch (e) {}
+        dirty = true;
+      } else {
+        try { dim.spawnItem(this._stripDisplayLore(item.clone()), dropPos); } catch (e) {}
+        try { container.setItem(i, undefined); } catch (e) {}
+      }
+    }
+
+    // Removed ghosts → eject a bound card + drop the record.
+    const prev = Array.isArray(rt.devPrevCards) ? rt.devPrevCards : [];
+    for (let i = 0; i < 18; i++) {
+      const prevName = prev[i] || null;
+      if (!prevName) continue;
+      if (container.getItem(i)) continue;
+      const idx = cards.findIndex((c) => c && c.playerName === prevName);
+      if (idx >= 0) { cards.splice(idx, 1); dirty = true; }
+      try {
+        const back = new this.ItemStack("rs:security_card", 1);
+        back.nameTag = prevName;
+        try { back.setDynamicProperty("rs:card_owner", prevName); } catch (e) {}
+        dim.spawnItem(back, dropPos);
+      } catch (e) {}
+    }
+
+    // Render ghost cards.
+    const ghosted = [];
+    for (let i = 0; i < 18; i++) {
+      const c = cards[i];
+      if (!c) { ghosted.push(null); continue; }
+      const nm = `§f${c.playerName || "?"}`;
+      const cur = container.getItem(i);
+      if (!cur || cur.typeId !== "rs:security_card" || cur.nameTag !== nm || !this._isDisplayItem(cur)) {
+        try {
+          const g = new this.ItemStack("rs:security_card", 1);
+          g.nameTag = nm;
+          const perms = Object.keys(c).filter((k) => k !== "playerName" && c[k] === true);
+          g.setLore([`${DISPLAY_MARKER}card:${c.playerName || ""}`, `${ENGINE_LORE_PREFIX}${perms.join(", ") || "no perms"}`]);
+          container.setItem(i, g);
+        } catch (e) {}
+      }
+      ghosted.push(c.playerName || null);
+    }
+    rt.devPrevCards = ghosted;
+    if (dirty) cfg.cards = cards;
+
+    const fb = cfg.fallback && typeof cfg.fallback === "object" ? "fallback active" : "no fallback";
+    const note = `§6${cards.filter(Boolean).length} card(s) — ${fb}`;
+    if (cfg.infoNote !== note) { cfg.infoNote = note; dirty = true; }
+    return dirty;
+  }
+
+  /** Interface: buffer row 9-17 mirrors the attached container's contents
+      (read-only display ghosts); filters 0-8 are the stock list. */
+  postInterface(ctx) {
+    const { container, cfg, dim, blockPos, block } = ctx;
+    const off = block ? getDeviceTargetOffset(block, cfg.direction) : { x: 0, y: 0, z: 0 };
+    const target = { x: blockPos.x + off.x, y: blockPos.y + off.y, z: blockPos.z + off.z };
+    const adapter = this.automation && this.automation.inventoryAdapter;
+    const handle = adapter ? adapter.getInventoryAt(dim, target) : null;
+    const seen = [];
+    if (handle) {
+      try {
+        for (const { stack } of adapter.readAllItems(handle)) {
+          if (!stack) continue;
+          seen.push(stack);
+          if (seen.length >= 9) break;
+        }
+      } catch (e) {}
+    }
+    for (let i = 0; i < 9; i++) {
+      const slot = 9 + i;
+      const want = seen[i] || null;
+      const cur = container.getItem(slot);
+      if (!want) {
+        if (cur) { try { container.setItem(slot, undefined); } catch (e) {} }
+        continue;
+      }
+      if (!cur || cur.typeId !== want.typeId || !this._isDisplayItem(cur)) {
+        try { container.setItem(slot, this._displayStack(want.typeId, want.amount || 1)); } catch (e) {}
+      }
+    }
+    const note = handle ? "§6Attached container linked" : "§cNo container on facing side";
+    if (cfg.infoNote !== note) { cfg.infoNote = note; return true; }
+    return false;
+  }
+
+  /** Disk Interface: bays 0-5 hold REAL disks, mirrored into the shared
+      drive-slot table (tickDiskInterface moves their contents). */
+  postDiskInterface(ctx) {
+    const { container, cfg, key, dim, blockPos } = ctx;
+    const dropPos = { x: blockPos.x + 0.5, y: blockPos.y + 1, z: blockPos.z + 0.5 };
+    let prev = null;
+    try { prev = this.networkManager.getDriveSlots(key); } catch (e) {}
+    const slots = [];
+    for (let i = 0; i < 6; i++) {
+      const item = container.getItem(i);
+      if (!item) { slots.push(null); continue; }
+      if (!isAnyDiskType(item.typeId)) {
+        if (!isUiItem(item.typeId) && !this._isDisplayItem(item)) {
+          try { dim.spawnItem(this._stripDisplayLore(item.clone()), dropPos); } catch (e) {}
+        }
+        try { container.setItem(i, undefined); } catch (e) {}
+        slots.push(null);
+        continue;
+      }
+      const hadId = typeof item.getDynamicProperty("rs:disk_id") === "string";
+      if (!hadId && prev && prev[i] && prev[i].typeId === item.typeId && typeof prev[i].diskId === "string") {
+        const remembered = prev[i].diskId;
+        if (!prev.some((q, j) => j !== i && q && q.diskId === remembered)) {
+          try { item.setDynamicProperty("rs:disk_id", remembered); } catch (e) {}
+        }
+      }
+      const mounted = this.networkManager.getMountedDiskIds ? this.networkManager.getMountedDiskIds() : null;
+      const identity = this.diskManager.identityForNewDisk(item, mounted);
+      if (identity && !hadId) {
+        try { container.setItem(i, item); } catch (e) {}
+      }
+      slots.push(identity ? { typeId: item.typeId, diskId: identity.diskId } : null);
+    }
+    try { this.networkManager.saveDriveSlots(key, slots); } catch (e) {}
+    let used = 0, cap = 0, n = 0;
+    for (const e of slots) {
+      if (!e) continue;
+      const spec = getDiskSpec(e.typeId);
+      if (!spec) continue;
+      n++;
+      used += this.diskManager.getUsedAmount(e.diskId);
+      if (!spec.creative) cap += spec.capacity;
+    }
+    const note = `§6${n}/6 disks — ${compactCount(used)}${cap > 0 ? " / " + compactCount(cap) : ""} used`;
+    if (cfg.infoNote !== note) { cfg.infoNote = note; return true; }
+    return false;
+  }
+
+  /** Detector: ghost resource slot (22), live status label (30); the ±
+      buttons + mode/fuzzy are declarative controls. */
+  postDetector(ctx) {
+    const { container, cfg, dim, blockPos, rt } = ctx;
+    let dirty = false;
+    const g = this._readGhostSlot(container, 22);
+    if (g && g.real) {
+      const t = g.real.typeId;
+      const def = this.fluidRegistry ? this.fluidRegistry.resolveBucketItem(t) : null;
+      const resource = def ? def.id : t;
+      const isFluid = Boolean(def);
+      if (cfg.resource !== resource || cfg.isFluidResource !== isFluid) {
+        cfg.resource = resource;
+        cfg.isFluidResource = isFluid;
+        dirty = true;
+      }
+      this._putGhost(container, 22, t, "detected resource");
+    } else if (!g) {
+      if (cfg.resource) { cfg.resource = ""; cfg.isFluidResource = false; dirty = true; }
+    }
+    const resource = (cfg.resource || "").trim();
+    const current = this._networkAmount(resource, cfg.isFluidResource, dim, blockPos, rt);
+    const amount = Math.max(0, Number(cfg.amount) || 0);
+    const mode = cfg.mode || "above";
+    const active = resource
+      ? (mode === "equal" ? current === amount : mode === "under" ? current < amount : current > amount)
+      : false;
+    this._labelCell(container, 30, resource
+      ? `§f${prettyId(resource)} §7${compactCount(current)} ${mode} ${compactCount(amount)} ${active ? "§a● ON" : "§8○ off"}`
+      : "§8Place an item to detect");
+    return dirty;
+  }
+
+  /** Storage Monitor: ghost item slot (0) ↔ cfg.monitored; label (14) shows
+      the live network count. */
+  postStorageMonitor(ctx) {
+    const { container, cfg, dim, blockPos, rt } = ctx;
+    let dirty = false;
+    const g = this._readGhostSlot(container, 0);
+    if (g && g.real) {
+      const t = g.real.typeId;
+      const def = this.fluidRegistry ? this.fluidRegistry.resolveBucketItem(t) : null;
+      const monitored = def ? def.id : t;
+      const isFluid = Boolean(def);
+      if (cfg.monitored !== monitored || cfg.monitoredIsFluid !== isFluid) {
+        cfg.monitored = monitored;
+        cfg.monitoredIsFluid = isFluid;
+        dirty = true;
+      }
+      this._putGhost(container, 0, t, "monitored resource");
+    } else if (!g) {
+      if (cfg.monitored) { cfg.monitored = ""; cfg.monitoredIsFluid = false; dirty = true; }
+    } else if (!cfg.monitored) {
+      // ghost exists but cfg lost its resource — clear the stale ghost
+      try { container.setItem(0, undefined); } catch (e) {}
+    }
+    const n = this._networkAmount((cfg.monitored || "").trim(), cfg.monitoredIsFluid, dim, blockPos, rt);
+    this._labelCell(container, 14, cfg.monitored
+      ? `§f${prettyId(cfg.monitored)}: §a${compactCount(n)}${cfg.monitoredIsFluid ? " mB" : ""}`
+      : "§8No resource monitored");
+    return dirty;
+  }
+
+  /** Stock Board: ghost item slot (0) ↔ cfg.tracked; label (14) = count. */
+  postStockBoard(ctx) {
+    const { container, cfg, dim, blockPos, rt } = ctx;
+    let dirty = false;
+    const g = this._readGhostSlot(container, 0);
+    if (g && g.real) {
+      if (cfg.tracked !== g.real.typeId) { cfg.tracked = g.real.typeId; dirty = true; }
+      this._putGhost(container, 0, g.real.typeId, "tracked item");
+    } else if (!g) {
+      if (cfg.tracked) { cfg.tracked = ""; dirty = true; }
+    } else if (!cfg.tracked) {
+      try { container.setItem(0, undefined); } catch (e) {}
+    }
+    const n = this._networkAmount((cfg.tracked || "").trim(), false, dim, blockPos, rt);
+    this._labelCell(container, 14, cfg.tracked
+      ? `§b${prettyId(cfg.tracked)} §f${compactCount(n)}`
+      : "§8Track an item");
+    return dirty;
+  }
+
+  /** Wireless Transmitter: label (20) shows link status + range upgrades. */
+  postWireless(ctx) {
+    const { container, cfg, dim, blockPos, rt } = ctx;
+    const network = this._getNetwork(dim, blockPos, rt, rt.tick * SCAN_INTERVAL);
+    const range = (cfg.upgrades || {})["rs:range_upgrade"] || 0;
+    this._labelCell(container, 20, network
+      ? `§aNetwork linked${range > 0 ? ` §7— range +${range}` : ""}`
+      : "§cNo network found");
+    return false;
+  }
+
+  /** Network Transmitter: card slot (9) — a bound rs:network_card inserts
+      → cfg.receiverKey; taking the ghost unlinks + ejects a bound card. */
+  postNettrans(ctx) {
+    const { container, cfg, dim, blockPos, rt } = ctx;
+    let dirty = false;
+    const dropPos = { x: blockPos.x + 0.5, y: blockPos.y + 1, z: blockPos.z + 0.5 };
+    const item = container.getItem(9);
+    if (item && !this._isDisplayItem(item) && !isUiItem(item.typeId)) {
+      if (item.typeId === "rs:network_card") {
+        let bound = null;
+        try { bound = item.getDynamicProperty("rs:receiver"); } catch (e) {}
+        if (typeof bound === "string" && bound.includes("|")) {
+          if (cfg.receiverKey !== bound) { cfg.receiverKey = bound; dirty = true; }
+          try { container.setItem(9, undefined); } catch (e) {}
+        } else {
+          try { dim.spawnItem(item.clone(), dropPos); } catch (e) {}
+          try { container.setItem(9, undefined); } catch (e) {}
+          const p = this._nearestPlayer(dim, blockPos, 10);
+          if (p) { try { p.sendMessage("§e[RS] Unbound card — right-click a Network Receiver with it first."); } catch (e) {} }
+        }
+      } else {
+        try { dim.spawnItem(item.clone(), dropPos); } catch (e) {}
+        try { container.setItem(9, undefined); } catch (e) {}
+      }
+    }
+    // Taking the ghost card unlinks + hands the bound card back.
+    const prev = rt.devCardKey || null;
+    if (prev && cfg.receiverKey === prev && !container.getItem(9)) {
+      cfg.receiverKey = null;
+      dirty = true;
+      try {
+        const back = new this.ItemStack("rs:network_card", 1);
+        back.setDynamicProperty("rs:receiver", prev);
+        back.setLore(["§7Bound receiver"]);
+        dim.spawnItem(back, dropPos);
+      } catch (e) {}
+    }
+    rt.devCardKey = cfg.receiverKey || null;
+    if (cfg.receiverKey && !container.getItem(9)) {
+      try {
+        const g = new this.ItemStack("rs:network_card", 1);
+        g.nameTag = "§fLinked receiver";
+        g.setLore([`${DISPLAY_MARKER}netcard`, `${ENGINE_LORE_PREFIX}${cfg.receiverKey}`]);
+        container.setItem(9, g);
+      } catch (e) {}
+    }
+    this._labelCell(container, 20, cfg.receiverKey ? "§aLinked — transmitting" : "§8Insert a bound Network Card");
+    return dirty;
+  }
+
+  /** Vending Machine: ghost slots 0/1 = price/product ("id = count"). */
+  postVending(ctx) {
+    const { container, cfg } = ctx;
+    let dirty = false;
+    const vend = cfg.vend && typeof cfg.vend === "object" ? { ...cfg.vend } : {};
+    const sync = (slot, keyName, note) => {
+      const g = this._readGhostSlot(container, slot);
+      if (g && g.real) {
+        const amt = Math.max(1, Math.min(64, g.real.amount || 1));
+        vend[keyName] = `${g.real.typeId} = ${amt}`;
+        this._putGhost(container, slot, g.real.typeId, `${note} ${amt}x`);
+        return true;
+      }
+      if (!g && vend[keyName]) { delete vend[keyName]; return true; }
+      return false;
+    };
+    dirty = sync(0, "price", "price:") || dirty;
+    dirty = sync(1, "product", "sells:") || dirty;
+    if (dirty) cfg.vend = vend;
+    const note = vend.price && vend.product ? `§6${vend.price} §7→ §a${vend.product}` : "§6No trade set";
+    if (cfg.infoNote !== note) { cfg.infoNote = note; dirty = true; }
+    return dirty;
   }
 
   /**
@@ -4236,7 +4873,7 @@ export class LiveContainerEngine {
    * automation tick keeps working unchanged. Control slots cycle config
    * values when taken.
    */
-  _scanDeviceEntity(entity, container, layout, blockPos, key, dim, rt, blockTypeId) {
+  _scanDeviceEntity(entity, container, layout, blockPos, key, dim, rt, blockTypeId, block) {
     const dropPos = { x: blockPos.x + 0.5, y: blockPos.y + 1, z: blockPos.z + 0.5 };
 
     const cfg = this.deviceRegistry
@@ -4247,29 +4884,38 @@ export class LiveContainerEngine {
 
     // --- control buttons: a missing control item = a click (cycled AFTER) ---
     const c = layout.controls;
-    const ctl = (slot, typeId, nameFn, click) => {
+    const ctl = (slot, typeId, nameFn, click, dmg) => {
       if (slot == null || slot < 0) return;
       const item = container.getItem(slot);
+      const stamp = () => {
+        try {
+          const st = this._controlStack(typeId, nameFn());
+          if (dmg != null) {
+            try { st.getComponent("minecraft:durability").damage = dmg; } catch (e) {}
+          }
+          container.setItem(slot, st);
+        } catch (e) {}
+      };
       if (!item) {
         if (ready && click) {
           this._cycleDeviceControl(click, cfg);
           dirty = true;
         }
-        try {
-          container.setItem(slot, this._controlStack(typeId, nameFn()));
-        } catch (e) {}
+        stamp();
         return;
       }
       const name = nameFn();
-      if (item.typeId !== typeId || item.nameTag !== name) {
+      let itemDmg = -1;
+      if (dmg != null) {
+        try { itemDmg = item.getComponent("minecraft:durability").damage; } catch (e) {}
+      }
+      if (item.typeId !== typeId || item.nameTag !== name || (dmg != null && itemDmg !== dmg)) {
         if (!isUiItem(item.typeId) && !this._isDisplayItem(item)) {
           try {
             dim.spawnItem(this._stripDisplayLore(item.clone()), dropPos);
           } catch (e) {}
         }
-        try {
-          container.setItem(slot, this._controlStack(typeId, name));
-        } catch (e) {}
+        stamp();
       }
     };
 
@@ -4306,6 +4952,12 @@ export class LiveContainerEngine {
       ctl(c.enabled, UI_ITEMS.POWER, () => (cfg.enabled !== false ? "§aEnabled" : "§cDisabled"), "enabled");
       ctl(c.redstone, UI_ITEMS.REDSTONE, () => `§cRedstone: ${prettyId(cfg.redstoneMode || "ignore")}`, "redstone");
       ctl(c.info, UI_ITEMS.DRIVE_INFO, () => `§6Filter: ${cfg.fluidFilter ? prettyId(cfg.fluidFilter) : "§7any"}`, null);
+    } else if (layout.device === "custom") {
+      for (const name of Object.keys(c)) {
+        const def = DEVICE_CONTROLS[name];
+        if (!def) continue;
+        ctl(c[name], def.item, () => def.name(cfg, this), def.click ? name : null, def.dmg);
+      }
     } else {
       ctl(c.filterMode, UI_ITEMS.TAKE_AMOUNT, () => `§e${cfg.filterMode === "whitelist" ? "Whitelist" : "Blacklist"}`, "filterMode");
       if (isStorage) {
@@ -4465,11 +5117,20 @@ export class LiveContainerEngine {
       }
     }
 
+    // --- post hook: dedicated screens add bars/labels/buffer cells here ---
+    if (layout.post && typeof this[layout.post] === "function") {
+      try {
+        if (this[layout.post]({ entity, container, cfg, key, dim, rt, blockTypeId, blockPos, block, ready })) dirty = true;
+      } catch (e) {
+        this._log(`${blockTypeId} post ${layout.post}: ${e}`);
+      }
+    }
+
     // --- stray sweep: anything not in a handled slot bounces (or, on
     //     workstation screens, deposits into the network) ---
     if (!rt.devHandled || rt.devHandledBlock !== blockTypeId) {
       const s = new Set();
-      for (const v of [...(layout.work || []), ...layout.patterns, ...layout.upgrades, ...layout.filters]) s.add(v);
+      for (const v of [...(layout.work || []), ...(layout.patterns || []), ...(layout.upgrades || []), ...(layout.filters || []), ...(layout.managed || [])]) s.add(v);
       for (const v of Object.values(layout.controls)) s.add(v);
       rt.devHandled = s;
       rt.devHandledBlock = blockTypeId;

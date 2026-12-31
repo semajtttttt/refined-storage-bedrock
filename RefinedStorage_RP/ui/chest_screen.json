@@ -90,6 +90,196 @@
             "requires": "($new_container_title = 'Autocrafting Monitor')",
             "$screen_content": "rs.monitor_screen",
             "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = 'Controller')",
+            "$screen_content": "rs.dev_controller_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = 'Creative Controller')",
+            "$screen_content": "rs.dev_controller_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = 'Block Placer')",
+            "$screen_content": "rs.dev_gf_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = 'Block Breaker')",
+            "$screen_content": "rs.dev_gf_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = 'Farmer')",
+            "$screen_content": "rs.dev_gf_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = 'Rancher')",
+            "$screen_content": "rs.dev_gf_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = 'Mob Grinder')",
+            "$screen_content": "rs.dev_gf_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = 'Quarry')",
+            "$screen_content": "rs.dev_gf_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = 'Tree Planter')",
+            "$screen_content": "rs.dev_gf_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = 'Absorber')",
+            "$screen_content": "rs.dev_gf_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = 'Fan')",
+            "$screen_content": "rs.dev_gf_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = 'XP Shower')",
+            "$screen_content": "rs.dev_gf_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = 'Recycler')",
+            "$screen_content": "rs.dev_gfs_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = 'Fluid Placer')",
+            "$screen_content": "rs.dev_gfs_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = 'Fluid Absorber')",
+            "$screen_content": "rs.dev_gfs_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = 'Relay')",
+            "$screen_content": "rs.dev_gfs_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = 'Network Receiver')",
+            "$screen_content": "rs.dev_gfs_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = 'XP Drain')",
+            "$screen_content": "rs.dev_gfs_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = 'Vending Machine')",
+            "$screen_content": "rs.dev_gfs_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = 'Elevator')",
+            "$screen_content": "rs.dev_gfs_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = '1k Storage Block')",
+            "$screen_content": "rs.dev_storage_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = '4k Storage Block')",
+            "$screen_content": "rs.dev_storage_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = '16k Storage Block')",
+            "$screen_content": "rs.dev_storage_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = '64k Storage Block')",
+            "$screen_content": "rs.dev_storage_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = 'Creative Storage Block')",
+            "$screen_content": "rs.dev_storage_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = '64k Fluid Storage Block')",
+            "$screen_content": "rs.dev_storage_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = '256k Fluid Storage Block')",
+            "$screen_content": "rs.dev_storage_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = '1024k Fluid Storage Block')",
+            "$screen_content": "rs.dev_storage_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = '4096k Fluid Storage Block')",
+            "$screen_content": "rs.dev_storage_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = 'Creative Fluid Storage Block')",
+            "$screen_content": "rs.dev_storage_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = 'Security Manager')",
+            "$screen_content": "rs.dev_security_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = 'Interface')",
+            "$screen_content": "rs.dev_interface_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = 'Disk Interface')",
+            "$screen_content": "rs.dev_disk_interface_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = 'Detector')",
+            "$screen_content": "rs.dev_detector_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = 'Storage Monitor')",
+            "$screen_content": "rs.dev_monitor_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = 'Stock Board')",
+            "$screen_content": "rs.dev_monitor_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = 'Wireless Transmitter')",
+            "$screen_content": "rs.dev_wireless_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = 'Network Transmitter')",
+            "$screen_content": "rs.dev_nettrans_screen",
+            "$screen_bg_content": "common.screen_background"
           }
         ]
       }

@@ -268,6 +268,44 @@ system.run(() => {
     RS_BLOCKS.ENCHANTING_TABLE,
     RS_BLOCKS.AUTOCRAFTER_MANAGER,
     RS_BLOCKS.AUTOCRAFTING_MONITOR,
+    RS_BLOCKS.CONTROLLER,
+    RS_BLOCKS.CREATIVE_CONTROLLER,
+    RS_BLOCKS.BLOCK_PLACER,
+    RS_BLOCKS.BLOCK_BREAKER,
+    RS_BLOCKS.FARMER,
+    RS_BLOCKS.RANCHER,
+    RS_BLOCKS.MOB_GRINDER,
+    RS_BLOCKS.QUARRY,
+    RS_BLOCKS.TREE_PLANTER,
+    RS_BLOCKS.ABSORBER,
+    RS_BLOCKS.XP_SHOWER,
+    RS_BLOCKS.FAN,
+    RS_BLOCKS.RECYCLER,
+    RS_BLOCKS.FLUID_PLACER,
+    RS_BLOCKS.FLUID_ABSORBER,
+    RS_BLOCKS.RELAY,
+    RS_BLOCKS.NETWORK_RECEIVER,
+    RS_BLOCKS.XP_DRAIN,
+    RS_BLOCKS.VENDING_MACHINE,
+    RS_BLOCKS.ELEVATOR,
+    RS_BLOCKS.SECURITY_MANAGER,
+    RS_BLOCKS.INTERFACE,
+    RS_BLOCKS.DISK_INTERFACE,
+    RS_BLOCKS.DETECTOR,
+    RS_BLOCKS.STORAGE_MONITOR,
+    RS_BLOCKS.STOCK_BOARD,
+    RS_BLOCKS.WIRELESS_TRANSMITTER,
+    RS_BLOCKS.NETWORK_TRANSMITTER,
+    RS_BLOCKS.STORAGE_BLOCK_1K,
+    RS_BLOCKS.STORAGE_BLOCK_4K,
+    RS_BLOCKS.STORAGE_BLOCK_16K,
+    RS_BLOCKS.STORAGE_BLOCK_64K,
+    RS_BLOCKS.STORAGE_BLOCK_CREATIVE,
+    RS_BLOCKS.FLUID_STORAGE_BLOCK_64K,
+    RS_BLOCKS.FLUID_STORAGE_BLOCK_256K,
+    RS_BLOCKS.FLUID_STORAGE_BLOCK_1024K,
+    RS_BLOCKS.FLUID_STORAGE_BLOCK_4096K,
+    RS_BLOCKS.FLUID_STORAGE_BLOCK_CREATIVE,
   ]);
 
   const INTERACTIVE_RS_BLOCKS = new Set([
@@ -475,17 +513,9 @@ system.run(() => {
           cfg.upgrades = {};
           deviceRegistry.saveConfig(key, cfg);
         }
-        // Disk Interface: eject its slotted disks, preserving rs:disk_id.
+        // Disk Interface: its bays hold physical items in the UI entity —
+        // liveContainers.onBlockBreak drops them; just clear the slot table.
         if (brokenId === RS_BLOCKS.DISK_INTERFACE) {
-          const slots = networkManager.getDriveSlots(key);
-          for (const entry of slots) {
-            if (!entry) continue;
-            try {
-              const disk = new ItemStack(entry.typeId, 1);
-              disk.setDynamicProperty("rs:disk_id", entry.diskId);
-              block.dimension.spawnItem(disk, dropAt);
-            } catch {}
-          }
           networkManager.deleteDriveData(key);
         }
       } catch {}
@@ -550,9 +580,26 @@ system.run(() => {
 
     const isTerminalBlock = CONTAINER_UI_BLOCKS.has(block.typeId);
 
+    // Right-click flows that must still win over the chest screen: card binds/
+    // inserts, vending purchases, and stock-board tap-to-track use the held
+    // item — empty hand (or wrench) opens the screen instead.
+    const bypassesScreen =
+      (itemStack?.typeId === "rs:network_card" &&
+        (block.typeId === RS_BLOCKS.NETWORK_RECEIVER || block.typeId === RS_BLOCKS.NETWORK_TRANSMITTER)) ||
+      (itemStack?.typeId === "rs:security_card" && block.typeId === RS_BLOCKS.SECURITY_MANAGER) ||
+      (block.typeId === RS_BLOCKS.VENDING_MACHINE && itemStack) ||
+      (block.typeId === RS_BLOCKS.STOCK_BOARD && itemStack);
+
     // Terminal blocks open their real container entity natively: never cancel
     // the interaction, just lazily heal the entity if it is missing.
-    if (isTerminalBlock && !holdingWrench) {
+    if (isTerminalBlock && !holdingWrench && !bypassesScreen) {
+      if (block.typeId === RS_BLOCKS.SECURITY_MANAGER) {
+        const scfg = deviceRegistry.getConfig(posKey(block.dimension.id, block.location), block.typeId);
+        if (!canOpenSecurityManager(player, scfg, scfg.owner)) {
+          player.sendMessage("§c[RS] You don't have permission to manage security here.");
+          return;
+        }
+      }
       system.run(() => {
         liveContainers.onTerminalInteract(block.dimension, block.location, block.typeId, player);
       });
