@@ -154,6 +154,8 @@ system.run(() => {
     "rs:crafting_grid_ui",
     "rs:fluid_grid_ui",
     "rs:pattern_ui",
+    "rs:manager_ui",
+    "rs:monitor_ui",
   ]);
 
   // Initialize singleton services
@@ -264,6 +266,8 @@ system.run(() => {
     RS_BLOCKS.SMITHING_TABLE,
     RS_BLOCKS.ANVIL,
     RS_BLOCKS.ENCHANTING_TABLE,
+    RS_BLOCKS.AUTOCRAFTER_MANAGER,
+    RS_BLOCKS.AUTOCRAFTING_MONITOR,
   ]);
 
   const INTERACTIVE_RS_BLOCKS = new Set([

@@ -80,6 +80,16 @@
             "requires": "($new_container_title = 'RS Enchanting Table')",
             "$screen_content": "rs.enchanting_screen",
             "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = 'Autocrafter Manager')",
+            "$screen_content": "rs.manager_screen",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($new_container_title = 'Autocrafting Monitor')",
+            "$screen_content": "rs.monitor_screen",
+            "$screen_bg_content": "common.screen_background"
           }
         ]
       }

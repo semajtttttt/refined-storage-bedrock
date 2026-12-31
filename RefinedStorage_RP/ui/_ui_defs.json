@@ -2,6 +2,7 @@
   "ui_defs": [
     "ui/fluffyalien/energisticscore/common_v2.json",
     "ui/rs_grid_ui.json",
-    "ui/rs_screens.json"
+    "ui/rs_screens.json",
+    "ui/rs_manager_monitor.json"
   ]
 }

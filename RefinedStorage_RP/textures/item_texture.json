@@ -208,6 +208,48 @@
     },
     "rs_scrap": {
       "textures": "textures/items/rs_scrap"
+    },
+    "rs_gui_blank": {
+      "textures": "textures/refinedstorage/item/gui_blank"
+    },
+    "rs_gui_page_prev": {
+      "textures": "textures/refinedstorage/item/gui_page_prev"
+    },
+    "rs_gui_page_next": {
+      "textures": "textures/refinedstorage/item/gui_page_next"
+    },
+    "rs_gui_search": {
+      "textures": "textures/refinedstorage/item/gui_search"
+    },
+    "rs_gui_mview_visible": {
+      "textures": "textures/refinedstorage/item/gui_mview_visible"
+    },
+    "rs_gui_mview_not_full": {
+      "textures": "textures/refinedstorage/item/gui_mview_not_full"
+    },
+    "rs_gui_mview_all": {
+      "textures": "textures/refinedstorage/item/gui_mview_all"
+    },
+    "rs_gui_msearch_all": {
+      "textures": "textures/refinedstorage/item/gui_msearch_all"
+    },
+    "rs_gui_msearch_pattern_inputs": {
+      "textures": "textures/refinedstorage/item/gui_msearch_pattern_inputs"
+    },
+    "rs_gui_msearch_pattern_outputs": {
+      "textures": "textures/refinedstorage/item/gui_msearch_pattern_outputs"
+    },
+    "rs_gui_msearch_autocrafter_names": {
+      "textures": "textures/refinedstorage/item/gui_msearch_autocrafter_names"
+    },
+    "rs_gui_redstone_ignore": {
+      "textures": "textures/refinedstorage/item/gui_redstone_ignore"
+    },
+    "rs_gui_redstone_high": {
+      "textures": "textures/refinedstorage/item/gui_redstone_high"
+    },
+    "rs_gui_redstone_low": {
+      "textures": "textures/refinedstorage/item/gui_redstone_low"
     }
   }
 }

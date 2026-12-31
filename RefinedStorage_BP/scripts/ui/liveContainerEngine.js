@@ -19,7 +19,7 @@
  *   - Stray UI/display items are stripped from players' cursor + inventory.
  */
 
-import { parsePosKey, posKey, prettyId, UPGRADE_ITEMS, DEVICE_UPGRADE_SLOTS , substitutePool } from "../config.js";
+import { parsePosKey, posKey, prettyId, UPGRADE_ITEMS, DEVICE_UPGRADE_SLOTS , substitutePool, getDeviceTargetOffset } from "../config.js";
 import { getDiskSpec, isAnyDiskType } from "../storage/diskManager.js";
 import { defaultDeviceConfig } from "../devices/deviceRegistry.js";
 import {
@@ -41,6 +41,8 @@ export const RS_FURNACE_ENTITY = "rs:furnace_ui";
 export const RS_SMITHING_ENTITY = "rs:smithing_ui";
 export const RS_ANVIL_ENTITY = "rs:anvil_ui";
 export const RS_ENCHANTING_ENTITY = "rs:enchanting_ui";
+export const RS_MANAGER_ENTITY = "rs:manager_ui";
+export const RS_MONITOR_ENTITY = "rs:monitor_ui";
 
 /** Map a placed device block id to the UI entity type that renders its
     screen, or null for blocks with no screen. */
@@ -50,6 +52,8 @@ export function entityTypeForBlock(blockTypeId) {
   if (blockTypeId === "rs:disk_drive") return RS_DRIVE_ENTITY;
   if (blockTypeId === "rs:pattern_terminal") return RS_PATTERN_ENTITY;
   if (blockTypeId === "rs:crafter") return RS_CRAFTER_ENTITY;
+  if (blockTypeId === "rs:autocrafter_manager") return RS_MANAGER_ENTITY;
+  if (blockTypeId === "rs:autocrafting_monitor") return RS_MONITOR_ENTITY;
   if (blockTypeId === "rs:furnace") return RS_FURNACE_ENTITY;
   if (blockTypeId === "rs:smithing_table") return RS_SMITHING_ENTITY;
   if (blockTypeId === "rs:anvil") return RS_ANVIL_ENTITY;
@@ -77,6 +81,8 @@ const GRID_ENTITY_TYPES = [
   RS_SMITHING_ENTITY,
   RS_ANVIL_ENTITY,
   RS_ENCHANTING_ENTITY,
+  RS_MANAGER_ENTITY,
+  RS_MONITOR_ENTITY,
 ];
 
 // Grid-type screens get per-player instances (each viewer gets their own
@@ -88,6 +94,8 @@ const PLAYER_SCREEN_ENTITY_TYPES = new Set([
   "rs:crafting_grid_ui",
   "rs:fluid_grid_ui",
   RS_PATTERN_ENTITY,
+  RS_MANAGER_ENTITY,
+  RS_MONITOR_ENTITY,
 ]);
 
 export const UI_ITEMS = {
@@ -109,6 +117,65 @@ export const UI_ITEMS = {
   FLAME: "rs:ui_flame",
   LOCK: "rs:ui_lock",
   ENCODE: "rs:ui_encode",
+};
+
+// rs:gui_* marker items — tatuto-style invisible carriers. Damage encodes
+// state (button enable, row state, tint, thumb position); nameTag/lore feeds
+// collection-bound labels.
+const GUI_ITEMS = {
+  HIDE: "rs:gui_hide",       // max_durability 977 — hides a cell
+  CELL: "rs:gui_cell",       // max_durability 2 — enable/select flag
+  LABEL: "rs:gui_label",     // text carrier
+  MON_CELL: "rs:gui_mon_cell", // max_durability 8 — cell state tint
+  THUMB: "rs:gui_thumb",     // max_durability 9 — scroll position
+  PAGE_PREV: "rs:gui_page_prev",
+  PAGE_NEXT: "rs:gui_page_next",
+  SEARCH: "rs:gui_search",
+  SEARCH_CLEAR: "rs:gui_search_clear",
+  MVIEW: { visible: "rs:gui_mview_visible", not_full: "rs:gui_mview_not_full", all: "rs:gui_mview_all" },
+  MSEARCH: { all: "rs:gui_msearch_all", pattern_inputs: "rs:gui_msearch_pattern_inputs", pattern_outputs: "rs:gui_msearch_pattern_outputs", autocrafter_names: "rs:gui_msearch_autocrafter_names" },
+  REDSTONE: { ignore: "rs:gui_redstone_ignore", high: "rs:gui_redstone_high", low: "rs:gui_redstone_low" },
+};
+
+// Manager / monitor slot-index scheme inside the 255-slot UI entities —
+// matches tools/gen_manager_monitor_ui.py (tatuto's layout).
+const MGR_LINES = 6;
+const MGR = {
+  cells: 54,            // pattern cells 0-53 (6 rows x 9)
+  rowStates: 180,       // 180-185: 1 = name header row, 0 = pattern row
+  names: 200,           // 200-205: name label carriers
+  redstone: 220,
+  viewType: 221,
+  searchMode: 222,
+  prev: 223,
+  next: 224,
+  search: 225,
+  query: 226,
+  inactive: 227,
+  searchClear: 228,
+};
+const MGR_VIEWS = ["visible", "not_full", "all"];
+const MGR_SEARCHES = ["all", "pattern_inputs", "pattern_outputs", "autocrafter_names"];
+const MO = {
+  tasks: 7,
+  taskIcons: 0,         // 0-6
+  taskPress: 7,         // 7-13 (whole-row press zone)
+  taskNames: 14,        // 14-20
+  taskPercents: 21,     // 21-27 (also drives selected/normal button art)
+  taskAmounts: 28,      // 28-34
+  cells: 18,
+  cellIcons: 35,        // 35-52
+  cellLines: 53,        // 53-124 (4 labels per cell)
+  cellStates: 125,      // 125-142 (damage -> cur = colour + err*4)
+  cancel: 143,
+  cancelAll: 144,
+  redstone: 145,
+  prev: 146,
+  next: 147,
+  tasksUp: 148,
+  tasksDown: 149,
+  thumb: 150,
+  thumbSteps: 8,
 };
 
 const ALL_UI_ITEM_IDS = new Set(Object.values(UI_ITEMS));
@@ -394,6 +461,10 @@ function titleForBlock(blockTypeId) {
       return "RS Anvil";
     case "rs:enchanting_table":
       return "RS Enchanting Table";
+    case "rs:autocrafter_manager":
+      return "Autocrafter Manager";
+    case "rs:autocrafting_monitor":
+      return "Autocrafting Monitor";
     default:
       return null;
   }
@@ -402,7 +473,7 @@ function titleForBlock(blockTypeId) {
 /** True for rs:ui_* marker items — they render controls/labels and are never
     treated as real inventory contents. */
 function isUiItem(typeId) {
-  return typeof typeId === "string" && (ALL_UI_ITEM_IDS.has(typeId) || typeId.startsWith("rs:ui_"));
+  return typeof typeId === "string" && (ALL_UI_ITEM_IDS.has(typeId) || typeId.startsWith("rs:ui_") || typeId.startsWith("rs:gui_"));
 }
 
 /** Format an item count compactly for lore lines (e.g. 12500 -> "12.5k"). */
@@ -1089,6 +1160,14 @@ export class LiveContainerEngine {
 
     if (block.typeId === "rs:disk_drive") {
       this.scanDiskDrive(entity, container, blockPos, key, dim);
+      return;
+    }
+    if (block.typeId === "rs:autocrafter_manager") {
+      this.scanManager(entity, container, blockPos, key, dim, rt);
+      return;
+    }
+    if (block.typeId === "rs:autocrafting_monitor") {
+      this.scanMonitor(entity, container, blockPos, key, dim, rt);
       return;
     }
 
@@ -3538,6 +3617,588 @@ export class LiveContainerEngine {
         if (dur) dur.damage = wantDamage;
         container.setItem(23, stack);
       } catch (e) {}
+    }
+  }
+
+  // ---------- autocrafter manager / autocrafting monitor ----------
+  // Ports of tatuto's manager/monitor screens: collection-slot encoding —
+  // invisible rs:gui_* marker items carry state in nameTag/lore/durability,
+  // a missing expected control item means "clicked".
+
+  /** Pad a nameTag to a fixed byte length (his padBytes) — normalizes
+      #hover_text width so bound labels don't wrap. */
+  _padBytes(s, n) {
+    s = String(s);
+    return s.length >= n ? s.slice(0, n) : s + " ".repeat(n - s.length);
+  }
+
+  /** Build an rs:gui_* marker item: optional nameTag (=> label text),
+      lore (=> hover tooltip), and damage (=> state encoding). */
+  _guiStack(typeId, nameTag, damage = 0, lore = null) {
+    const it = new this.ItemStack(typeId, 1);
+    if (nameTag != null) {
+      try { it.nameTag = nameTag; } catch (e) {}
+    }
+    if (lore && lore.length) {
+      try { it.setLore(lore); } catch (e) {}
+    }
+    if (damage > 0) {
+      try {
+        const d = it.getComponent("minecraft:durability");
+        if (d) d.damage = damage;
+      } catch (e) {}
+    }
+    return it;
+  }
+
+  _mgrPref(player, prop, options) {
+    let v = null;
+    try { v = player ? player.getDynamicProperty(prop) : null; } catch (e) {}
+    return options.includes(v) ? v : options[0];
+  }
+
+  _setMgrPref(player, prop, value) {
+    try { if (player) player.setDynamicProperty(prop, value); } catch (e) {}
+  }
+
+  /** Live container of a crafter's UI entity (spawned lazily — the entity is
+      the crafter's real pattern storage, mirrored into cfg by its scan). */
+  _crafterContainer(dim, crafterLoc) {
+    const k = posKey(dim.id, crafterLoc);
+    const cache = this._crafterContCache ?? (this._crafterContCache = new Map());
+    const hit = cache.get(k);
+    if (hit) {
+      try {
+        if (hit.cont && hit.cont.size >= 9 && hit.ent.isValid) return hit.cont;
+      } catch (e) {}
+      cache.delete(k);
+    }
+    const ent = this.ensureEntity(dim, crafterLoc, RS_CRAFTER_ENTITY, "rs:crafter");
+    const inv = ent && ent.getComponent("minecraft:inventory")?.container;
+    if (inv) cache.set(k, { ent, cont: inv });
+    return inv || null;
+  }
+
+  /** Name shown for a manager crafter group: the machine the crafter faces
+      (chained crafters resolve through the chain root). */
+  _autocrafterName(dim, block, cfg) {
+    try {
+      const off = getDeviceTargetOffset(block, cfg.direction);
+      if (!off) return "Autocrafter";
+      const m = dim.getBlock({ x: block.location.x + off.x, y: block.location.y + off.y, z: block.location.z + off.z });
+      if (m && m.typeId && m.typeId !== "rs:crafter" && m.typeId !== "minecraft:air") {
+        return prettyId(m.typeId.replace(/^minecraft:lit_/, "minecraft:"));
+      }
+    } catch (e) {}
+    return "Autocrafter";
+  }
+
+  /** Build the manager's line list (his managerLines): group network
+      crafters by faced-machine name -> name header rows + 9-cell pattern
+      rows, filtered by view mode + search query. */
+  _managerLines(network, player, dim) {
+    const view = this._mgrPref(player, "rs:am_view", MGR_VIEWS);
+    const mode = this._mgrPref(player, "rs:am_search", MGR_SEARCHES);
+    let query = "";
+    try { query = String((player && player.getDynamicProperty("rs:am_query")) || "").trim().toLowerCase(); } catch (e) {}
+    const found = [];
+    for (const node of network.crafters || []) {
+      const cfg = this.deviceRegistry ? this.deviceRegistry.getConfig(node.key, "rs:crafter") : { patterns: [] };
+      const cont = this._crafterContainer(dim, node.location);
+      found.push({
+        key: node.key,
+        name: this._autocrafterName(dim, node.block, cfg),
+        loc: node.location,
+        cfg,
+        cont,
+        hidden: cfg.hidden === true,
+      });
+    }
+    const byPos = (a, b) => a.loc.x - b.loc.x || a.loc.y - b.loc.y || a.loc.z - b.loc.z;
+    const groups = new Map();
+    for (const f of found.sort(byPos)) {
+      const g = groups.get(f.name);
+      if (g) g.push(f); else groups.set(f.name, [f]);
+    }
+    const hit = (typeId) => typeId && (String(typeId).toLowerCase().includes(query) || prettyId(typeId).toLowerCase().includes(query));
+    const lines = [];
+    for (const name of [...groups.keys()].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))) {
+      const slots = [];
+      const nameHit = name.toLowerCase().includes(query);
+      for (const f of groups.get(name)) {
+        let full = true;
+        try {
+          for (let i = 0; i < 9; i++) if (!f.cont || !f.cont.getItem(i)) { full = false; break; }
+        } catch (e) { full = false; }
+        if (view === "visible" ? f.hidden : view === "not_full" ? full : false) continue;
+        for (let i = 0; i < 9; i++) {
+          if (query) {
+            let p = null;
+            try {
+              const it = f.cont && f.cont.getItem(i);
+              p = it ? JSON.parse(it.getDynamicProperty("rs:pattern_data") || "null") : null;
+            } catch (e) {}
+            const inOk = p && (p.inputs || []).some((ing) => hit(ing.typeId || ing));
+            const outOk = p && hit(p.out);
+            const ok = mode === "all" ? (nameHit || inOk || outOk)
+              : mode === "pattern_inputs" ? !!inOk
+              : mode === "pattern_outputs" ? !!outOk
+              : nameHit;
+            if (!ok) continue;
+          }
+          slots.push({ key: f.key, loc: f.loc, slot: i, cont: f.cont });
+        }
+      }
+      if (!slots.length) continue;
+      lines.push({ name });
+      for (let i = 0; i < slots.length; i += 9) lines.push({ slots: slots.slice(i, i + 9) });
+    }
+    return lines;
+  }
+
+  /** Write one pattern-cell item into the crafter's entity container (the
+      entity container is the real store; the crafter scan mirrors cfg). */
+  _crafterSetPattern(dim, crafterLoc, slotIdx, item) {
+    const cont = this._crafterContainer(dim, crafterLoc);
+    if (!cont) return;
+    try { cont.setItem(slotIdx, item); } catch (e) {}
+  }
+
+  _isValidPatternItem(item) {
+    if (!item || item.typeId !== "rs:pattern") return false;
+    try { return !!JSON.parse(item.getDynamicProperty("rs:pattern_data") || "null")?.out; } catch (e) { return false; }
+  }
+
+  _managerClick(slot, entity, container, blockPos, key, dim, rt, player) {
+    const m = rt.mgr;
+    const cfg = this.deviceRegistry ? this.deviceRegistry.getConfig(key, "rs:autocrafter_manager") : {};
+    switch (slot) {
+      case MGR.prev: m.page--; return;
+      case MGR.next: m.page++; return;
+      case MGR.searchClear:
+        this._setMgrPref(player, "rs:am_query", "");
+        m.page = 0;
+        return;
+      case MGR.redstone: {
+        const order = ["ignore", "high", "low"];
+        cfg.redstoneMode = order[(order.indexOf(cfg.redstoneMode) + 1) % order.length];
+        if (this.deviceRegistry) this.deviceRegistry.saveConfig(key, cfg);
+        return;
+      }
+      case MGR.viewType:
+        this._setMgrPref(player, "rs:am_view",
+          MGR_VIEWS[(MGR_VIEWS.indexOf(this._mgrPref(player, "rs:am_view", MGR_VIEWS)) + 1) % MGR_VIEWS.length]);
+        return;
+      case MGR.searchMode:
+        this._setMgrPref(player, "rs:am_search",
+          MGR_SEARCHES[(MGR_SEARCHES.indexOf(this._mgrPref(player, "rs:am_search", MGR_SEARCHES)) + 1) % MGR_SEARCHES.length]);
+        return;
+      case MGR.search:
+        this._openManagerSearch(entity, dim, blockPos, rt, player);
+        return;
+    }
+  }
+
+  /** Search prompt — same close-screen + ModalFormData dance as _openSearch. */
+  _openManagerSearch(entity, dim, blockPos, rt, player) {
+    if (!player) return;
+    rt.busy = true;
+    (async () => {
+      try {
+        const { ModalFormData } = await import("@minecraft/server-ui");
+        await this._forceCloseScreen(entity);
+        let cur = "";
+        try { cur = String(player.getDynamicProperty("rs:am_query") || ""); } catch (e) {}
+        const res = await new ModalFormData()
+          .title("Search Autocrafters")
+          .textField("Pattern / machine name (empty = show all)", "", { defaultValue: cur })
+          .show(player);
+        if (!res.canceled && res.formValues) {
+          this._setMgrPref(player, "rs:am_query", String(res.formValues[0] || "").slice(0, 40));
+          if (rt.mgr) rt.mgr.page = 0;
+        }
+      } catch (e) {
+        this._log(`manager search failed: ${e?.message || e}`, true);
+      } finally {
+        rt.busy = false;
+        rt.forceRefresh = true;
+      }
+    })();
+  }
+
+  /** Manager scan: live pattern view/edit over every crafter on the
+      network (his renderManager + pollManager). */
+  scanManager(entity, container, blockPos, key, dim, rt) {
+    const m = rt.mgr ?? (rt.mgr = { page: 0, map: new Map() });
+    const ready = rt.devReady === true;
+    // Per-player instance: the OWNER's prefs drive this screen, not whoever
+    // happens to stand nearest.
+    let player = null;
+    try {
+      const ownerId = entity.getDynamicProperty("rs:owner");
+      if (ownerId) player = this._world.getAllPlayers().find((p) => p.id === ownerId) || null;
+    } catch (e) {}
+    if (!player) player = this._nearestPlayer(dim, blockPos, 8);
+    const network = this._getNetwork(dim, blockPos, rt, rt.tick * SCAN_INTERVAL);
+    key = key.split("|owner:")[0];
+    const cfg = this.deviceRegistry ? this.deviceRegistry.getConfig(key, "rs:autocrafter_manager") : {};
+    const view = this._mgrPref(player, "rs:am_view", MGR_VIEWS);
+    const mode = this._mgrPref(player, "rs:am_search", MGR_SEARCHES);
+    const query = (() => {
+      try { return String((player && player.getDynamicProperty("rs:am_query")) || ""); } catch (e) { return ""; }
+    })();
+
+    // --- pattern-cell edits: took the item => remove from crafter; placed a
+    //     valid pattern => insert into that crafter's slot ---
+    for (const [i, e] of m.map) {
+      const cur = container.getItem(i);
+      const expected = e.item;
+      const sameItem = (a, b) => !!a && !!b && a.typeId === b.typeId && a.amount === b.amount
+        && (a.getDynamicProperty("rs:pattern_data") || null) === (b.getDynamicProperty("rs:pattern_data") || null);
+      if (expected) {
+        if (!sameItem(cur, expected)) {
+          if (cur && cur.typeId === "rs:pattern" && this._isValidPatternItem(cur)) {
+            this._crafterSetPattern(dim, e.loc, e.slot, cur.clone());
+          } else {
+            this._crafterSetPattern(dim, e.loc, e.slot, undefined);
+            if (cur && !isUiItem(cur.typeId)) {
+              try { dim.spawnItem(cur.clone(), { x: blockPos.x + 0.5, y: blockPos.y + 1, z: blockPos.z + 0.5 }); } catch (err) {}
+            }
+          }
+        }
+      } else if (cur) {
+        if (cur.typeId === "rs:pattern") {
+          let ok = false;
+          try { ok = !!JSON.parse(cur.getDynamicProperty("rs:pattern_data") || "null")?.out; } catch (err) {}
+          if (ok) {
+            this._crafterSetPattern(dim, e.loc, e.slot, cur.clone());
+            continue;
+          }
+        }
+        try { dim.spawnItem(cur.clone(), { x: blockPos.x + 0.5, y: blockPos.y + 1, z: blockPos.z + 0.5 }); } catch (err) {}
+      }
+    }
+
+    // --- rebuild lines (post-edit) and write display state ---
+    const lines = network ? this._managerLines(network, player, dim) : [];
+    const pages = Math.max(1, Math.ceil(lines.length / MGR_LINES));
+    m.page = Math.min(Math.max(0, m.page), pages - 1);
+    m.map.clear();
+
+    const sameDmg = (a, b) => this._dmgOf(a) === this._dmgOf(b);
+    const setCell = (slot, want) => {
+      try {
+        const cur = container.getItem(slot);
+        if ((cur ? cur.typeId : null) !== (want ? want.typeId : null)
+          || (cur && want && (cur.nameTag !== want.nameTag || cur.amount !== want.amount || !sameDmg(cur, want)))) {
+          if (cur && !want && !isUiItem(cur.typeId)) {
+            try { dim.spawnItem(cur.clone(), { x: blockPos.x + 0.5, y: blockPos.y + 1, z: blockPos.z + 0.5 }); } catch (e) {}
+          }
+          container.setItem(slot, want || undefined);
+        }
+      } catch (e) {}
+    };
+
+    for (let r = 0; r < MGR_LINES; r++) {
+      const line = lines[m.page * MGR_LINES + r];
+      setCell(MGR.rowStates + r, line ? this._guiStack(GUI_ITEMS.CELL, " ", "name" in line ? 1 : 0) : null);
+      setCell(MGR.names + r, line && "name" in line ? this._guiStack(GUI_ITEMS.LABEL, this._padBytes(line.name, 60)) : null);
+      for (let c = 0; c < 9; c++) {
+        const i = r * 9 + c;
+        const e = line && "slots" in line ? line.slots[c] : undefined;
+        if (!e) { setCell(i, this._guiStack(GUI_ITEMS.HIDE)); continue; }
+        m.map.set(i, e);
+        let it = null;
+        try { it = e.cont.getItem(e.slot) || null; } catch (err) {}
+        e.item = it;
+        const cur = container.getItem(i);
+        const sameItem = (a, b) => !!a && !!b && a.typeId === b.typeId && a.amount === b.amount
+          && (a.getDynamicProperty("rs:pattern_data") || null) === (b.getDynamicProperty("rs:pattern_data") || null);
+        if (!sameItem(cur, it) && (!cur || !isUiItem(cur.typeId) || it)) {
+          if (cur && !it && !isUiItem(cur.typeId)) {
+            try { dim.spawnItem(cur.clone(), { x: blockPos.x + 0.5, y: blockPos.y + 1, z: blockPos.z + 0.5 }); } catch (err) {}
+          }
+          try { container.setItem(i, it || undefined); } catch (err) {}
+        }
+      }
+    }
+
+    const btn = (slot, want) => {
+      const cur = container.getItem(slot);
+      if (!want) {
+        if (cur) { try { container.setItem(slot, undefined); } catch (e) {} }
+        return;
+      }
+      if (!cur) {
+        if (ready) this._managerClick(slot, entity, container, blockPos, key, dim, rt, player);
+        try { container.setItem(slot, want); } catch (e) {}
+        return;
+      }
+      if (cur.typeId !== want.typeId || cur.nameTag !== want.nameTag) {
+        if (!isUiItem(cur.typeId)) {
+          try { dim.spawnItem(cur.clone(), { x: blockPos.x + 0.5, y: blockPos.y + 1, z: blockPos.z + 0.5 }); } catch (e) {}
+        }
+        try { container.setItem(slot, want); } catch (e) {}
+      }
+    };
+
+    btn(MGR.redstone, this._guiStack(GUI_ITEMS.REDSTONE[cfg.redstoneMode] || GUI_ITEMS.REDSTONE.ignore,
+      `§cRedstone: ${prettyId(cfg.redstoneMode || "ignore")}`));
+    const viewNames = { visible: "Visible crafters", not_full: "Crafters not full", all: "All crafters" };
+    btn(MGR.viewType, this._guiStack(GUI_ITEMS.MVIEW[view] || GUI_ITEMS.MVIEW.visible,
+      `§bView: ${viewNames[view] || view}`, 0, [`§7Show: ${viewNames[view]}`]));
+    const modeNames = { all: "Everything", pattern_inputs: "Pattern inputs", pattern_outputs: "Pattern outputs", autocrafter_names: "Autocrafter names" };
+    btn(MGR.searchMode, this._guiStack(GUI_ITEMS.MSEARCH[mode] || GUI_ITEMS.MSEARCH.all,
+      `§bSearch: ${modeNames[mode] || mode}`, 0, [`§7Search matches ${modeNames[mode]}`]));
+    const pageLore = [`§7Page ${m.page + 1} of ${pages}`];
+    btn(MGR.prev, pages > 1 ? this._guiStack(GUI_ITEMS.PAGE_PREV, "§7Prev page", 0, pageLore) : null);
+    btn(MGR.next, pages > 1 ? this._guiStack(GUI_ITEMS.PAGE_NEXT, "§7Next page", 0, pageLore) : null);
+    btn(MGR.search, this._guiStack(GUI_ITEMS.SEARCH, "§bSearch", 0, ["§7Type a query to filter"]));
+    btn(MGR.query, this._guiStack(GUI_ITEMS.LABEL, this._padBytes(query, 40)));
+    btn(MGR.inactive, network ? null : this._guiStack(GUI_ITEMS.HIDE));
+    btn(MGR.searchClear, query ? this._guiStack(GUI_ITEMS.SEARCH_CLEAR, "§7Clear search") : null);
+
+    rt.devReady = true;
+  }
+
+  // ---------- autocrafting monitor ----------
+
+  /** Tasks = running chained-craft jobs + legacy crafter keep-target tasks. */
+  _monitorTasks(network, dim) {
+    const tasks = [];
+    try {
+      for (const j of (this.automation && Array.isArray(this.automation._jobs) ? this.automation._jobs : [])) {
+        if (j.status !== "running") continue;
+        if (dim && j.dimId && j.dimId !== dim.id) continue;
+        tasks.push({ kind: "job", id: j.id, resource: j.out, amount: j.outCount, job: j, start: Date.now() - (j.age || 0) * 50 });
+      }
+    } catch (e) {}
+    for (const node of (network && network.crafters) || []) {
+      const cfg = this.deviceRegistry ? this.deviceRegistry.getConfig(node.key, "rs:crafter") : null;
+      for (const [i, p] of (cfg && cfg.patterns || []).entries()) {
+        if (!p || (p.produced || 0) >= (p.target || 0)) continue;
+        tasks.push({ kind: "pattern", id: `pat:${node.key}:${i}`, resource: p.out, amount: p.target, pattern: p, crafterKey: node.key, start: Date.now() });
+      }
+    }
+    return tasks;
+  }
+
+  /** Per-step item breakdown of a task for the detail grid (his taskStatus). */
+  _monitorTaskItems(task) {
+    const items = [];
+    if (task.kind === "job") {
+      const j = task.job;
+      const stalled = (j.stall || 0) > 60;
+      for (let s = j.idx; s < (j.steps || []).length; s++) {
+        const step = j.steps[s];
+        const remaining = Math.max(0, (step.crafts || 1) - (step.done || 0));
+        if (remaining <= 0) continue;
+        const outN = remaining * Math.max(1, step.outCount || 1);
+        const rec = { key: step.out, type: stalled ? "error" : "normal" };
+        if (s === j.idx) {
+          if (step.kind === "process") { rec.processing = outN; rec.machine = step.machine; }
+          else rec.crafting = outN;
+        } else rec.scheduled = outN;
+        items.push(rec);
+        for (const inp of step.inputs || []) {
+          const rec2 = items.find((x) => x.key === inp.typeId && x !== rec);
+          const need = (inp.count || 1) * remaining;
+          if (rec2) rec2.extracting = (rec2.extracting || 0) + need;
+          else items.push({ key: inp.typeId, extracting: need, type: stalled ? "error" : "normal" });
+        }
+      }
+    } else {
+      const p = task.pattern;
+      items.push({ key: p.out, crafting: Math.max(0, (p.target || 1) - (p.produced || 0)), type: "normal" });
+    }
+    return items;
+  }
+
+  _monitorClick(slot, entity, container, blockPos, key, dim, rt, player, tasks) {
+    const m = rt.mon;
+    const cfg = this.deviceRegistry ? this.deviceRegistry.getConfig(key, "rs:autocrafting_monitor") : {};
+    if (slot >= MO.taskPress && slot < MO.taskPress + MO.tasks) {
+      const e = tasks[m.taskPage * MO.tasks + (slot - MO.taskPress)];
+      if (e && e.id !== m.selected) { m.selected = e.id; m.itemPage = 0; }
+      return;
+    }
+    switch (slot) {
+      case MO.prev: m.itemPage--; return;
+      case MO.next: m.itemPage++; return;
+      case MO.tasksUp: m.taskPage--; return;
+      case MO.tasksDown: m.taskPage++; return;
+      case MO.redstone: {
+        const order = ["ignore", "high", "low"];
+        cfg.redstoneMode = order[(order.indexOf(cfg.redstoneMode) + 1) % order.length];
+        if (this.deviceRegistry) this.deviceRegistry.saveConfig(key, cfg);
+        return;
+      }
+      case MO.cancel:
+      case MO.cancelAll: {
+        for (const t of tasks) {
+          if (slot === MO.cancelAll || t.id === m.selected) this._monitorCancel(t, dim);
+        }
+        return;
+      }
+    }
+  }
+
+  _monitorCancel(t, dim) {
+    if (t.kind === "job") {
+      try { this.automation.cancelJob(t.id, dim); } catch (e) {}
+    } else {
+      const cfg = this.deviceRegistry.getConfig(t.crafterKey, "rs:crafter");
+      const p = (cfg.patterns || []).find((x) => x.out === t.pattern.out);
+      if (p) p.produced = p.target;
+      this.deviceRegistry.saveConfig(t.crafterKey, cfg);
+    }
+  }
+
+  /** Monitor scan: task column + detail cell grid (his renderMonitor). */
+  scanMonitor(entity, container, blockPos, key, dim, rt) {
+    const m = rt.mon ?? (rt.mon = { taskPage: 0, itemPage: 0, selected: null });
+    const ready = rt.devReady === true;
+    const network = this._getNetwork(dim, blockPos, rt, rt.tick * SCAN_INTERVAL);
+    key = key.split("|owner:")[0];
+    const cfg = this.deviceRegistry ? this.deviceRegistry.getConfig(key, "rs:autocrafting_monitor") : {};
+    const tasks = this._monitorTasks(network, dim);
+    if (!tasks.some((t) => t.id === m.selected)) {
+      m.selected = tasks[0] ? tasks[0].id : null;
+      m.itemPage = 0;
+    }
+    const taskPages = Math.max(1, Math.ceil(tasks.length / MO.tasks));
+    m.taskPage = Math.min(Math.max(0, m.taskPage), taskPages - 1);
+
+    const setCell = (slot, want) => {
+      try {
+        const cur = container.getItem(slot);
+        if ((cur ? cur.typeId : null) !== (want ? want.typeId : null)
+          || (cur && want && (cur.nameTag !== want.nameTag || this._dmgOf(cur) !== this._dmgOf(want)))) {
+          if (cur && !want && !isUiItem(cur.typeId) && !this._isDisplayItem(cur)) {
+            try { dim.spawnItem(cur.clone(), { x: blockPos.x + 0.5, y: blockPos.y + 1, z: blockPos.z + 0.5 }); } catch (e) {}
+          }
+          container.setItem(slot, want || undefined);
+        }
+      } catch (e) {}
+    };
+    const btn = (slot, want, click) => {
+      const cur = container.getItem(slot);
+      if (!want) {
+        if (cur) { try { container.setItem(slot, undefined); } catch (e) {} }
+        return;
+      }
+      if (!cur) {
+        if (ready) click();
+        try { container.setItem(slot, want); } catch (e) {}
+        return;
+      }
+      if (cur.typeId !== want.typeId || cur.nameTag !== want.nameTag || this._dmgOf(cur) !== this._dmgOf(want)) {
+        if (!isUiItem(cur.typeId) && !this._isDisplayItem(cur)) {
+          try { dim.spawnItem(cur.clone(), { x: blockPos.x + 0.5, y: blockPos.y + 1, z: blockPos.z + 0.5 }); } catch (e) {}
+        }
+        try { container.setItem(slot, want); } catch (e) {}
+      }
+    };
+
+    // --- task column (7/page) ---
+    for (let i = 0; i < MO.tasks; i++) {
+      const e = tasks[m.taskPage * MO.tasks + i];
+      if (!e) {
+        for (const s of [MO.taskIcons + i, MO.taskPress + i, MO.taskNames + i, MO.taskPercents + i, MO.taskAmounts + i]) setCell(s, null);
+        continue;
+      }
+      const pct = e.kind === "job"
+        ? this._jobPercent(e.job)
+        : (e.pattern.target > 0 ? Math.round(100 * (e.pattern.produced || 0) / e.pattern.target) : 0);
+      setCell(MO.taskIcons + i, this._displayStack(e.resource, 1));
+      btn(MO.taskPress + i, this._guiStack(GUI_ITEMS.LABEL, " ", 0, [
+        `§7Running: ${this._runningTime(e.start)}`,
+        `§7State: ${e.kind === "job" ? ((e.job.stall || 0) > 60 ? "§cstalled" : "§arunning") : "§arunning"}`,
+      ]), () => this._monitorClick(MO.taskPress + i, entity, container, blockPos, key, dim, rt, null, tasks));
+      setCell(MO.taskNames + i, this._guiStack(GUI_ITEMS.LABEL, this._padBytes(prettyId(e.resource), 30)));
+      setCell(MO.taskPercents + i, this._guiStack(GUI_ITEMS.CELL, this._padBytes(`${pct}%`, 6), e.id === m.selected ? 0 : 1));
+      setCell(MO.taskAmounts + i, e.amount > 1 ? this._guiStack(GUI_ITEMS.LABEL, `x${compactCount(e.amount)}`) : null);
+    }
+
+    // --- detail grid (18 cells/page) ---
+    const sel = tasks.find((t) => t.id === m.selected);
+    const items = sel ? this._monitorTaskItems(sel) : [];
+    const pages = Math.max(1, Math.ceil(items.length / MO.cells));
+    m.itemPage = Math.min(Math.max(0, m.itemPage), pages - 1);
+    for (let i = 0; i < MO.cells; i++) {
+      const it = items[m.itemPage * MO.cells + i];
+      if (!it) {
+        setCell(MO.cellIcons + i, null);
+        setCell(MO.cellStates + i, null);
+        for (let l = 0; l < 4; l++) setCell(MO.cellLines + i * 4 + l, null);
+        continue;
+      }
+      const lines = [];
+      if (it.extracting) lines.push(`Extracting ${compactCount(it.extracting)}`);
+      if (it.processing) lines.push(`Processing ${compactCount(it.processing)}`);
+      if (it.scheduled) lines.push(`Scheduled ${compactCount(it.scheduled)}`);
+      if (it.crafting) lines.push(`Crafting ${compactCount(it.crafting)}`);
+      if (it.machine) lines.push(`@ ${prettyId(it.machine)}`);
+      if (it.type === "error") lines.push("§cstalled — waiting");
+      const colour = it.processing > 0 ? 2 : it.scheduled > 0 ? 3 : it.crafting > 0 ? 4 : 1;
+      const lore = [];
+      if (it.type === "error") lore.push("§cStalled — waiting for materials or a machine");
+      if (it.machine) lore.push(`§7${prettyId(it.machine)}`);
+      setCell(MO.cellIcons + i, this._displayStack(it.key, 1, lore));
+      for (let l = 0; l < 4; l++) {
+        setCell(MO.cellLines + i * 4 + l, lines[l] !== undefined ? this._guiStack(GUI_ITEMS.LABEL, this._padBytes(lines[l], 30)) : null);
+      }
+      setCell(MO.cellStates + i, this._guiStack(GUI_ITEMS.MON_CELL, " ", 8 - (colour + (it.type !== "normal" ? 4 : 0))));
+    }
+
+    // scroll thumb (damage position 1..8)
+    const thumbDmg = pages > 1 ? 9 - (2 + Math.round((MO.thumbSteps - 1) * m.itemPage / (pages - 1))) : 9 - 1;
+    setCell(MO.thumb, this._guiStack(GUI_ITEMS.THUMB, " ", thumbDmg));
+
+    // buttons
+    btn(MO.cancel, this._guiStack(GUI_ITEMS.CELL, " ", sel ? 0 : 1), () => this._monitorClick(MO.cancel, entity, container, blockPos, key, dim, rt, null, tasks));
+    btn(MO.cancelAll, this._guiStack(GUI_ITEMS.CELL, " ", tasks.length ? 0 : 1), () => this._monitorClick(MO.cancelAll, entity, container, blockPos, key, dim, rt, null, tasks));
+    btn(MO.redstone, this._guiStack(GUI_ITEMS.REDSTONE[cfg.redstoneMode] || GUI_ITEMS.REDSTONE.ignore,
+      `§cRedstone: ${prettyId(cfg.redstoneMode || "ignore")}`), () => this._monitorClick(MO.redstone, entity, container, blockPos, key, dim, rt, null, tasks));
+    const pageLore = [`§7Page ${m.itemPage + 1} of ${pages}`];
+    btn(MO.prev, pages > 1 ? this._guiStack(GUI_ITEMS.PAGE_PREV, "§7Prev page", 0, pageLore) : null, () => this._monitorClick(MO.prev, entity, container, blockPos, key, dim, rt, null, tasks));
+    btn(MO.next, pages > 1 ? this._guiStack(GUI_ITEMS.PAGE_NEXT, "§7Next page", 0, pageLore) : null, () => this._monitorClick(MO.next, entity, container, blockPos, key, dim, rt, null, tasks));
+    const taskLore = [`§7Tasks page ${m.taskPage + 1} of ${taskPages}`];
+    btn(MO.tasksUp, taskPages > 1 ? this._guiStack(GUI_ITEMS.PAGE_PREV, "§7Tasks up", 0, taskLore) : null, () => this._monitorClick(MO.tasksUp, entity, container, blockPos, key, dim, rt, null, tasks));
+    btn(MO.tasksDown, taskPages > 1 ? this._guiStack(GUI_ITEMS.PAGE_NEXT, "§7Tasks down", 0, taskLore) : null, () => this._monitorClick(MO.tasksDown, entity, container, blockPos, key, dim, rt, null, tasks));
+
+    rt.devReady = true;
+  }
+
+  _dmgOf(item) {
+    try { const d = item && item.getComponent("minecraft:durability"); return d ? d.damage : 0; } catch (e) { return 0; }
+  }
+
+  _jobPercent(job) {
+    const total = (job.steps || []).reduce((a, s) => a + Math.max(1, s.crafts || 1), 0);
+    const done = (job.steps || []).reduce((a, s) => a + Math.min(Math.max(1, s.crafts || 1), s.done || 0), 0);
+    return total > 0 ? Math.round(100 * done / total) : 0;
+  }
+
+  _runningTime(start) {
+    const secs = Math.max(0, Math.floor((Date.now() - (start || Date.now())) / 1000));
+    const h = Math.floor(secs / 3600), m = Math.floor((secs % 3600) / 60), s = secs % 60;
+    const two = (n) => String(n).padStart(2, "0");
+    return h > 0 ? `${two(h)}:${two(m)}:${two(s)}` : `${two(m)}:${two(s)}`;
+  }
+
+  /** Display-only stack (marked with DISPLAY_MARKER lore so a stray return
+      is never credited as real network content). */
+  _displayStack(typeId, count = 1, extraLore = null) {
+    try {
+      const it = new this.ItemStack(typeId, 1);
+      const lore = [`${DISPLAY_MARKER}monitor:${typeId}`];
+      if (extraLore) lore.push(...extraLore);
+      try { it.setLore(lore); } catch (e) {}
+      if (count > 1) { try { it.amount = Math.min(64, count); } catch (e) {} }
+      return it;
+    } catch (e) {
+      return this._guiStack(GUI_ITEMS.LABEL, `§f${prettyId(typeId)}`);
     }
   }
 
