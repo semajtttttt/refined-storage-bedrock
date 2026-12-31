@@ -443,7 +443,7 @@
                       "anchor_to": "top_left",
                       "texture": "textures/refinedstorage/gui/progress_bar",
                       "size": [16, 70],
-                      "clip_direction": "up",
+                      "clip_direction": "down",
                       "clip_pixelperfect": true,
                       "layer": 6,
                       "bindings": [
