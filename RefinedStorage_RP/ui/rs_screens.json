@@ -10799,7 +10799,13 @@
       {
        "gcontent@$inner": {}
       }
-     ]
+     ],
+     "size": [
+      1,
+      1
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left"
     }
    }
   ]
