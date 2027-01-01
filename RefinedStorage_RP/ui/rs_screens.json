@@ -820,6 +820,438 @@
     "title@rs.title_label": {}
    },
    {
+    "bg_s0_0@rs.slot_bg": {
+     "offset": [
+      7,
+      19
+     ]
+    }
+   },
+   {
+    "bg_s0_1@rs.slot_bg": {
+     "offset": [
+      25,
+      19
+     ]
+    }
+   },
+   {
+    "bg_s0_2@rs.slot_bg": {
+     "offset": [
+      43,
+      19
+     ]
+    }
+   },
+   {
+    "bg_s0_3@rs.slot_bg": {
+     "offset": [
+      61,
+      19
+     ]
+    }
+   },
+   {
+    "bg_s0_4@rs.slot_bg": {
+     "offset": [
+      79,
+      19
+     ]
+    }
+   },
+   {
+    "bg_s0_5@rs.slot_bg": {
+     "offset": [
+      97,
+      19
+     ]
+    }
+   },
+   {
+    "bg_s0_6@rs.slot_bg": {
+     "offset": [
+      115,
+      19
+     ]
+    }
+   },
+   {
+    "bg_s0_7@rs.slot_bg": {
+     "offset": [
+      133,
+      19
+     ]
+    }
+   },
+   {
+    "bg_s0_8@rs.slot_bg": {
+     "offset": [
+      151,
+      19
+     ]
+    }
+   },
+   {
+    "bg_s1_0@rs.slot_bg": {
+     "offset": [
+      7,
+      37
+     ]
+    }
+   },
+   {
+    "bg_s1_1@rs.slot_bg": {
+     "offset": [
+      25,
+      37
+     ]
+    }
+   },
+   {
+    "bg_s1_2@rs.slot_bg": {
+     "offset": [
+      43,
+      37
+     ]
+    }
+   },
+   {
+    "bg_s1_3@rs.slot_bg": {
+     "offset": [
+      61,
+      37
+     ]
+    }
+   },
+   {
+    "bg_s1_4@rs.slot_bg": {
+     "offset": [
+      79,
+      37
+     ]
+    }
+   },
+   {
+    "bg_s1_5@rs.slot_bg": {
+     "offset": [
+      97,
+      37
+     ]
+    }
+   },
+   {
+    "bg_s1_6@rs.slot_bg": {
+     "offset": [
+      115,
+      37
+     ]
+    }
+   },
+   {
+    "bg_s1_7@rs.slot_bg": {
+     "offset": [
+      133,
+      37
+     ]
+    }
+   },
+   {
+    "bg_s1_8@rs.slot_bg": {
+     "offset": [
+      151,
+      37
+     ]
+    }
+   },
+   {
+    "bg_s2_0@rs.slot_bg": {
+     "offset": [
+      7,
+      55
+     ]
+    }
+   },
+   {
+    "bg_s2_1@rs.slot_bg": {
+     "offset": [
+      25,
+      55
+     ]
+    }
+   },
+   {
+    "bg_s2_2@rs.slot_bg": {
+     "offset": [
+      43,
+      55
+     ]
+    }
+   },
+   {
+    "bg_s2_3@rs.slot_bg": {
+     "offset": [
+      61,
+      55
+     ]
+    }
+   },
+   {
+    "bg_s2_4@rs.slot_bg": {
+     "offset": [
+      79,
+      55
+     ]
+    }
+   },
+   {
+    "bg_s2_5@rs.slot_bg": {
+     "offset": [
+      97,
+      55
+     ]
+    }
+   },
+   {
+    "bg_s2_6@rs.slot_bg": {
+     "offset": [
+      115,
+      55
+     ]
+    }
+   },
+   {
+    "bg_s2_7@rs.slot_bg": {
+     "offset": [
+      133,
+      55
+     ]
+    }
+   },
+   {
+    "bg_s2_8@rs.slot_bg": {
+     "offset": [
+      151,
+      55
+     ]
+    }
+   },
+   {
+    "bg_s3_0@rs.slot_bg": {
+     "offset": [
+      7,
+      73
+     ]
+    }
+   },
+   {
+    "bg_s3_1@rs.slot_bg": {
+     "offset": [
+      25,
+      73
+     ]
+    }
+   },
+   {
+    "bg_s3_2@rs.slot_bg": {
+     "offset": [
+      43,
+      73
+     ]
+    }
+   },
+   {
+    "bg_s3_3@rs.slot_bg": {
+     "offset": [
+      61,
+      73
+     ]
+    }
+   },
+   {
+    "bg_s3_4@rs.slot_bg": {
+     "offset": [
+      79,
+      73
+     ]
+    }
+   },
+   {
+    "bg_s3_5@rs.slot_bg": {
+     "offset": [
+      97,
+      73
+     ]
+    }
+   },
+   {
+    "bg_s3_6@rs.slot_bg": {
+     "offset": [
+      115,
+      73
+     ]
+    }
+   },
+   {
+    "bg_s3_7@rs.slot_bg": {
+     "offset": [
+      133,
+      73
+     ]
+    }
+   },
+   {
+    "bg_s3_8@rs.slot_bg": {
+     "offset": [
+      151,
+      73
+     ]
+    }
+   },
+   {
+    "bg_s4_0@rs.slot_bg": {
+     "offset": [
+      7,
+      91
+     ]
+    }
+   },
+   {
+    "bg_s4_1@rs.slot_bg": {
+     "offset": [
+      25,
+      91
+     ]
+    }
+   },
+   {
+    "bg_s4_2@rs.slot_bg": {
+     "offset": [
+      43,
+      91
+     ]
+    }
+   },
+   {
+    "bg_s4_3@rs.slot_bg": {
+     "offset": [
+      61,
+      91
+     ]
+    }
+   },
+   {
+    "bg_s4_4@rs.slot_bg": {
+     "offset": [
+      79,
+      91
+     ]
+    }
+   },
+   {
+    "bg_s4_5@rs.slot_bg": {
+     "offset": [
+      97,
+      91
+     ]
+    }
+   },
+   {
+    "bg_s4_6@rs.slot_bg": {
+     "offset": [
+      115,
+      91
+     ]
+    }
+   },
+   {
+    "bg_s4_7@rs.slot_bg": {
+     "offset": [
+      133,
+      91
+     ]
+    }
+   },
+   {
+    "bg_s4_8@rs.slot_bg": {
+     "offset": [
+      151,
+      91
+     ]
+    }
+   },
+   {
+    "bg_s5_0@rs.slot_bg": {
+     "offset": [
+      7,
+      109
+     ]
+    }
+   },
+   {
+    "bg_s5_1@rs.slot_bg": {
+     "offset": [
+      25,
+      109
+     ]
+    }
+   },
+   {
+    "bg_s5_2@rs.slot_bg": {
+     "offset": [
+      43,
+      109
+     ]
+    }
+   },
+   {
+    "bg_s5_3@rs.slot_bg": {
+     "offset": [
+      61,
+      109
+     ]
+    }
+   },
+   {
+    "bg_s5_4@rs.slot_bg": {
+     "offset": [
+      79,
+      109
+     ]
+    }
+   },
+   {
+    "bg_s5_5@rs.slot_bg": {
+     "offset": [
+      97,
+      109
+     ]
+    }
+   },
+   {
+    "bg_s5_6@rs.slot_bg": {
+     "offset": [
+      115,
+      109
+     ]
+    }
+   },
+   {
+    "bg_s5_7@rs.slot_bg": {
+     "offset": [
+      133,
+      109
+     ]
+    }
+   },
+   {
+    "bg_s5_8@rs.slot_bg": {
+     "offset": [
+      151,
+      109
+     ]
+    }
+   },
+   {
     "items@rs.items_grid": {
      "size": [
       162,
@@ -834,6 +1266,492 @@
       19
      ],
      "layer": 2
+    }
+   },
+   {
+    "amt_s0@rs.amt_cell": {
+     "$index": 0,
+     "offset": [
+      7,
+      19
+     ]
+    }
+   },
+   {
+    "amt_s1@rs.amt_cell": {
+     "$index": 1,
+     "offset": [
+      25,
+      19
+     ]
+    }
+   },
+   {
+    "amt_s2@rs.amt_cell": {
+     "$index": 2,
+     "offset": [
+      43,
+      19
+     ]
+    }
+   },
+   {
+    "amt_s3@rs.amt_cell": {
+     "$index": 3,
+     "offset": [
+      61,
+      19
+     ]
+    }
+   },
+   {
+    "amt_s4@rs.amt_cell": {
+     "$index": 4,
+     "offset": [
+      79,
+      19
+     ]
+    }
+   },
+   {
+    "amt_s5@rs.amt_cell": {
+     "$index": 5,
+     "offset": [
+      97,
+      19
+     ]
+    }
+   },
+   {
+    "amt_s6@rs.amt_cell": {
+     "$index": 6,
+     "offset": [
+      115,
+      19
+     ]
+    }
+   },
+   {
+    "amt_s7@rs.amt_cell": {
+     "$index": 7,
+     "offset": [
+      133,
+      19
+     ]
+    }
+   },
+   {
+    "amt_s8@rs.amt_cell": {
+     "$index": 8,
+     "offset": [
+      151,
+      19
+     ]
+    }
+   },
+   {
+    "amt_s9@rs.amt_cell": {
+     "$index": 9,
+     "offset": [
+      7,
+      37
+     ]
+    }
+   },
+   {
+    "amt_s10@rs.amt_cell": {
+     "$index": 10,
+     "offset": [
+      25,
+      37
+     ]
+    }
+   },
+   {
+    "amt_s11@rs.amt_cell": {
+     "$index": 11,
+     "offset": [
+      43,
+      37
+     ]
+    }
+   },
+   {
+    "amt_s12@rs.amt_cell": {
+     "$index": 12,
+     "offset": [
+      61,
+      37
+     ]
+    }
+   },
+   {
+    "amt_s13@rs.amt_cell": {
+     "$index": 13,
+     "offset": [
+      79,
+      37
+     ]
+    }
+   },
+   {
+    "amt_s14@rs.amt_cell": {
+     "$index": 14,
+     "offset": [
+      97,
+      37
+     ]
+    }
+   },
+   {
+    "amt_s15@rs.amt_cell": {
+     "$index": 15,
+     "offset": [
+      115,
+      37
+     ]
+    }
+   },
+   {
+    "amt_s16@rs.amt_cell": {
+     "$index": 16,
+     "offset": [
+      133,
+      37
+     ]
+    }
+   },
+   {
+    "amt_s17@rs.amt_cell": {
+     "$index": 17,
+     "offset": [
+      151,
+      37
+     ]
+    }
+   },
+   {
+    "amt_s18@rs.amt_cell": {
+     "$index": 18,
+     "offset": [
+      7,
+      55
+     ]
+    }
+   },
+   {
+    "amt_s19@rs.amt_cell": {
+     "$index": 19,
+     "offset": [
+      25,
+      55
+     ]
+    }
+   },
+   {
+    "amt_s20@rs.amt_cell": {
+     "$index": 20,
+     "offset": [
+      43,
+      55
+     ]
+    }
+   },
+   {
+    "amt_s21@rs.amt_cell": {
+     "$index": 21,
+     "offset": [
+      61,
+      55
+     ]
+    }
+   },
+   {
+    "amt_s22@rs.amt_cell": {
+     "$index": 22,
+     "offset": [
+      79,
+      55
+     ]
+    }
+   },
+   {
+    "amt_s23@rs.amt_cell": {
+     "$index": 23,
+     "offset": [
+      97,
+      55
+     ]
+    }
+   },
+   {
+    "amt_s24@rs.amt_cell": {
+     "$index": 24,
+     "offset": [
+      115,
+      55
+     ]
+    }
+   },
+   {
+    "amt_s25@rs.amt_cell": {
+     "$index": 25,
+     "offset": [
+      133,
+      55
+     ]
+    }
+   },
+   {
+    "amt_s26@rs.amt_cell": {
+     "$index": 26,
+     "offset": [
+      151,
+      55
+     ]
+    }
+   },
+   {
+    "amt_s27@rs.amt_cell": {
+     "$index": 27,
+     "offset": [
+      7,
+      73
+     ]
+    }
+   },
+   {
+    "amt_s28@rs.amt_cell": {
+     "$index": 28,
+     "offset": [
+      25,
+      73
+     ]
+    }
+   },
+   {
+    "amt_s29@rs.amt_cell": {
+     "$index": 29,
+     "offset": [
+      43,
+      73
+     ]
+    }
+   },
+   {
+    "amt_s30@rs.amt_cell": {
+     "$index": 30,
+     "offset": [
+      61,
+      73
+     ]
+    }
+   },
+   {
+    "amt_s31@rs.amt_cell": {
+     "$index": 31,
+     "offset": [
+      79,
+      73
+     ]
+    }
+   },
+   {
+    "amt_s32@rs.amt_cell": {
+     "$index": 32,
+     "offset": [
+      97,
+      73
+     ]
+    }
+   },
+   {
+    "amt_s33@rs.amt_cell": {
+     "$index": 33,
+     "offset": [
+      115,
+      73
+     ]
+    }
+   },
+   {
+    "amt_s34@rs.amt_cell": {
+     "$index": 34,
+     "offset": [
+      133,
+      73
+     ]
+    }
+   },
+   {
+    "amt_s35@rs.amt_cell": {
+     "$index": 35,
+     "offset": [
+      151,
+      73
+     ]
+    }
+   },
+   {
+    "amt_s36@rs.amt_cell": {
+     "$index": 36,
+     "offset": [
+      7,
+      91
+     ]
+    }
+   },
+   {
+    "amt_s37@rs.amt_cell": {
+     "$index": 37,
+     "offset": [
+      25,
+      91
+     ]
+    }
+   },
+   {
+    "amt_s38@rs.amt_cell": {
+     "$index": 38,
+     "offset": [
+      43,
+      91
+     ]
+    }
+   },
+   {
+    "amt_s39@rs.amt_cell": {
+     "$index": 39,
+     "offset": [
+      61,
+      91
+     ]
+    }
+   },
+   {
+    "amt_s40@rs.amt_cell": {
+     "$index": 40,
+     "offset": [
+      79,
+      91
+     ]
+    }
+   },
+   {
+    "amt_s41@rs.amt_cell": {
+     "$index": 41,
+     "offset": [
+      97,
+      91
+     ]
+    }
+   },
+   {
+    "amt_s42@rs.amt_cell": {
+     "$index": 42,
+     "offset": [
+      115,
+      91
+     ]
+    }
+   },
+   {
+    "amt_s43@rs.amt_cell": {
+     "$index": 43,
+     "offset": [
+      133,
+      91
+     ]
+    }
+   },
+   {
+    "amt_s44@rs.amt_cell": {
+     "$index": 44,
+     "offset": [
+      151,
+      91
+     ]
+    }
+   },
+   {
+    "amt_s45@rs.amt_cell": {
+     "$index": 45,
+     "offset": [
+      7,
+      109
+     ]
+    }
+   },
+   {
+    "amt_s46@rs.amt_cell": {
+     "$index": 46,
+     "offset": [
+      25,
+      109
+     ]
+    }
+   },
+   {
+    "amt_s47@rs.amt_cell": {
+     "$index": 47,
+     "offset": [
+      43,
+      109
+     ]
+    }
+   },
+   {
+    "amt_s48@rs.amt_cell": {
+     "$index": 48,
+     "offset": [
+      61,
+      109
+     ]
+    }
+   },
+   {
+    "amt_s49@rs.amt_cell": {
+     "$index": 49,
+     "offset": [
+      79,
+      109
+     ]
+    }
+   },
+   {
+    "amt_s50@rs.amt_cell": {
+     "$index": 50,
+     "offset": [
+      97,
+      109
+     ]
+    }
+   },
+   {
+    "amt_s51@rs.amt_cell": {
+     "$index": 51,
+     "offset": [
+      115,
+      109
+     ]
+    }
+   },
+   {
+    "amt_s52@rs.amt_cell": {
+     "$index": 52,
+     "offset": [
+      133,
+      109
+     ]
+    }
+   },
+   {
+    "amt_s53@rs.amt_cell": {
+     "$index": 53,
+     "offset": [
+      151,
+      109
+     ]
     }
    },
    {
@@ -1041,11 +1959,27 @@
     }
    },
    {
+    "create_pattern@rs.create_pattern_btn": {
+     "offset": [
+      174,
+      141
+     ]
+    }
+   },
+   {
     "encode@rs.slot": {
      "$index": 102,
      "offset": [
       173,
       140
+     ]
+    }
+   },
+   {
+    "create_pattern_p@rs.create_pattern_btn": {
+     "offset": [
+      174,
+      177
      ]
     }
    },
@@ -9884,5 +10818,51 @@
     }
    }
   ]
+ },
+ "slot_bg": {
+  "type": "image",
+  "texture": "textures/refinedstorage/gui/slot",
+  "size": [
+   18,
+   18
+  ],
+  "layer": 1
+ },
+ "amt_cell": {
+  "type": "stack_panel",
+  "$index|default": 0,
+  "size": [
+   18,
+   18
+  ],
+  "anchor_from": "top_left",
+  "anchor_to": "top_left",
+  "collection_name": "container_items",
+  "controls": [
+   {
+    "cell": {
+     "type": "panel",
+     "size": [
+      18,
+      18
+     ],
+     "collection_index": "$index",
+     "controls": [
+      {
+       "amount@rs.amount_label": {}
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "create_pattern_btn": {
+  "type": "image",
+  "texture": "textures/refinedstorage/gui/create_pattern",
+  "size": [
+   16,
+   16
+  ],
+  "layer": 3
  }
 }
