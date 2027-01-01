@@ -874,6 +874,12 @@ export class LiveContainerEngine {
     } catch (e) {}
   }
 
+  /** tatuto's nameTag label protocol — a 6-char pad + '~'+flag prefix that
+      the vendored cell bindings strip before rendering. '~n' = plain text. */
+  _padLabel(text) {
+    return `aaaaaa~n§r${text}`;
+  }
+
   /** Serialize an item for network storage, without any UI-only lore.
       Also strips the amount_label nameTag prefix (LABEL_RE) — the encoding is
       display-only and must never persist onto stored or taken items. */
@@ -1210,6 +1216,38 @@ export class LiveContainerEngine {
             pc.setItem(e.slot, this._stripDisplayLore(item));
           } catch (err) {}
         }
+      });
+    } catch (e) {}
+
+    // drop_one presses eject control icons as real item entities — delete them
+    // on spawn (tatuto's pattern). A dropped display stack is a legitimate
+    // take: respawn it as a clean real item (marker + label prefix stripped).
+    try {
+      world.afterEvents.entitySpawn.subscribe((ev) => {
+        const entity = ev.entity;
+        if (!entity || entity.typeId !== "minecraft:item") return;
+        system.run(() => {
+          try {
+            if (!entity.isValid) return;
+            const stack = entity.getComponent("minecraft:item")?.itemStack;
+            if (!stack) return;
+            if (isUiItem(stack.typeId) || this._isGhostItem(stack)) {
+              entity.remove();
+              return;
+            }
+            if (this._isDisplayItem(stack)) {
+              const clean = this._stripDisplayLore(stack.clone());
+              if (typeof clean.nameTag === "string" && LABEL_RE.test(clean.nameTag)) {
+                clean.nameTag = clean.nameTag.charAt(7) === "n" ? undefined : clean.nameTag.replace(LABEL_RE, "");
+              }
+              const loc = entity.location, d = entity.dimension;
+              entity.remove();
+              try {
+                d.spawnItem(clean, loc);
+              } catch (e) {}
+            }
+          } catch (e) {}
+        });
       });
     } catch (e) {}
   }
@@ -1745,8 +1783,27 @@ export class LiveContainerEngine {
       }
     };
 
-    setIfMissing(c.prev, UI_ITEMS.SCROLL_UP, "§b▲ Prev Page", "prev");
-    setIfMissing(c.next, UI_ITEMS.SCROLL_DOWN, "§b▼ Next Page", "next");
+    const st = rt.state || {};
+    if ((st.scroll || 0) > 0) {
+      setIfMissing(c.prev, UI_ITEMS.SCROLL_UP, "§b▲ Prev Page", "prev");
+    } else {
+      const it = container.getItem(c.prev);
+      if (it && isUiItem(it.typeId)) {
+        try {
+          container.setItem(c.prev, undefined);
+        } catch (e) {}
+      }
+    }
+    if ((st.scroll || 0) + layout.pageSize < (rt.entries || []).length) {
+      setIfMissing(c.next, UI_ITEMS.SCROLL_DOWN, "§b▼ Next Page", "next");
+    } else {
+      const it = container.getItem(c.next);
+      if (it && isUiItem(it.typeId)) {
+        try {
+          container.setItem(c.next, undefined);
+        } catch (e) {}
+      }
+    }
     setIfMissing(c.sortMode, UI_ITEMS.SORT_MODE, "§eSort Mode", "sortMode");
     setIfMissing(c.sortDir, UI_ITEMS.SORT_DIR, "§eSort Direction", "sortDir");
     setIfMissing(c.depositAll, UI_ITEMS.DEPOSIT_ALL, "§aDeposit Inventory", "depositAll");
@@ -2322,6 +2379,7 @@ export class LiveContainerEngine {
         try {
           stack = new this.ItemStack("rs:ui_craft_arrow", 1);
           stack.nameTag = r.outputTypeId ? `§f${r.outputCount || 1}x ${prettyId(r.outputTypeId)}` : "§faction";
+          stack.nameTag = this._padLabel(stack.nameTag);
         } catch (e2) {
           try {
             container.setItem(slot, undefined);
@@ -2341,6 +2399,7 @@ export class LiveContainerEngine {
       }
       else if (entry.kind === "material") stack.nameTag = `§e${prettyId(iconType)}`;
       else if (entry.kind === "output") stack.nameTag = `§6${prettyId(iconType)}`;
+      if (stack.nameTag) stack.nameTag = this._padLabel(stack.nameTag);
       const targetSig = this._sigOf(stack);
       const already =
         expected &&
@@ -3005,7 +3064,13 @@ export class LiveContainerEngine {
     try {
       customRecipes = this.store.get(CUSTOM_RECIPES_KEY) || [];
     } catch (e) {}
-    const match = matchCraftingGrid(grid9, customRecipes);
+    // Recipe matching is expensive — only re-run when the matrix changes.
+    const gridSig = grid9.join(",") + "|" + customRecipes.length;
+    if (rt._craftSig !== gridSig) {
+      rt._craftSig = gridSig;
+      rt._craftMatch = matchCraftingGrid(grid9, customRecipes);
+    }
+    const match = rt._craftMatch;
     const outSlot = layout.output;
     const outPhys = container.getItem(outSlot);
 
@@ -5450,7 +5515,22 @@ export class LiveContainerEngine {
     };
 
     // Editor action row: create (8 = enabled art, 4 = disabled), clear, fuzzy.
-    setCtl(c.create, "rs:gui_create_pattern", "§dEncode Pattern", "create", this._patternCanEncode(container, layout, mode) ? 8 : 4);
+    // matchCraftingGrid is expensive — cache the result on an editor signature.
+    let encSig = "";
+    for (const slot of layout.procIn) {
+      const it = container.getItem(slot);
+      encSig += it ? `${it.typeId}:${it.amount};` : ".";
+    }
+    for (const slot of [layout.patternIn, layout.output]) {
+      const it = container.getItem(slot);
+      encSig += it ? `${it.typeId}:${it.amount};` : ".";
+    }
+    const sigKey = `${mode}|${state.patternFuzzy ? 1 : 0}|${rt.stoneSel || 0}|${encSig}`;
+    if (rt._encSig !== sigKey) {
+      rt._encSig = sigKey;
+      rt.encodeOk = !!this._patternCanEncode(container, layout, mode);
+    }
+    setCtl(c.create, "rs:gui_create_pattern", "§dEncode Pattern", "create", rt.encodeOk ? 8 : 4);
     setCtl(layout.clear, "rs:gui_pattern_clear", "§cClear Editor", "clearEditor");
     setCtl(c.fuzzy, "rs:gui_pattern_fuzzy", "§eFuzzy mode", "fuzzy", state.patternFuzzy ? 4 : 8);
 
@@ -5480,11 +5560,15 @@ export class LiveContainerEngine {
     setCtl(c.sortMode, UI_ITEMS.SORT_MODE, "§eSort Mode", "sortMode");
     setCtl(c.takeAmount, UI_ITEMS.TAKE_AMOUNT, " ", "takeAmount");
     setCtl(c.craftRequests, UI_ITEMS.CRAFT_ARROW, "§6Request Craft", "craftRequests");
-    if ((rt.pageCount || 1) > 1) {
+    rt.pageCount = Math.max(1, Math.ceil((rt.entries || []).length / Math.max(1, layout.pageSize)));
+    if (rt.pageCount > 1 && (state.scroll || 0) > 0) {
       setCtl(c.prev, UI_ITEMS.SCROLL_UP, "§b▲ Prev Page", "prev");
-      setCtl(c.next, UI_ITEMS.SCROLL_DOWN, "§b▼ Next Page", "next");
     } else {
       clearIfUi(c.prev);
+    }
+    if ((state.scroll || 0) + layout.pageSize < (rt.entries || []).length) {
+      setCtl(c.next, UI_ITEMS.SCROLL_DOWN, "§b▼ Next Page", "next");
+    } else {
       clearIfUi(c.next);
     }
 
