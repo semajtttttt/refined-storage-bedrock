@@ -5393,6 +5393,15 @@ export class LiveContainerEngine {
     const setCtl = (slot, typeId, name, clickName, amount = 1) => {
       if (slot == null || slot < 0) return;
       const item = container.getItem(slot);
+      // Clamp by the item's real stack cap — asking for more than maxAmount
+      // silently writes a smaller stack, which would read back as a press.
+      const capOf = (it) => {
+        try {
+          return it.maxAmount || 1;
+        } catch (e) {
+          return 1;
+        }
+      };
       if (!item) {
         if (clickName && rt.controlsReady) clicks.push(clickName);
         try {
@@ -5400,13 +5409,14 @@ export class LiveContainerEngine {
         } catch (e) {}
         return;
       }
+      const want = Math.min(amount, capOf(item));
       if (item.typeId === typeId) {
-        if (item.amount < amount) {
+        if (item.amount < want) {
           if (clickName) clicks.push(clickName); // drop_one press
           try {
             container.setItem(slot, this._controlStack(typeId, name, amount));
           } catch (e) {}
-        } else if (item.amount !== amount) {
+        } else if (item.amount !== want) {
           try {
             container.setItem(slot, this._controlStack(typeId, name, amount));
           } catch (e) {}
