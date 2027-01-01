@@ -10778,13 +10778,9 @@
   "collection_name": "container_items",
   "controls": [
    {
-    "gate": {
+    "gwrap": {
      "type": "panel",
      "collection_index": "$index",
-     "size": [
-      "100%",
-      "100%"
-     ],
      "bindings": [
       {
        "binding_type": "collection",
@@ -10801,7 +10797,7 @@
      ],
      "controls": [
       {
-       "content@$inner": {}
+       "gcontent@$inner": {}
       }
      ]
     }
