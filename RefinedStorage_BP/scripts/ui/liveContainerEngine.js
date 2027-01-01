@@ -1797,24 +1797,18 @@ export class LiveContainerEngine {
     };
 
     const st = rt.state || {};
-    if ((st.scroll || 0) > 0) {
+    // Both arrows whenever more than one page exists (tatuto's behavior).
+    if ((rt.pageCount || 1) > 1) {
       setIfMissing(c.prev, UI_ITEMS.SCROLL_UP, "§b▲ Prev Page", "prev");
-    } else {
-      const it = container.getItem(c.prev);
-      if (it && isUiItem(it.typeId)) {
-        try {
-          container.setItem(c.prev, undefined);
-        } catch (e) {}
-      }
-    }
-    if ((st.scroll || 0) + layout.pageSize < (rt.entries || []).length) {
       setIfMissing(c.next, UI_ITEMS.SCROLL_DOWN, "§b▼ Next Page", "next");
     } else {
-      const it = container.getItem(c.next);
-      if (it && isUiItem(it.typeId)) {
-        try {
-          container.setItem(c.next, undefined);
-        } catch (e) {}
+      for (const s of [c.prev, c.next]) {
+        const it = container.getItem(s);
+        if (it && isUiItem(it.typeId)) {
+          try {
+            container.setItem(s, undefined);
+          } catch (e) {}
+        }
       }
     }
     setIfMissing(c.sortMode, UI_ITEMS.SORT_MODE, "§eSort Mode", "sortMode");
@@ -2347,6 +2341,9 @@ export class LiveContainerEngine {
     }
     const entries = this._selectViewEntries(state, container, layout, network, dim);
     rt.selectEntries = entries;
+    // The control gating reads rt.entries — it must track the CURRENT view,
+    // not the last storage render, or page buttons hide mid-book.
+    rt.entries = entries;
 
     const pageCount = Math.max(1, Math.ceil(entries.length / Math.max(1, layout.pageSize)));
     rt.pageCount = pageCount;
@@ -5664,14 +5661,13 @@ export class LiveContainerEngine {
     setCtl(c.takeAmount, UI_ITEMS.TAKE_AMOUNT, " ", "takeAmount");
     setCtl(c.craftRequests, UI_ITEMS.CRAFT_ARROW, "§6Request Craft", "craftRequests");
     rt.pageCount = Math.max(1, Math.ceil((rt.entries || []).length / Math.max(1, layout.pageSize)));
-    if (rt.pageCount > 1 && (state.scroll || 0) > 0) {
+    // Tatuto shows both arrows whenever more than one page exists — paging
+    // past an end just clamps, the buttons never hide directionally.
+    if (rt.pageCount > 1) {
       setCtl(c.prev, UI_ITEMS.SCROLL_UP, "§b▲ Prev Page", "prev");
-    } else {
-      clearIfUi(c.prev);
-    }
-    if ((state.scroll || 0) + layout.pageSize < (rt.entries || []).length) {
       setCtl(c.next, UI_ITEMS.SCROLL_DOWN, "§b▼ Next Page", "next");
     } else {
+      clearIfUi(c.prev);
       clearIfUi(c.next);
     }
 
