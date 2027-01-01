@@ -410,11 +410,13 @@ const PATTERN_LAYOUT = {
 // (rs:gui_marker damage = index -> durability_current 731/730/729/728).
 const PATTERN_TYPES = ["crafting", "processing", "stonecutter", "smithing_table"];
 const PATTERN_MODES = PATTERN_TYPES;
+// GUI tab icons mirror tatuto's pack: the vanilla workstation block, ghost-
+// lored so a press (drop_one) gets swept instead of becoming a real item.
 const PTYPE_ITEMS = {
-  crafting: "rs:gui_ptype_crafting",
-  processing: "rs:gui_ptype_processing",
-  stonecutter: "rs:gui_ptype_stonecutter",
-  smithing_table: "rs:gui_ptype_smithing",
+  crafting: "minecraft:crafting_table",
+  processing: "minecraft:furnace",
+  stonecutter: "minecraft:stonecutter_block",
+  smithing_table: "minecraft:smithing_table",
 };
 
 // Device screens: real slots, no storage view. Patterns/upgrades/filters are
@@ -791,12 +793,17 @@ export class LiveContainerEngine {
   }
 
   /** Build a labeled control icon (a real rs:ui_* item with a display name). */
-  _controlStack(typeId, name, amount = 1) {
+  _controlStack(typeId, name, amount = 1, ghost = false) {
     const stack = new this.ItemStack(typeId, 1);
     stack.nameTag = name;
     if (amount > 1) {
       try {
         stack.amount = amount;
+      } catch (e) {}
+    }
+    if (ghost) {
+      try {
+        stack.setLore([GHOST_MARKER]);
       } catch (e) {}
     }
     return stack;
@@ -1757,12 +1764,18 @@ export class LiveContainerEngine {
       }
     }
 
+    // A press only counts when the icon was actually rendered last scan —
+    // otherwise a gated button re-appearing reads as a phantom click and the
+    // page flips back and forth forever.
+    const wasShown = rt.shownCtl || new Set();
+    rt.shownCtl = new Set();
     const setIfMissing = (slot, typeId, name, clickName, amount = 1) => {
       if (slot == null || slot < 0) return;
+      rt.shownCtl.add(slot);
       const item = container.getItem(slot);
       const wantAmount = amount;
       if (!item) {
-        if (clickName && rt.controlsReady) clicks.push(clickName);
+        if (clickName && rt.controlsReady && wasShown.has(slot)) clicks.push(clickName);
         try {
           container.setItem(slot, this._controlStack(typeId, name, wantAmount));
         } catch (e) {}
@@ -2056,7 +2069,7 @@ export class LiveContainerEngine {
 
       if (!expected) {
         // Slot should be empty: anything real here is a player deposit.
-        if (phys && !isUiItem(phys.typeId) && !this._isDisplayItem(phys)) {
+        if (phys && !isUiItem(phys.typeId) && !this._isDisplayItem(phys) && !this._isGhostItem(phys)) {
           if (this._depositStack(container, slot, phys, network, dim, entity, active)) handled = true;
         } else if (phys && isUiItem(phys.typeId)) {
           try {
@@ -2399,7 +2412,11 @@ export class LiveContainerEngine {
       }
       else if (entry.kind === "material") stack.nameTag = `§e${prettyId(iconType)}`;
       else if (entry.kind === "output") stack.nameTag = `§6${prettyId(iconType)}`;
+      // Entries with no nameTag (recipe-book + craft-request rows) render
+      // through the vendored hover decode, which strips the first 8 chars of
+      // the §-free text — without the padded label the name is truncated.
       if (stack.nameTag) stack.nameTag = this._padLabel(stack.nameTag);
+      else stack.nameTag = this._padLabel(`§f${prettyId(iconType)}`);
       const targetSig = this._sigOf(stack);
       const already =
         expected &&
@@ -5455,8 +5472,11 @@ export class LiveContainerEngine {
       }
     }
 
-    const setCtl = (slot, typeId, name, clickName, amount = 1) => {
+    const wasShown = rt.shownCtl || new Set();
+    rt.shownCtl = new Set();
+    const setCtl = (slot, typeId, name, clickName, amount = 1, ghost = false) => {
       if (slot == null || slot < 0) return;
+      rt.shownCtl.add(slot);
       const item = container.getItem(slot);
       // Clamp by the item's real stack cap — asking for more than maxAmount
       // silently writes a smaller stack, which would read back as a press.
@@ -5468,22 +5488,22 @@ export class LiveContainerEngine {
         }
       };
       if (!item) {
-        if (clickName && rt.controlsReady) clicks.push(clickName);
+        if (clickName && rt.controlsReady && wasShown.has(slot)) clicks.push(clickName);
         try {
-          container.setItem(slot, this._controlStack(typeId, name, amount));
+          container.setItem(slot, this._controlStack(typeId, name, amount, ghost));
         } catch (e) {}
         return;
       }
       const want = Math.min(amount, capOf(item));
       if (item.typeId === typeId) {
-        if (item.amount < want) {
+        if (item.amount === want - 1 && this._isGhostItem(item) === ghost) {
           if (clickName) clicks.push(clickName); // drop_one press
           try {
             container.setItem(slot, this._controlStack(typeId, name, amount));
           } catch (e) {}
-        } else if (item.amount !== want) {
+        } else if (item.amount !== want || this._isGhostItem(item) !== ghost) {
           try {
-            container.setItem(slot, this._controlStack(typeId, name, amount));
+            container.setItem(slot, this._controlStack(typeId, name, amount, ghost));
           } catch (e) {}
         } else if (name != null && item.nameTag !== name) {
           try {
@@ -5500,7 +5520,7 @@ export class LiveContainerEngine {
         } catch (e) {}
       }
       try {
-        container.setItem(slot, this._controlStack(typeId, name, amount));
+        container.setItem(slot, this._controlStack(typeId, name, amount, ghost));
       } catch (e) {}
     };
 
@@ -5542,7 +5562,7 @@ export class LiveContainerEngine {
       [c.typeSmithing, "smithing_table"],
     ];
     for (const [slot, m] of types) {
-      setCtl(slot, PTYPE_ITEMS[m], `§fPattern: ${m === "smithing_table" ? "Smithing" : m[0].toUpperCase() + m.slice(1)}`, `type:${m}`);
+      setCtl(slot, PTYPE_ITEMS[m], `§fPattern: ${m === "smithing_table" ? "Smithing" : m[0].toUpperCase() + m.slice(1)}`, `type:${m}`, 4, true);
     }
 
     // Left side column: view / deposit / (redstone hidden) / sort dir /
@@ -5850,6 +5870,31 @@ export class LiveContainerEngine {
   /** Consume one blank rs:pattern (pattern-in slot first, player inventory
       second) and emit the encoded stack into pattern-out, player inventory,
       or the world. Returns true on success. */
+  /** tatuto's pattern tooltip: §9Outputs / §9Inputs summed lists (max 8
+      lines each, then "… +N"), plus the fuzzy-mode line when set. `tail`
+      appends a trailing hint line (e.g. where the pattern gets used). */
+  _patternLore(pdata, tail) {
+    const lore = [];
+    if (pdata.fuzzy) lore.push("§eFuzzy Mode");
+    const emit = (head, list) => {
+      lore.push(`§9${head}`);
+      const sums = new Map();
+      for (const e of list || []) {
+        if (!e) continue;
+        const t = e.typeId || e.out, n = e.count || e.amount || 1;
+        if (t) sums.set(t, (sums.get(t) || 0) + n);
+      }
+      const arr = [...sums];
+      for (const [typeId, n] of arr.slice(0, 8)) lore.push(`§7 ${n} x ${prettyId(typeId)}`);
+      if (arr.length > 8) lore.push(`§7 ... +${arr.length - 8}`);
+    };
+    emit("Outputs", [{ typeId: pdata.out, count: pdata.count || 1 }]);
+    emit("Inputs", pdata.inputs);
+    if (pdata.machine) lore.push(`§9Machine: §7${prettyId(pdata.machine === "smithing" ? "minecraft:smithing_table" : `minecraft:${pdata.machine}_block`)}`);
+    if (tail) lore.push(tail);
+    return lore;
+  }
+
   _emitPattern(container, layout, player, dim, pdata, nameTag, lore) {
     const inv = player.getComponent("minecraft:inventory")?.container;
     const blankIn = (() => {
@@ -5947,11 +5992,10 @@ export class LiveContainerEngine {
       processing: true,
       machine: "stonecutter",
     };
-    const ok = this._emitPattern(container, layout, player, dim, pdata, `§5Stonecutter: ${prettyId(out)}`, [
-      `§7Cuts §f1x ${prettyId(inType)}`,
-      `§7into §f${count}x ${prettyId(out)}§7.`,
-      "§8Insert into a Crafter — processed by a network stonecutter.",
-    ]);
+    const ok = this._emitPattern(
+      container, layout, player, dim, pdata, `§5Stonecutter: ${prettyId(out)}`,
+      this._patternLore(pdata, "§8Insert into a Crafter — processed by a network stonecutter.")
+    );
     if (ok) {
       try {
         player.sendMessage(`§a[RS] Encoded pattern: ${count}x ${prettyId(out)}`);
@@ -5959,7 +6003,7 @@ export class LiveContainerEngine {
     }
   }
 
-  _encodeFromMatrix(container, layout, network, dim, entity, blockPos) {
+  _encodeFromMatrix(container, layout, network, dim, entity, blockPos, state) {
     const player = this._nearestPlayer(dim, blockPos, 8);
     if (!player) {
       this._log("encode: no player within 8 blocks");
@@ -5992,6 +6036,7 @@ export class LiveContainerEngine {
       outputTypeId: match.outputTypeId,
       outputCount: match.outputCount || 1,
       inputs,
+      fuzzy: !!(state && state.patternFuzzy),
     };
 
     // Consume one blank rs:pattern — the pattern slot first, then inventory.
@@ -6024,14 +6069,15 @@ export class LiveContainerEngine {
       stack = new this.ItemStack("rs:pattern", 1);
       stack.setDynamicProperty(
         "rs:pattern_data",
-        JSON.stringify({ out: recipe.outputTypeId, count: recipe.outputCount, inputs: recipe.inputs })
+        JSON.stringify({ out: recipe.outputTypeId, count: recipe.outputCount, inputs: recipe.inputs, fuzzy: recipe.fuzzy || undefined })
       );
       stack.nameTag = `§bPattern: ${prettyId(recipe.outputTypeId)}`;
-      stack.setLore([
-        `§7Creates §f${recipe.outputCount}x ${prettyId(recipe.outputTypeId)}`,
-        `§7From: §8${inputs.map((i) => `${i.count}x ${prettyId(i.typeId)}`).join(", ")}`,
-        "§8Insert into a Crafter to autocraft.",
-      ]);
+      stack.setLore(
+        this._patternLore(
+          { out: recipe.outputTypeId, count: recipe.outputCount, inputs: recipe.inputs, fuzzy: recipe.fuzzy },
+          "§8Insert into a Crafter to autocraft."
+        )
+      );
     } catch (e) {
       this._log(`encode: pattern item build failed: ${e?.message || e}`);
       return;
@@ -6213,17 +6259,17 @@ export class LiveContainerEngine {
       if (recipe.machine) pdata.machine = recipe.machine;
       if (recipe.enchants) pdata.enchants = recipe.enchants;
       stack.setDynamicProperty("rs:pattern_data", JSON.stringify(pdata));
-      stack.nameTag = `§5Processing: ${prettyId(recipe.outputTypeId)}`;
-      stack.setLore([
-        `§7Pushes §f${inputs.map((i) => `${i.count}x ${prettyId(i.typeId)}`).join(", ")}`,
-        `§7into the faced container; expects §f${recipe.outputCount}x ${prettyId(recipe.outputTypeId)}§7 back.`,
-        ...(recipe.enchants
-          ? [`§dEnchants: §f${recipe.enchants.map((e) => `${prettyId(e.id)} ${e.level}`).join(", ")}`]
-          : []),
+      stack.nameTag = recipe.machine === "smithing" ? `§5Smithing: ${prettyId(recipe.outputTypeId)}` : `§5Processing: ${prettyId(recipe.outputTypeId)}`;
+      const procLore = this._patternLore(
+        { out: recipe.outputTypeId, count: recipe.outputCount, inputs: recipe.inputs, machine: recipe.machine },
         recipe.machine === "enchanting"
           ? "§8Insert into a Crafter — the network Enchanting Table applies the named enchant."
-          : "§8Insert into a Crafter — processed by a network workstation.",
-      ]);
+          : "§8Insert into a Crafter — processed by a network workstation."
+      );
+      if (recipe.enchants) {
+        procLore.push(`§dEnchants: §f${recipe.enchants.map((e) => `${prettyId(e.id)} ${e.level}`).join(", ")}`);
+      }
+      stack.setLore(procLore);
     } catch (e) {
       return;
     }
