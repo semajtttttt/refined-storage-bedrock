@@ -167,7 +167,7 @@ export const SMELT_TICKS = 10;
 
 /** Smithing: template + base + addition -> output (netherite upgrades). */
 export const SMITHING_RECIPES = Object.freeze([
-  ...["helmet", "chestplate", "leggings", "boots", "sword", "pickaxe", "axe", "shovel", "hoe"].map((p) => ({
+  ...["helmet", "chestplate", "leggings", "boots", "sword", "pickaxe", "axe", "shovel", "hoe", "horse_armor", "nautilus_armor", "spear"].map((p) => ({
     template: "minecraft:netherite_upgrade_smithing_template",
     base: `minecraft:diamond_${p}`,
     addition: "minecraft:netherite_ingot",

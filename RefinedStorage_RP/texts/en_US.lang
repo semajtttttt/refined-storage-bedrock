@@ -158,3 +158,23 @@ item.rs:gui_redstone_low.name=
 item.rs:gui_search.name= 
 item.rs:gui_search_clear.name= 
 item.rs:gui_thumb.name= 
+
+# Pattern terminal (tatuto UI)
+block.refinedstorage.pattern_grid=Pattern Grid
+gui.refinedstorage.pattern_grid.fuzzy_mode=Fuzzy mode
+gui.refinedstorage.pattern_grid.processing.inputs=Inputs
+gui.refinedstorage.pattern_grid.processing.outputs=Outputs
+gui.refinedstorage.pattern_grid.stonecutter=Stonecutting
+misc.refinedstorage.pattern.crafting=Crafting Pattern
+misc.refinedstorage.pattern.processing=Processing Pattern
+misc.refinedstorage.pattern.stonecutter=Stonecutter Pattern
+misc.refinedstorage.pattern.smithing_table=Smithing Pattern
+rs.gui.search=Search
+item.rs:gui_create_pattern.name= 
+item.rs:gui_marker.name= 
+item.rs:gui_pattern_clear.name= 
+item.rs:gui_pattern_fuzzy.name= 
+item.rs:gui_ptype_crafting.name= 
+item.rs:gui_ptype_processing.name= 
+item.rs:gui_ptype_smithing.name= 
+item.rs:gui_ptype_stonecutter.name= 

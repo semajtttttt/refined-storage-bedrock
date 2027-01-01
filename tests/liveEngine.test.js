@@ -57,7 +57,7 @@ function makeTerminal(dim, pos, entityType) {
     entityType === "rs:grid_ui" || entityType === "rs:fluid_grid_ui" || entityType === "rs:crafting_grid_ui"
       ? 255
       : entityType === "rs:pattern_terminal_ui" || entityType === "rs:pattern_ui"
-        ? 108
+        ? 255
         : 64;
   const e = new MockEntity(entityType, { x: pos.x + 0.5, y: pos.y + 0.5, z: pos.z + 0.5 }, new MockContainer(size));
   dim.entities.push(e);

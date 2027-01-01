@@ -1,36 +1,36 @@
 {
-    "format_version": 2,
-    "header": {
-        "name": "Refined Storage Bedrock (RP)",
-        "description": "Textures and localization for Refined Storage Bedrock Edition.",
-        "uuid": "a1b2c3d4-7e8f-4a1b-9c2d-010203040510",
-        "version": [
-            1,
-            6,
-            13
-        ],
-        "min_engine_version": [
-            1,
-            21,
-            50
-        ]
-    },
-    "modules": [
-        {
-            "description": "Refined Storage Resources",
-            "type": "resources",
-            "uuid": "a1b2c3d4-7e8f-4a1b-9c2d-010203040511",
-            "version": [
-                1,
-                6,
-                13
-            ]
-        }
+  "format_version": 2,
+  "header": {
+    "name": "Refined Storage Bedrock (RP)",
+    "description": "Textures and localization for Refined Storage Bedrock Edition.",
+    "uuid": "a1b2c3d4-7e8f-4a1b-9c2d-010203040510",
+    "version": [
+      1,
+      6,
+      14
     ],
-    "metadata": {
-        "authors": [
-            "Devin for James"
-        ],
-        "license": "MIT"
+    "min_engine_version": [
+      1,
+      21,
+      50
+    ]
+  },
+  "modules": [
+    {
+      "description": "Refined Storage Resources",
+      "type": "resources",
+      "uuid": "a1b2c3d4-7e8f-4a1b-9c2d-010203040511",
+      "version": [
+        1,
+        6,
+        14
+      ]
     }
+  ],
+  "metadata": {
+    "authors": [
+      "Devin for James"
+    ],
+    "license": "MIT"
+  }
 }

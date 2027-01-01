@@ -30,7 +30,8 @@ import {
 } from "../storage/itemSerializer.js";
 import { discoverNetwork } from "../network/networkGraph.js";
 import { matchCraftingGrid, listCraftableRecipes, findRecipeByOutput } from "../crafting/craftingMatcher.js";
-import { machineForProcessing, smeltInputFor } from "../devices/workstationRecipes.js";
+import { machineForProcessing, smeltInputFor, SMITHING_RECIPES } from "../devices/workstationRecipes.js";
+import { STONECUTTER } from "./patternTables.js";
 
 export const RS_GRID_ENTITY = "rs:grid_ui";
 export const RS_DRIVE_ENTITY = "rs:disk_drive_ui";
@@ -288,6 +289,7 @@ const ALL_UI_ITEM_IDS = new Set(Object.values(UI_ITEMS));
 // Hidden marker placed as the first lore line of every display stack. The
 // format codes render no visible text, but we can read it back via getLore().
 const DISPLAY_MARKER = "§r§s§r";
+const GHOST_MARKER = "§r§g§r";
 
 // tatuto's amount_label encoding: amt padStart(6,'a') + '~' + flag + '§r'.
 const LABEL_RE = /^[a-zA-Z0-9.]{6}~[ncxy]§r/;
@@ -365,32 +367,55 @@ const CRAFTING_LAYOUT = {
   pageSize: 81,
 };
 
-// Pattern Grid: the crafting layout plus an Encode button (slot 66, next to
-// the output slot) that writes the matrix's recipe onto a blank rs:pattern.
-// The pattern_grid_6 GUI only has 6 storage rows -> 54-item pages.
+// Pattern Grid — tatuto's pattern_grid_screen_6 slot map (255-slot entity):
+//   storage view   0-71   grid_scroll6_8 (6 visible rows over 8 scrollable)
+//   editor inputs  72-149 crafting matrix 72-80 / smithing 72-74 / stone input 72
+//   editor outputs 150-227 crafting result 150 (display) / proc outs / stone list 150-189
+//   stoneSelected  230     rs:gui_marker damage = selected cell index
+//   patternIn 234 / patternOut 235 / create 236 / clear 237 / fuzzy 238
+//   type buttons   239 crafting, 240 processing, 228 stonecutter, 229 smithing
+//   side column    241 viewType, 243 deposit, 244 redstone, 245 sortDir,
+//                  246 sortType, 247 search, 248 prev, 249 next, 250 takeMode,
+//                  251 settings, 252 searchClear
+//   markers        253 mode (gui_marker dmg = type idx), 254 screen (dmg 0/2)
 const PATTERN_LAYOUT = {
-  ...CRAFTING_LAYOUT,
-  storage: storageRange(0, 53),
-  matrix: storageRange(81, 89),
-  output: 90,
-  clear: 91,
-  pageSize: 54,
-  modeMarker: 63, // rs:gui_hide — durability selects the visible editor panel
-  procIn: storageRange(54, 62),   // processing inputs 3x3
-  procOut: storageRange(64, 72),  // processing outputs 3x3
-  smithIn: storageRange(73, 75),  // template + base + addition
-  smithOut: 76,
-  patternSlot: 101, // blank rs:pattern items live here; encode writes back into it
-  // Own control block — the 108-slot entity can't reach CTRL_CRAFT's 245+.
+  crafting: true,
+  fluid: false,
+  patternUi: true,
+  storage: storageRange(0, 71),
+  matrix: storageRange(72, 80),
+  procIn: storageRange(72, 149),
+  procOut: storageRange(150, 227),
+  smithIn: [72, 73, 74],
+  stoneOut: storageRange(150, 189),
+  stoneSel: 230,
+  output: 150,
+  clear: 237,
+  arrow: -1,
+  patternIn: 234,
+  patternOut: 235,
+  modeMarker: 253,
+  screenMarker: 254,
   controls: {
-    prev: 92, next: 93, sortMode: 94, sortDir: 95, depositAll: 96,
-    takeAmount: 97, search: 98, recipeBook: 99, craftRequests: 100,
-    encode: 102, encodeProc: 103, patternMode: 105,
+    create: 236, fuzzy: 238,
+    typeCrafting: 239, typeProcessing: 240, typeStonecutter: 228, typeSmithing: 229,
+    recipeBook: 241, depositAll: 243, redstone: 244, sortDir: 245, sortMode: 246,
+    search: 247, prev: 248, next: 249, takeAmount: 250, craftRequests: 251,
+    searchClear: 252,
   },
+  pageSize: 72,
 };
 
-// Pattern-terminal editor tabs.
-const PATTERN_MODES = ["crafting", "processing", "smithing"];
+// Pattern-terminal editor types — index order matches the marker encoding
+// (rs:gui_marker damage = index -> durability_current 731/730/729/728).
+const PATTERN_TYPES = ["crafting", "processing", "stonecutter", "smithing_table"];
+const PATTERN_MODES = PATTERN_TYPES;
+const PTYPE_ITEMS = {
+  crafting: "rs:gui_ptype_crafting",
+  processing: "rs:gui_ptype_processing",
+  stonecutter: "rs:gui_ptype_stonecutter",
+  smithing_table: "rs:gui_ptype_smithing",
+};
 
 // Device screens: real slots, no storage view. Patterns/upgrades/filters are
 // physical items living in the entity inventory, mirrored into the device
@@ -800,6 +825,53 @@ export class LiveContainerEngine {
     if (!item || typeof item.getLore !== "function") return false;
     const lore = item.getLore() || [];
     return lore.length > 0 && typeof lore[0] === "string" && lore[0].startsWith(DISPLAY_MARKER);
+  }
+
+  /** True when the stack is an engine-rendered preview ghost (GHOST_MARKER
+      lore) — never real, never persisted; deleted wherever found outside
+      its owning cell. */
+  _isGhostItem(item) {
+    if (!item || typeof item.getLore !== "function") return false;
+    const lore = item.getLore() || [];
+    return lore.length > 0 && lore[0] === GHOST_MARKER;
+  }
+
+  /** Invisible-cell ghost: a 1..n-count stack the player can see and press
+      but that carries no real value — used for editor previews and the
+      stonecutter recipe list (which are flat_item cells whose press drops
+      one; the dropped ghost is swept by _confiscateUiItems). */
+  _ghostStack(typeId, amount = 1, name = null) {
+    try {
+      const it = new this.ItemStack(typeId, Math.max(1, amount));
+      if (name) it.nameTag = name;
+      it.setLore([GHOST_MARKER]);
+      return it;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /** rs:gui_marker write: an invisible marker whose DAMAGE the UI reads as
+      #item_durability_current_amount (731 - damage). */
+  _writeMarker(container, slot, damage) {
+    if (slot == null || slot < 0) return;
+    const cur = container.getItem(slot);
+    if (cur && cur.typeId === "rs:gui_marker") {
+      try {
+        const d = cur.getComponent("minecraft:durability");
+        if (d && d.damage === damage) return;
+        d.damage = damage;
+        container.setItem(slot, cur);
+      } catch (e) {}
+      return;
+    }
+    try {
+      const m = new this.ItemStack("rs:gui_marker", 1);
+      m.nameTag = " ";
+      const d = m.getComponent("minecraft:durability");
+      if (d) d.damage = damage;
+      container.setItem(slot, m);
+    } catch (e) {}
   }
 
   /** Serialize an item for network storage, without any UI-only lore.
@@ -1314,7 +1386,8 @@ export class LiveContainerEngine {
     if (
       (entity.typeId === "rs:grid_ui" ||
         entity.typeId === "rs:fluid_grid_ui" ||
-        entity.typeId === "rs:crafting_grid_ui") &&
+        entity.typeId === "rs:crafting_grid_ui" ||
+        entity.typeId === "rs:pattern_ui") &&
       container.size < 250
     ) {
       this._drainEntityToNetwork(entity, container, blockPos, dim);
@@ -1431,14 +1504,30 @@ export class LiveContainerEngine {
         return;
       } else if (click === "clearMatrix" && layout.crafting) {
         this._clearMatrix(container, layout, network, dim, blockPos);
-      } else if (click === "patternMode" && layout.patternSlot != null) {
-        const i = PATTERN_MODES.indexOf(state.patternMode || "crafting");
-        state.patternMode = PATTERN_MODES[(i + 1) % PATTERN_MODES.length];
+      } else if (click === "clearEditor" && layout.patternUi) {
+        this._clearPatternEditor(container, layout, network, dim, blockPos, state);
+      } else if (click === "fuzzy" && layout.patternUi) {
+        state.patternFuzzy = !state.patternFuzzy;
         rt.forceRefresh = true;
-      } else if (click === "encode" && layout.crafting && (!state.patternMode || state.patternMode === "crafting")) {
-        this._encodeFromMatrix(container, layout, network, dim, entity, blockPos);
-      } else if (click === "encodeProc" && layout.crafting && state.patternMode && state.patternMode !== "crafting") {
-        this._encodeProcessing(container, layout, network, dim, blockPos, state);
+      } else if (click === "searchClear" && layout.patternUi) {
+        state.query = null;
+        rt.forceRefresh = true;
+      } else if (click === "create" && layout.patternUi) {
+        const mode = state.patternMode || "crafting";
+        if (mode === "crafting") {
+          this._encodeFromMatrix(container, layout, network, dim, entity, blockPos, state);
+        } else if (mode === "stonecutter") {
+          this._encodeStonecutter(container, layout, network, dim, entity, blockPos, state);
+        } else {
+          this._encodeProcessing(container, layout, network, dim, blockPos, state);
+        }
+      } else if (click && click.startsWith("type:") && layout.patternUi) {
+        const mode = click.slice(5);
+        if (PATTERN_TYPES.indexOf(mode) >= 0 && (state.patternMode || "crafting") !== mode) {
+          state.patternMode = mode;
+          this._purgePatternEditor(container, layout, rt, network, dim, blockPos, state);
+          rt.forceRefresh = true;
+        }
       } else if (click === "recipeBook" && layout.crafting) {
         if (state.view === "confirm") state.confirm = null;
         state.view = state.view === "recipes" ? "storage" : "recipes";
@@ -1482,8 +1571,8 @@ export class LiveContainerEngine {
       const s = new Set(layout.storage);
       for (const v of Object.values(layout.controls)) s.add(v);
       for (const v of layout.matrix) s.add(v);
-      for (const v of [layout.output, layout.clear, layout.arrow, layout.patternSlot, layout.smithOut, layout.modeMarker]) if (v != null && v >= 0) s.add(v);
-      for (const v of [...(layout.procIn || []), ...(layout.procOut || []), ...(layout.smithIn || [])]) s.add(v);
+      for (const v of [layout.output, layout.clear, layout.arrow, layout.patternIn, layout.patternOut, layout.modeMarker, layout.screenMarker, layout.stoneSel]) if (v != null && v >= 0) s.add(v);
+      for (const v of [...(layout.procIn || []), ...(layout.procOut || []), ...(layout.smithIn || []), ...(layout.stoneOut || [])]) s.add(v);
       rt.handledSlots = s;
       rt.handledSlotsBlock = block.typeId;
     }
@@ -1508,18 +1597,21 @@ export class LiveContainerEngine {
     if (layout.crafting) {
       if (this._scanCrafting(container, layout, network, dim, rt, dropPos)) handled = true;
     }
+    if (layout.patternUi) {
+      this._refreshPatternEditor(entity, container, layout, network, dim, state, rt, active);
+    }
 
-    // 3b. Pattern slot: only rs:pattern items may sit there.
-    if (layout.patternSlot != null) {
-      const patItem = container.getItem(layout.patternSlot);
+    // 3b. Pattern-in slot: only rs:pattern blanks may sit there.
+    if (layout.patternIn != null) {
+      const patItem = container.getItem(layout.patternIn);
       if (patItem && patItem.typeId !== "rs:pattern" && !isUiItem(patItem.typeId) && !this._isDisplayItem(patItem)) {
-        this._depositStack(container, layout.patternSlot, patItem, network, dim, entity, active);
+        this._depositStack(container, layout.patternIn, patItem, network, dim, entity, active);
       } else if (patItem && isUiItem(patItem.typeId)) {
         try {
-          container.setItem(layout.patternSlot, undefined);
+          container.setItem(layout.patternIn, undefined);
         } catch (e) {}
       } else if (patItem && this._isDisplayItem(patItem)) {
-        this._returnDisplay(container, layout.patternSlot, patItem, network, dim, entity, active, rt);
+        this._returnDisplay(container, layout.patternIn, patItem, network, dim, entity, active, rt);
       }
     }
 
@@ -1605,6 +1697,9 @@ export class LiveContainerEngine {
       click. Returns the list of clicked control names for dispatch, and
       rewrites any icons that were disturbed. */
   _repairControls(container, layout, rt, dim, dropPos, active, network, entity) {
+    if (layout.patternUi) {
+      return this._repairPatternControls(container, layout, rt, dim, dropPos, active, network, entity);
+    }
     const clicks = [];
     const c = layout.controls;
 
@@ -1662,40 +1757,7 @@ export class LiveContainerEngine {
       setIfMissing(c.recipeBook, UI_ITEMS.RECIPE_BOOK, "§dRecipe Book", "recipeBook");
       setIfMissing(c.craftRequests, UI_ITEMS.CRAFT_ARROW, "§6Request Craft", "craftRequests");
       setIfMissing(layout.clear, UI_ITEMS.CLEAR_CRAFT, "§cClear Crafting Grid", "clearMatrix");
-      if (c.encode != null) {
-        setIfMissing(c.encode, UI_ITEMS.ENCODE, "§dEncode Pattern", "encode");
-      }
-      if (c.encodeProc != null) {
-        setIfMissing(c.encodeProc, UI_ITEMS.ENCODE, "§5Encode Processing", "encodeProc");
-      }
-      if (c.patternMode != null && rt.state) {
-        const mode = rt.state.patternMode || "crafting";
-        setIfMissing(c.patternMode, UI_ITEMS.MODE, `§ePattern: ${mode[0].toUpperCase() + mode.slice(1)}`, "patternMode");
-        const cur = container.getItem(c.patternMode);
-        const want = `§ePattern: ${mode[0].toUpperCase() + mode.slice(1)}`;
-        if (cur && cur.nameTag !== want) {
-          try { cur.nameTag = want; container.setItem(c.patternMode, cur); } catch (e) {}
-        }
-        // Mode marker drives the editor-panel visibility bindings in the UI.
-        if (layout.modeMarker != null) {
-          const dur = PATTERN_MODES.indexOf(mode) + 1;
-          const mark = container.getItem(layout.modeMarker);
-          const dmg = 977 - dur;
-          let need = !mark || mark.typeId !== "rs:gui_hide";
-          if (!need) {
-            try { need = (mark.getComponent("minecraft:durability")?.damage ?? -1) !== dmg; } catch (e) {}
-          }
-          if (need) {
-            try {
-              const m = new this.ItemStack("rs:gui_hide", 1);
-              m.nameTag = " ";
-              const d = m.getComponent("minecraft:durability");
-              if (d) d.damage = dmg;
-              container.setItem(layout.modeMarker, m);
-            } catch (e) {}
-          }
-        }
-      }
+
     } else if (layout.fluid) {
       setIfMissing(c.recipeBook, UI_ITEMS.FILLER, " ", null);
       setIfMissing(c.craftRequests, UI_ITEMS.FILLER, " ", null);
@@ -1762,7 +1824,7 @@ export class LiveContainerEngine {
         const cursor = this._cursorOf(player);
         // Only UI control icons are confiscated — a display item on the cursor
         // is a legitimate take the player is holding.
-        if (cursor && cursor.item && isUiItem(cursor.item.typeId)) {
+        if (cursor && cursor.item && (isUiItem(cursor.item.typeId) || this._isGhostItem(cursor.item))) {
           cursor.clear();
         }
       } catch (e) {}
@@ -1772,7 +1834,7 @@ export class LiveContainerEngine {
         for (let i = 0; i < pc.size; i++) {
           const item = pc.getItem(i);
           if (!item) continue;
-          if (isUiItem(item.typeId)) {
+          if (isUiItem(item.typeId) || this._isGhostItem(item)) {
             pc.setItem(i, undefined);
           } else if (this._isDisplayItem(item)) {
             // Stray display item in the inventory: unmark it (real items just
@@ -2217,6 +2279,7 @@ export class LiveContainerEngine {
     rt.selectEntries = entries;
 
     const pageCount = Math.max(1, Math.ceil(entries.length / Math.max(1, layout.pageSize)));
+    rt.pageCount = pageCount;
     const lastPage = (pageCount - 1) * layout.pageSize;
     if (state.scroll > lastPage) state.scroll = lastPage;
     const curPage = Math.floor(state.scroll / Math.max(1, layout.pageSize)) + 1;
@@ -2684,6 +2747,7 @@ export class LiveContainerEngine {
     // slot offset — otherwise the final window overlaps the previous page and
     // looks like scrolling stopped early.
     const pageCount = Math.max(1, Math.ceil(entries.length / Math.max(1, layout.pageSize)));
+    rt.pageCount = pageCount;
     const lastPage = (pageCount - 1) * layout.pageSize;
     if (state.scroll > lastPage) state.scroll = lastPage;
     const curPage = Math.floor(state.scroll / Math.max(1, layout.pageSize)) + 1;
@@ -3611,14 +3675,30 @@ export class LiveContainerEngine {
         return;
       } else if (click === "clearMatrix" && layout.crafting) {
         this._clearMatrix(container, layout, network, dim, blockPos);
-      } else if (click === "patternMode" && layout.patternSlot != null) {
-        const i = PATTERN_MODES.indexOf(state.patternMode || "crafting");
-        state.patternMode = PATTERN_MODES[(i + 1) % PATTERN_MODES.length];
+      } else if (click === "clearEditor" && layout.patternUi) {
+        this._clearPatternEditor(container, layout, network, dim, blockPos, state);
+      } else if (click === "fuzzy" && layout.patternUi) {
+        state.patternFuzzy = !state.patternFuzzy;
         rt.forceRefresh = true;
-      } else if (click === "encode" && layout.crafting && (!state.patternMode || state.patternMode === "crafting")) {
-        this._encodeFromMatrix(container, layout, network, dim, entity, blockPos);
-      } else if (click === "encodeProc" && layout.crafting && state.patternMode && state.patternMode !== "crafting") {
-        this._encodeProcessing(container, layout, network, dim, blockPos, state);
+      } else if (click === "searchClear" && layout.patternUi) {
+        state.query = null;
+        rt.forceRefresh = true;
+      } else if (click === "create" && layout.patternUi) {
+        const mode = state.patternMode || "crafting";
+        if (mode === "crafting") {
+          this._encodeFromMatrix(container, layout, network, dim, entity, blockPos, state);
+        } else if (mode === "stonecutter") {
+          this._encodeStonecutter(container, layout, network, dim, entity, blockPos, state);
+        } else {
+          this._encodeProcessing(container, layout, network, dim, blockPos, state);
+        }
+      } else if (click && click.startsWith("type:") && layout.patternUi) {
+        const mode = click.slice(5);
+        if (PATTERN_TYPES.indexOf(mode) >= 0 && (state.patternMode || "crafting") !== mode) {
+          state.patternMode = mode;
+          this._purgePatternEditor(container, layout, rt, network, dim, blockPos, state);
+          rt.forceRefresh = true;
+        }
       } else if (click === "recipeBook" && layout.crafting) {
         if (state.view === "confirm") state.confirm = null;
         state.view = state.view === "recipes" ? "storage" : "recipes";
@@ -5277,6 +5357,514 @@ export class LiveContainerEngine {
    * blank rs:pattern item from the player's inventory, and register it in the
    * network's custom-recipe library.
    */
+  // ---------- pattern terminal (tatuto slot scheme) ----------
+
+  /** Control-slot repair for the pattern terminal's 255-slot layout. Every
+      button is a drop_one press cell — the click registers when the expected
+      stack disappears (amount 1) or shrinks (state buttons carry amount 4/8). */
+  _repairPatternControls(container, layout, rt, dim, dropPos, active, network, entity) {
+    const clicks = [];
+    const c = layout.controls;
+    const state = rt.state || {};
+    const mode = state.patternMode || "crafting";
+
+    // Slots that legitimately hold rs:gui_* carriers — controls, markers,
+    // stonecutter row-hides (gui_hide inside stoneOut cells).
+    const uiSlots = new Set(Object.values(c).filter((v) => typeof v === "number" && v >= 0));
+    for (const v of [layout.clear, layout.modeMarker, layout.screenMarker, layout.stoneSel]) uiSlots.add(v);
+    for (const v of layout.stoneOut) uiSlots.add(v);
+    for (let slot = 0; slot < container.size; slot++) {
+      if (uiSlots.has(slot)) continue;
+      const item = container.getItem(slot);
+      if (!item) continue;
+      if (this._isGhostItem(item)) {
+        try {
+          container.setItem(slot, undefined);
+        } catch (e) {}
+        continue;
+      }
+      if (isUiItem(item.typeId) && !this._isDisplayItem(item)) {
+        try {
+          container.setItem(slot, undefined);
+        } catch (e) {}
+      }
+    }
+
+    const setCtl = (slot, typeId, name, clickName, amount = 1) => {
+      if (slot == null || slot < 0) return;
+      const item = container.getItem(slot);
+      if (!item) {
+        if (clickName && rt.controlsReady) clicks.push(clickName);
+        try {
+          container.setItem(slot, this._controlStack(typeId, name, amount));
+        } catch (e) {}
+        return;
+      }
+      if (item.typeId === typeId) {
+        if (item.amount < amount) {
+          if (clickName) clicks.push(clickName); // drop_one press
+          try {
+            container.setItem(slot, this._controlStack(typeId, name, amount));
+          } catch (e) {}
+        } else if (item.amount !== amount) {
+          try {
+            container.setItem(slot, this._controlStack(typeId, name, amount));
+          } catch (e) {}
+        } else if (name != null && item.nameTag !== name) {
+          try {
+            item.nameTag = name;
+            container.setItem(slot, item);
+          } catch (e) {}
+        }
+        return;
+      }
+      // Foreign stack in a control cell — hand it back, rewrite the icon.
+      if (!isUiItem(item.typeId) && !this._isDisplayItem(item)) {
+        try {
+          dim.spawnItem(this._stripDisplayLore(item), dropPos);
+        } catch (e) {}
+      }
+      try {
+        container.setItem(slot, this._controlStack(typeId, name, amount));
+      } catch (e) {}
+    };
+
+    const clearIfUi = (slot) => {
+      if (slot == null || slot < 0) return;
+      const item = container.getItem(slot);
+      if (item && isUiItem(item.typeId)) {
+        try {
+          container.setItem(slot, undefined);
+        } catch (e) {}
+      }
+    };
+
+    // Editor action row: create (8 = enabled art, 4 = disabled), clear, fuzzy.
+    setCtl(c.create, "rs:gui_create_pattern", "§dEncode Pattern", "create", this._patternCanEncode(container, layout, mode) ? 8 : 4);
+    setCtl(layout.clear, "rs:gui_pattern_clear", "§cClear Editor", "clearEditor");
+    setCtl(c.fuzzy, "rs:gui_pattern_fuzzy", "§eFuzzy mode", "fuzzy", state.patternFuzzy ? 4 : 8);
+
+    // Pattern-type tabs: one flat icon per type, press selects directly.
+    const types = [
+      [c.typeCrafting, "crafting"],
+      [c.typeProcessing, "processing"],
+      [c.typeStonecutter, "stonecutter"],
+      [c.typeSmithing, "smithing_table"],
+    ];
+    for (const [slot, m] of types) {
+      setCtl(slot, PTYPE_ITEMS[m], `§fPattern: ${m === "smithing_table" ? "Smithing" : m[0].toUpperCase() + m.slice(1)}`, `type:${m}`);
+    }
+
+    // Left side column: view / deposit / (redstone hidden) / sort dir /
+    // sort type / take mode / requests / prev / next.
+    setCtl(c.recipeBook, UI_ITEMS.RECIPE_BOOK, "§dRecipe Book", "recipeBook");
+    setCtl(c.depositAll, UI_ITEMS.DEPOSIT_ALL, "§aDeposit Inventory", "depositAll");
+    // 244 redstone: hidden (no redstone function on a terminal).
+    const rd = container.getItem(c.redstone);
+    if (!rd || rd.typeId !== "rs:gui_hide") {
+      try {
+        container.setItem(c.redstone, this._controlStack("rs:gui_hide", " ", 1));
+      } catch (e) {}
+    }
+    setCtl(c.sortDir, UI_ITEMS.SORT_DIR, "§eSort Direction", "sortDir");
+    setCtl(c.sortMode, UI_ITEMS.SORT_MODE, "§eSort Mode", "sortMode");
+    setCtl(c.takeAmount, UI_ITEMS.TAKE_AMOUNT, " ", "takeAmount");
+    setCtl(c.craftRequests, UI_ITEMS.CRAFT_ARROW, "§6Request Craft", "craftRequests");
+    if ((rt.pageCount || 1) > 1) {
+      setCtl(c.prev, UI_ITEMS.SCROLL_UP, "§b▲ Prev Page", "prev");
+      setCtl(c.next, UI_ITEMS.SCROLL_DOWN, "§b▼ Next Page", "next");
+    } else {
+      clearIfUi(c.prev);
+      clearIfUi(c.next);
+    }
+
+    // Search icon: amount 4 lights the net-search field (typed box filters
+    // client-side when the icon carries a larger count).
+    setCtl(c.search, UI_ITEMS.SEARCH, state.query ? `§b${state.query}` : "§bSearch", "search", state.query ? 4 : 8);
+    if (state.query) {
+      setCtl(c.searchClear, GUI_ITEMS.SEARCH_CLEAR, "§7Clear Search", "searchClear");
+    } else {
+      clearIfUi(c.searchClear);
+    }
+
+    // Markers: 253 = pattern type (dmg = index), 254 = screen state.
+    this._writeMarker(container, layout.modeMarker, Math.max(0, PATTERN_TYPES.indexOf(mode)));
+    this._writeMarker(container, layout.screenMarker, active ? 0 : 2);
+
+    rt.controlsReady = true;
+    return clicks;
+  }
+
+  /** Ghost/control refresh for the pattern editor, run after _refreshDisplay:
+      per-mode output ghosts, the stonecutter recipe list + selection, and
+      cross-mode ghost cleanup. */
+  _refreshPatternEditor(entity, container, layout, network, dim, state, rt, active) {
+    const mode = state.patternMode || "crafting";
+
+    if (mode === "stonecutter") {
+      this._refreshStonecutterEditor(container, layout, rt, state, dim, entity);
+      return;
+    }
+    rt.stoneList = null;
+
+    // Sweep stale row-hides left in stoneOut cells by an earlier stonecutter
+    // session — under the other editors those slots are real item cells.
+    for (const slot of layout.stoneOut) {
+      const it = container.getItem(slot);
+      if (it && it.typeId === "rs:gui_hide") {
+        try {
+          container.setItem(slot, undefined);
+        } catch (e) {}
+      }
+    }
+
+    // stoneSelected marker is only meaningful in the stonecutter editor —
+    // reset so a stale damage value can't light a row later.
+    this._writeMarker(container, layout.stoneSel, 0);
+
+    if (mode === "smithing_table") {
+      const ids = layout.smithIn.map((sl) => {
+        const it = container.getItem(sl);
+        return it && !isUiItem(it.typeId) && !this._isGhostItem(it) ? it.typeId : null;
+      });
+      const rec = SMITHING_RECIPES.find(
+        (r) => r.template === ids[0] && r.base === ids[1] && r.addition === ids[2]
+      );
+      this._writeEditorGhost(container, layout.output, rec ? { typeId: rec.out, amount: 1 } : null, rt, "smith");
+    } else if (mode !== "crafting") {
+      this._writeEditorGhost(container, layout.output, null, rt, "smith");
+    }
+  }
+
+  /** Write (or clear) a display-only result ghost at an editor slot. `key`
+      namespaces rt bookkeeping so different ghosts don't alias. */
+  _writeEditorGhost(container, slot, want, rt, key) {
+    const k = `ghost_${key}`;
+    const cur = container.getItem(slot);
+    if (!want) {
+      if (cur && this._isGhostItem(cur)) {
+        try {
+          container.setItem(slot, undefined);
+        } catch (e) {}
+      }
+      rt[k] = null;
+      return;
+    }
+    if (rt[k] === want.typeId && cur && this._isGhostItem(cur) && cur.typeId === want.typeId) return;
+    if (cur && !this._isGhostItem(cur) && !isUiItem(cur.typeId)) return; // real item occupies it
+    const g = this._ghostStack(want.typeId, Math.min(64, want.amount || 1), `§f${prettyId(want.typeId)}`);
+    if (!g) return;
+    try {
+      container.setItem(slot, g);
+      rt[k] = want.typeId;
+    } catch (e) {}
+  }
+
+  /** Stonecutter editor: input at 72, up to 40 ghost outputs at 150-189,
+      selection marker at 230. Pressing an output cell drops one ghost —
+      the missing stack marks the row as selected. */
+  _refreshStonecutterEditor(container, layout, rt, state, dim, entity) {
+    const inItem = container.getItem(layout.matrix[0]); // slot 72
+    const inType =
+      inItem && !isUiItem(inItem.typeId) && !this._isGhostItem(inItem) && !this._isDisplayItem(inItem)
+        ? inItem.typeId
+        : null;
+    const list = inType ? STONECUTTER[inType] || [] : [];
+    if (rt.stoneInput !== inType) {
+      rt.stoneInput = inType;
+      rt.stoneSel = 0;
+      rt.stoneList = null;
+    }
+    const prevList = rt.stoneList || [];
+    rt.stoneList = list;
+    rt.stoneSel = Math.min(rt.stoneSel || 0, Math.max(0, list.length - 1));
+
+    for (let i = 0; i < layout.stoneOut.length; i++) {
+      const slot = layout.stoneOut[i];
+      const phys = container.getItem(slot);
+      const want = list[i] || null;
+
+      // Click select: the ghost that was rendered last scan is gone (dropped
+      // by the flat_item press) or its stack shrank.
+      const prev = prevList[i] || null;
+      if (prev) {
+        const gone = !phys || (this._isGhostItem(phys) && phys.amount < Math.min(64, prev[1]));
+        if (gone && (!phys || this._isGhostItem(phys))) rt.stoneSel = i;
+      }
+
+      if (want) {
+        const ok = phys && this._isGhostItem(phys) && phys.typeId === want[0] && phys.amount === Math.min(64, want[1]);
+        if (!ok) {
+          const g = this._ghostStack(want[0], Math.min(64, want[1]), `§f${prettyId(want[0])}`);
+          if (g) {
+            try {
+              container.setItem(slot, g);
+            } catch (e) {}
+          }
+        }
+      } else {
+        // Beyond the recipe list: a ghost stays selected-flagged? clear to hide.
+        if (phys && this._isGhostItem(phys)) {
+          try {
+            container.setItem(slot, this._controlStack("rs:gui_hide", " ", 1));
+          } catch (e) {}
+        } else if (!phys || phys.typeId !== "rs:gui_hide") {
+          // Real item left over from another editor — bounce it out.
+          if (phys && !isUiItem(phys.typeId) && !this._isDisplayItem(phys)) {
+            try {
+              const p0 = blockPosOf(entity);
+              dim.spawnItem(this._stripDisplayLore(phys.clone ? phys.clone() : phys), { x: p0.x + 0.5, y: p0.y + 1, z: p0.z + 0.5 });
+            } catch (e) {}
+          }
+          try {
+            container.setItem(slot, this._controlStack("rs:gui_hide", " ", 1));
+          } catch (e) {}
+        }
+      }
+    }
+
+    // Selection marker: damage = cell index -> #cur = 731 - i.
+    this._writeMarker(container, layout.stoneSel, rt.stoneSel || 0);
+  }
+
+  /** Mode-switch cleanup: delete every ghost-marked stack in the editor
+      band and bounce real items out of the 150-227 output band (the new
+      editor may render over it). Shared input cells 72-149 keep their
+      contents — all four editors read them. */
+  _purgePatternEditor(container, layout, rt, network, dim, blockPos, state) {
+    rt.output = null;
+    rt.ghost_smith = null;
+    rt.stoneList = null;
+    rt.stoneInput = null;
+    rt.stoneSel = 0;
+    const player = this._nearestPlayer(dim, blockPos, 10);
+    const inv = player ? player.getComponent("minecraft:inventory")?.container : null;
+    const mode = state.patternMode || "crafting";
+    for (let slot = 72; slot <= 227; slot++) {
+      const it = container.getItem(slot);
+      if (!it) continue;
+      if (this._isGhostItem(it) || isUiItem(it.typeId)) {
+        try {
+          container.setItem(slot, undefined);
+        } catch (e) {}
+        continue;
+      }
+      if (this._isDisplayItem(it)) {
+        try {
+          container.setItem(slot, undefined);
+        } catch (e) {}
+        continue;
+      }
+      // Real items in the output band are only valid for the processing
+      // editor — eject them into the player's hands on other tabs.
+      if (slot >= 150 && mode !== "processing") {
+        try {
+          container.setItem(slot, undefined);
+        } catch (e) {}
+        let leftover = it;
+        if (inv) {
+          try {
+            leftover = inv.addItem(this._stripDisplayLore(it.clone ? it.clone() : it));
+          } catch (e) {}
+        }
+        if (leftover) {
+          try {
+            dim.spawnItem(this._stripDisplayLore(it.clone ? it.clone() : it), { x: blockPos.x + 0.5, y: blockPos.y + 1, z: blockPos.z + 0.5 });
+          } catch (e) {}
+        }
+      }
+    }
+  }
+
+  /** Clear Editor button: hand the current mode's input cells back. */
+  _clearPatternEditor(container, layout, network, dim, blockPos, state) {
+    const mode = state.patternMode || "crafting";
+    const ranges =
+      mode === "processing"
+        ? [layout.procIn, layout.procOut]
+        : mode === "smithing_table"
+        ? [layout.smithIn]
+        : mode === "stonecutter"
+        ? [[layout.matrix[0]]]
+        : [layout.matrix];
+    for (const range of ranges) {
+      for (const slot of range) {
+        const it = container.getItem(slot);
+        if (!it || isUiItem(it.typeId) || this._isDisplayItem(it) || this._isGhostItem(it)) continue;
+        try {
+          container.setItem(slot, undefined);
+        } catch (e) {}
+        if (network && network.active) {
+          try {
+            const res = this.networkManager.insertSerializedItem(
+              network, dim, this._serializeClean(it), it.amount, this.ItemStack, this.EnchantmentTypes
+            );
+            if (res.remaining > 0) {
+              const left = deserializeItem(this._serializeClean(it), res.remaining, this.ItemStack, this.EnchantmentTypes);
+              dim.spawnItem(left, { x: blockPos.x + 0.5, y: blockPos.y + 1, z: blockPos.z + 0.5 });
+            }
+          } catch (e) {}
+        } else {
+          try {
+            dim.spawnItem(this._stripDisplayLore(it.clone ? it.clone() : it), { x: blockPos.x + 0.5, y: blockPos.y + 1, z: blockPos.z + 0.5 });
+          } catch (e) {}
+        }
+      }
+    }
+  }
+
+  /** Whether the Create button can encode for the current mode. */
+  _patternCanEncode(container, layout, mode) {
+    try {
+      if (mode === "crafting") {
+        const grid9 = layout.matrix.map((sl) => {
+          const it = container.getItem(sl);
+          return it && !isUiItem(it.typeId) && !this._isGhostItem(it) ? it.typeId : null;
+        });
+        let customRecipes = [];
+        try {
+          customRecipes = this.store.get(CUSTOM_RECIPES_KEY) || [];
+        } catch (e) {}
+        return Boolean(matchCraftingGrid(grid9, customRecipes));
+      }
+      if (mode === "smithing_table") {
+        const ids = layout.smithIn.map((sl) => {
+          const it = container.getItem(sl);
+          return it ? it.typeId : null;
+        });
+        return Boolean(SMITHING_RECIPES.find((r) => r.template === ids[0] && r.base === ids[1] && r.addition === ids[2]));
+      }
+      if (mode === "stonecutter") {
+        const it = container.getItem(layout.matrix[0]);
+        return Boolean(it && STONECUTTER[it.typeId] && STONECUTTER[it.typeId].length);
+      }
+      // processing: any input + any output item
+      const hasIn = layout.procIn.some((sl) => {
+        const it = container.getItem(sl);
+        return it && !isUiItem(it.typeId) && !this._isGhostItem(it);
+      });
+      const hasOut = layout.procOut.some((sl) => {
+        const it = container.getItem(sl);
+        return it && !isUiItem(it.typeId) && !this._isGhostItem(it) && !this._isDisplayItem(it);
+      });
+      return hasIn && hasOut;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /** Consume one blank rs:pattern (pattern-in slot first, player inventory
+      second) and emit the encoded stack into pattern-out, player inventory,
+      or the world. Returns true on success. */
+  _emitPattern(container, layout, player, dim, pdata, nameTag, lore) {
+    const inv = player.getComponent("minecraft:inventory")?.container;
+    const blankIn = (() => {
+      const it = container.getItem(layout.patternIn);
+      return it && it.typeId === "rs:pattern" && !it.getDynamicProperty("rs:pattern_data");
+    })();
+    let patSlot = -1;
+    if (!blankIn && inv) {
+      for (let i = 0; i < inv.size; i++) {
+        const it = inv.getItem(i);
+        if (it && it.typeId === "rs:pattern" && !it.getDynamicProperty("rs:pattern_data")) {
+          patSlot = i;
+          break;
+        }
+      }
+    }
+    if (!blankIn && patSlot < 0) {
+      try {
+        player.sendMessage("§c[RS] Put a §bBlank Pattern§c in the pattern slot (or carry one) to encode.");
+      } catch (e) {}
+      return false;
+    }
+
+    let stack;
+    try {
+      stack = new this.ItemStack("rs:pattern", 1);
+      stack.setDynamicProperty("rs:pattern_data", JSON.stringify(pdata));
+      stack.nameTag = nameTag;
+      stack.setLore(lore);
+    } catch (e) {
+      return false;
+    }
+
+    // Consume one blank.
+    try {
+      if (blankIn) {
+        const held = container.getItem(layout.patternIn);
+        if (held.amount > 1) {
+          held.amount -= 1;
+          container.setItem(layout.patternIn, held);
+        } else {
+          container.setItem(layout.patternIn, undefined);
+        }
+      } else {
+        const held = inv.getItem(patSlot);
+        if (held.amount > 1) {
+          held.amount -= 1;
+          inv.setItem(patSlot, held);
+        } else {
+          inv.setItem(patSlot, undefined);
+        }
+      }
+    } catch (e) {
+      return false;
+    }
+
+    // Emit: pattern-out first, then the player's inventory, then the world.
+    try {
+      const out = container.getItem(layout.patternOut);
+      if (!out) {
+        container.setItem(layout.patternOut, stack);
+        return true;
+      }
+    } catch (e) {}
+    try {
+      const leftover = inv ? inv.addItem(stack) : stack;
+      if (leftover) {
+        dim.spawnItem(leftover, { x: player.location.x, y: player.location.y + 0.5, z: player.location.z });
+      }
+    } catch (e) {}
+    return true;
+  }
+
+  /** Stonecutter encode: input item + selected output from the ghost list. */
+  _encodeStonecutter(container, layout, network, dim, entity, blockPos, state) {
+    const player = this._nearestPlayer(dim, blockPos, 8);
+    if (!player) return;
+    const rt = this.runtime.get(entity.id) || {};
+    const rt_sel = rt.stoneSel;
+    const inItem = container.getItem(layout.matrix[0]);
+    const inType = inItem && !isUiItem(inItem.typeId) && !this._isGhostItem(inItem) ? inItem.typeId : null;
+    const list = inType ? STONECUTTER[inType] || [] : [];
+    if (!inType || !list.length) {
+      try {
+        player.sendMessage("§c[RS] Place a stonecuttable block in the input slot first.");
+      } catch (e) {}
+      return;
+    }
+    const sel = Math.min(rt_sel || 0, list.length - 1);
+    const [out, count] = list[Math.max(0, sel)];
+    const pdata = {
+      out,
+      count,
+      inputs: [{ typeId: inType, count: 1 }],
+      processing: true,
+      machine: "stonecutter",
+    };
+    const ok = this._emitPattern(container, layout, player, dim, pdata, `§5Stonecutter: ${prettyId(out)}`, [
+      `§7Cuts §f1x ${prettyId(inType)}`,
+      `§7into §f${count}x ${prettyId(out)}§7.`,
+      "§8Insert into a Crafter — processed by a network stonecutter.",
+    ]);
+    if (ok) {
+      try {
+        player.sendMessage(`§a[RS] Encoded pattern: ${count}x ${prettyId(out)}`);
+      } catch (e) {}
+    }
+  }
+
   _encodeFromMatrix(container, layout, network, dim, entity, blockPos) {
     const player = this._nearestPlayer(dim, blockPos, 8);
     if (!player) {
@@ -5314,9 +5902,9 @@ export class LiveContainerEngine {
 
     // Consume one blank rs:pattern — the pattern slot first, then inventory.
     const inv = player.getComponent("minecraft:inventory")?.container;
-    const useSlot = layout.patternSlot != null
+    const useSlot = layout.patternIn != null
       && (() => {
-        const it = container.getItem(layout.patternSlot);
+        const it = container.getItem(layout.patternIn);
         return it && it.typeId === "rs:pattern" && !it.getDynamicProperty("rs:pattern_data");
       })();
     let patSlot = -1;
@@ -5357,13 +5945,12 @@ export class LiveContainerEngine {
 
     try {
       if (useSlot) {
-        const held = container.getItem(layout.patternSlot);
+        const held = container.getItem(layout.patternIn);
         if (held.amount > 1) {
           held.amount -= 1;
-          container.setItem(layout.patternSlot, held);
+          container.setItem(layout.patternIn, held);
         } else {
-          container.setItem(layout.patternSlot, stack); // result lands in the slot
-          stack = null;
+          container.setItem(layout.patternIn, undefined);
         }
       } else {
         const held = inv.getItem(patSlot);
@@ -5373,6 +5960,12 @@ export class LiveContainerEngine {
         } else {
           inv.setItem(patSlot, undefined);
         }
+      }
+      // pattern-out slot first, then the player's hands, then the world.
+      const out = layout.patternOut != null ? container.getItem(layout.patternOut) : null;
+      if (layout.patternOut != null && !out) {
+        container.setItem(layout.patternOut, stack);
+        stack = null;
       }
       if (stack) {
         const leftover = inv ? inv.addItem(stack) : stack;
@@ -5414,29 +6007,52 @@ export class LiveContainerEngine {
     }
 
     const mode = state && state.patternMode ? state.patternMode : "processing";
-    const smith = mode === "smithing" && layout.smithIn;
-    const outSlot = smith
-      ? layout.smithOut
-      : (layout.procOut
-          ? layout.procOut.find((s) => {
-              const it = container.getItem(s);
-              return it && !isUiItem(it.typeId) && !this._isDisplayItem(it);
-            }) ?? layout.procOut[0]
-          : layout.output);
+    const smith = (mode === "smithing" || mode === "smithing_table") && layout.smithIn;
     const inSlots = smith ? layout.smithIn : (layout.procIn || layout.matrix);
 
-    const outItem = container.getItem(outSlot);
-    if (!outItem || isUiItem(outItem.typeId) || this._isDisplayItem(outItem)) {
-      try {
-        player.sendMessage("§c[RS] Place the item to produce in the output slot, then Encode Processing.");
-      } catch (e) {}
-      return;
+    // Smithing output comes from the recipe table (its result cell is a
+    // display ghost); processing output is the player's declared item in the
+    // right-hand panel.
+    let outType = null;
+    let outCount = 1;
+    let outItem = null;
+    if (smith) {
+      const ids = layout.smithIn.map((sl) => {
+        const it = container.getItem(sl);
+        return it ? it.typeId : null;
+      });
+      const rec = SMITHING_RECIPES.find(
+        (r) => r.template === ids[0] && r.base === ids[1] && r.addition === ids[2]
+      );
+      if (!rec) {
+        try {
+          player.sendMessage("§c[RS] That template/base/addition set has no smithing result.");
+        } catch (e) {}
+        return;
+      }
+      outType = rec.out;
+    } else {
+      const outSlot = layout.procOut
+        ? layout.procOut.find((s) => {
+            const it = container.getItem(s);
+            return it && !isUiItem(it.typeId) && !this._isDisplayItem(it) && !this._isGhostItem(it);
+          }) ?? layout.procOut[0]
+        : layout.output;
+      outItem = container.getItem(outSlot);
+      if (!outItem || isUiItem(outItem.typeId) || this._isDisplayItem(outItem) || this._isGhostItem(outItem)) {
+        try {
+          player.sendMessage("§c[RS] Place the item to produce in the output panel, then Create.");
+        } catch (e) {}
+        return;
+      }
+      outType = outItem.typeId;
+      outCount = Math.max(1, outItem.amount);
     }
 
     const counts = new Map();
     for (const s of inSlots) {
       const it = container.getItem(s);
-      if (it) counts.set(it.typeId, (counts.get(it.typeId) || 0) + (it.amount || 1));
+      if (it && !this._isGhostItem(it)) counts.set(it.typeId, (counts.get(it.typeId) || 0) + (it.amount || 1));
     }
     if (counts.size === 0) {
       try {
@@ -5448,8 +6064,8 @@ export class LiveContainerEngine {
     }
     const inputs = [...counts.entries()].map(([typeId, count]) => ({ typeId, count }));
     const recipe = {
-      outputTypeId: outItem.typeId,
-      outputCount: Math.max(1, outItem.amount),
+      outputTypeId: outType,
+      outputCount: outCount,
       inputs,
       processing: true,
     };
@@ -5459,7 +6075,7 @@ export class LiveContainerEngine {
     // the enchanting machine even though out != input.
     let enchants = [];
     try {
-      const ench = outItem.getComponent && outItem.getComponent("minecraft:enchantable");
+      const ench = outItem && outItem.getComponent && outItem.getComponent("minecraft:enchantable");
       for (const e of (ench ? ench.getEnchantments() || [] : [])) {
         enchants.push({ id: (e.type && e.type.id) || String(e.type), level: e.level || 1 });
       }
@@ -5468,14 +6084,14 @@ export class LiveContainerEngine {
     if (enchants.length) {
       recipe.machine = "enchanting";
       recipe.enchants = enchants;
-    } else if (outItem.typeId === "minecraft:enchanted_book" && hasLapisInput) {
+    } else if (outType === "minecraft:enchanted_book" && hasLapisInput) {
       recipe.machine = "enchanting";
     }
 
     const inv = player.getComponent("minecraft:inventory")?.container;
-    const useSlot = layout.patternSlot != null
+    const useSlot = layout.patternIn != null
       && (() => {
-        const it = container.getItem(layout.patternSlot);
+        const it = container.getItem(layout.patternIn);
         return it && it.typeId === "rs:pattern" && !it.getDynamicProperty("rs:pattern_data");
       })();
     let patSlot = -1;
@@ -5520,13 +6136,12 @@ export class LiveContainerEngine {
 
     try {
       if (useSlot) {
-        const held = container.getItem(layout.patternSlot);
+        const held = container.getItem(layout.patternIn);
         if (held.amount > 1) {
           held.amount -= 1;
-          container.setItem(layout.patternSlot, held);
+          container.setItem(layout.patternIn, held);
         } else {
-          container.setItem(layout.patternSlot, stack);
-          stack = null;
+          container.setItem(layout.patternIn, undefined);
         }
       } else {
         const held = inv.getItem(patSlot);
@@ -5536,6 +6151,12 @@ export class LiveContainerEngine {
         } else {
           inv.setItem(patSlot, undefined);
         }
+      }
+      // pattern-out slot first, then the player's hands, then the world.
+      const out = layout.patternOut != null ? container.getItem(layout.patternOut) : null;
+      if (layout.patternOut != null && !out) {
+        container.setItem(layout.patternOut, stack);
+        stack = null;
       }
       if (stack) {
         const leftover = inv ? inv.addItem(stack) : stack;
@@ -5547,17 +6168,7 @@ export class LiveContainerEngine {
       return;
     }
 
-    // The output-slot item was only a declaration — hand it back.
-    try {
-      const decl = container.getItem(layout.output);
-      if (decl && decl.typeId === outItem.typeId && !isUiItem(decl.typeId) && !this._isDisplayItem(decl)) {
-        const leftover = inv ? inv.addItem(this._stripDisplayLore(decl.clone())) : decl.clone();
-        if (leftover) {
-          dim.spawnItem(leftover, { x: player.location.x, y: player.location.y + 0.5, z: player.location.z });
-        }
-        container.setItem(layout.output, undefined);
-      }
-    } catch (e) {}
+    // The declared output stays in the editor — it IS the pattern's data.
 
     // Register so findRecipeByOutput resolves the push-inputs for the crafter.
     try {

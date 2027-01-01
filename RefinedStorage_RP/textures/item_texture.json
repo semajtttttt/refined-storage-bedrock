@@ -209,6 +209,18 @@
     "rs_scrap": {
       "textures": "textures/items/rs_scrap"
     },
+    "rs_crafting_pattern": {
+      "textures": "textures/refinedstorage/item/crafting_pattern"
+    },
+    "rs_processing_pattern": {
+      "textures": "textures/refinedstorage/item/processing_pattern"
+    },
+    "rs_stonecutter_pattern": {
+      "textures": "textures/refinedstorage/item/stonecutter_pattern"
+    },
+    "rs_smithing_table_pattern": {
+      "textures": "textures/refinedstorage/item/smithing_table_pattern"
+    },
     "rs_gui_blank": {
       "textures": "textures/refinedstorage/item/gui_blank"
     },
