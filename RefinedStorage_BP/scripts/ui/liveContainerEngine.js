@@ -375,9 +375,17 @@ const PATTERN_LAYOUT = {
   output: 90,
   clear: 91,
   pageSize: 54,
+  modeMarker: 63, // rs:gui_hide — durability selects the visible editor panel
+  procIn: storageRange(54, 62),   // processing inputs 3x3
+  procOut: storageRange(64, 72),  // processing outputs 3x3
+  smithIn: storageRange(73, 75),  // template + base + addition
+  smithOut: 76,
   patternSlot: 101, // blank rs:pattern items live here; encode writes back into it
-  controls: { ...CTRL_CRAFT, encode: 102, encodeProc: 103 },
+  controls: { ...CTRL_CRAFT, encode: 102, encodeProc: 103, patternMode: 105 },
 };
+
+// Pattern-terminal editor tabs.
+const PATTERN_MODES = ["crafting", "processing", "smithing"];
 
 // Device screens: real slots, no storage view. Patterns/upgrades/filters are
 // physical items living in the entity inventory, mirrored into the device
@@ -1418,10 +1426,14 @@ export class LiveContainerEngine {
         return;
       } else if (click === "clearMatrix" && layout.crafting) {
         this._clearMatrix(container, layout, network, dim, blockPos);
-      } else if (click === "encode" && layout.crafting) {
+      } else if (click === "patternMode" && layout.patternSlot != null) {
+        const i = PATTERN_MODES.indexOf(state.patternMode || "crafting");
+        state.patternMode = PATTERN_MODES[(i + 1) % PATTERN_MODES.length];
+        rt.forceRefresh = true;
+      } else if (click === "encode" && layout.crafting && (!state.patternMode || state.patternMode === "crafting")) {
         this._encodeFromMatrix(container, layout, network, dim, entity, blockPos);
-      } else if (click === "encodeProc" && layout.crafting) {
-        this._encodeProcessing(container, layout, network, dim, blockPos);
+      } else if (click === "encodeProc" && layout.crafting && state.patternMode && state.patternMode !== "crafting") {
+        this._encodeProcessing(container, layout, network, dim, blockPos, state);
       } else if (click === "recipeBook" && layout.crafting) {
         if (state.view === "confirm") state.confirm = null;
         state.view = state.view === "recipes" ? "storage" : "recipes";
@@ -1465,7 +1477,8 @@ export class LiveContainerEngine {
       const s = new Set(layout.storage);
       for (const v of Object.values(layout.controls)) s.add(v);
       for (const v of layout.matrix) s.add(v);
-      for (const v of [layout.output, layout.clear, layout.arrow, layout.patternSlot]) if (v != null && v >= 0) s.add(v);
+      for (const v of [layout.output, layout.clear, layout.arrow, layout.patternSlot, layout.smithOut, layout.modeMarker]) if (v != null && v >= 0) s.add(v);
+      for (const v of [...(layout.procIn || []), ...(layout.procOut || []), ...(layout.smithIn || [])]) s.add(v);
       rt.handledSlots = s;
       rt.handledSlotsBlock = block.typeId;
     }
@@ -1649,6 +1662,34 @@ export class LiveContainerEngine {
       }
       if (c.encodeProc != null) {
         setIfMissing(c.encodeProc, UI_ITEMS.ENCODE, "§5Encode Processing", "encodeProc");
+      }
+      if (c.patternMode != null && rt.state) {
+        const mode = rt.state.patternMode || "crafting";
+        setIfMissing(c.patternMode, UI_ITEMS.MODE, `§ePattern: ${mode[0].toUpperCase() + mode.slice(1)}`, "patternMode");
+        const cur = container.getItem(c.patternMode);
+        const want = `§ePattern: ${mode[0].toUpperCase() + mode.slice(1)}`;
+        if (cur && cur.nameTag !== want) {
+          try { cur.nameTag = want; container.setItem(c.patternMode, cur); } catch (e) {}
+        }
+        // Mode marker drives the editor-panel visibility bindings in the UI.
+        if (layout.modeMarker != null) {
+          const dur = PATTERN_MODES.indexOf(mode) + 1;
+          const mark = container.getItem(layout.modeMarker);
+          const dmg = 977 - dur;
+          let need = !mark || mark.typeId !== "rs:gui_hide";
+          if (!need) {
+            try { need = (mark.getComponent("minecraft:durability")?.damage ?? -1) !== dmg; } catch (e) {}
+          }
+          if (need) {
+            try {
+              const m = new this.ItemStack("rs:gui_hide", 1);
+              m.nameTag = " ";
+              const d = m.getComponent("minecraft:durability");
+              if (d) d.damage = dmg;
+              container.setItem(layout.modeMarker, m);
+            } catch (e) {}
+          }
+        }
       }
     } else if (layout.fluid) {
       setIfMissing(c.recipeBook, UI_ITEMS.FILLER, " ", null);
@@ -3565,10 +3606,14 @@ export class LiveContainerEngine {
         return;
       } else if (click === "clearMatrix" && layout.crafting) {
         this._clearMatrix(container, layout, network, dim, blockPos);
-      } else if (click === "encode" && layout.crafting) {
+      } else if (click === "patternMode" && layout.patternSlot != null) {
+        const i = PATTERN_MODES.indexOf(state.patternMode || "crafting");
+        state.patternMode = PATTERN_MODES[(i + 1) % PATTERN_MODES.length];
+        rt.forceRefresh = true;
+      } else if (click === "encode" && layout.crafting && (!state.patternMode || state.patternMode === "crafting")) {
         this._encodeFromMatrix(container, layout, network, dim, entity, blockPos);
-      } else if (click === "encodeProc" && layout.crafting) {
-        this._encodeProcessing(container, layout, network, dim, blockPos);
+      } else if (click === "encodeProc" && layout.crafting && state.patternMode && state.patternMode !== "crafting") {
+        this._encodeProcessing(container, layout, network, dim, blockPos, state);
       } else if (click === "recipeBook" && layout.crafting) {
         if (state.view === "confirm") state.confirm = null;
         state.view = state.view === "recipes" ? "storage" : "recipes";
@@ -5356,14 +5401,26 @@ export class LiveContainerEngine {
    * slot declares what the processing should produce (no recipe needed —
    * e.g. push raw ore into a furnace, expect ingots back via an Importer).
    */
-  _encodeProcessing(container, layout, network, dim, blockPos) {
+  _encodeProcessing(container, layout, network, dim, blockPos, state = null) {
     const player = this._nearestPlayer(dim, blockPos, 8);
     if (!player) {
       this._log("encodeProc: no player within 8 blocks");
       return;
     }
 
-    const outItem = container.getItem(layout.output);
+    const mode = state && state.patternMode ? state.patternMode : "processing";
+    const smith = mode === "smithing" && layout.smithIn;
+    const outSlot = smith
+      ? layout.smithOut
+      : (layout.procOut
+          ? layout.procOut.find((s) => {
+              const it = container.getItem(s);
+              return it && !isUiItem(it.typeId) && !this._isDisplayItem(it);
+            }) ?? layout.procOut[0]
+          : layout.output);
+    const inSlots = smith ? layout.smithIn : (layout.procIn || layout.matrix);
+
+    const outItem = container.getItem(outSlot);
     if (!outItem || isUiItem(outItem.typeId) || this._isDisplayItem(outItem)) {
       try {
         player.sendMessage("§c[RS] Place the item to produce in the output slot, then Encode Processing.");
@@ -5372,13 +5429,15 @@ export class LiveContainerEngine {
     }
 
     const counts = new Map();
-    for (const s of layout.matrix) {
+    for (const s of inSlots) {
       const it = container.getItem(s);
-      if (it) counts.set(it.typeId, (counts.get(it.typeId) || 0) + 1);
+      if (it) counts.set(it.typeId, (counts.get(it.typeId) || 0) + (it.amount || 1));
     }
     if (counts.size === 0) {
       try {
-        player.sendMessage("§c[RS] Put input ingredients in the 3x3 matrix first.");
+        player.sendMessage(smith
+          ? "§c[RS] Put template, base and addition in the smithing row first."
+          : "§c[RS] Put input ingredients in the left panel first.");
       } catch (e) {}
       return;
     }
@@ -5389,6 +5448,7 @@ export class LiveContainerEngine {
       inputs,
       processing: true,
     };
+    if (smith) recipe.machine = "smithing";
     // Chosen-enchant encoding: an enchanted item in the output slot fixes the
     // pattern's enchants; an enchanted_book output (book+lapis inputs) forces
     // the enchanting machine even though out != input.

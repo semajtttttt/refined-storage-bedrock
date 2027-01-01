@@ -1836,129 +1836,6 @@
     }
    },
    {
-    "m0@rs.btn_slot": {
-     "$index": 81,
-     "offset": [
-      12,
-      136
-     ]
-    }
-   },
-   {
-    "m1@rs.btn_slot": {
-     "$index": 82,
-     "offset": [
-      30,
-      136
-     ]
-    }
-   },
-   {
-    "m2@rs.btn_slot": {
-     "$index": 83,
-     "offset": [
-      48,
-      136
-     ]
-    }
-   },
-   {
-    "m3@rs.btn_slot": {
-     "$index": 84,
-     "offset": [
-      12,
-      154
-     ]
-    }
-   },
-   {
-    "m4@rs.btn_slot": {
-     "$index": 85,
-     "offset": [
-      30,
-      154
-     ]
-    }
-   },
-   {
-    "m5@rs.btn_slot": {
-     "$index": 86,
-     "offset": [
-      48,
-      154
-     ]
-    }
-   },
-   {
-    "m6@rs.btn_slot": {
-     "$index": 87,
-     "offset": [
-      12,
-      172
-     ]
-    }
-   },
-   {
-    "m7@rs.btn_slot": {
-     "$index": 88,
-     "offset": [
-      30,
-      172
-     ]
-    }
-   },
-   {
-    "m8@rs.btn_slot": {
-     "$index": 89,
-     "offset": [
-      48,
-      172
-     ]
-    }
-   },
-   {
-    "arrow": {
-     "type": "image",
-     "texture": "textures/ui/rs_craft_arrow",
-     "size": [
-      22,
-      15
-     ],
-     "offset": [
-      66,
-      155
-     ],
-     "layer": 3
-    }
-   },
-   {
-    "output@rs.btn_slot": {
-     "$index": 90,
-     "offset": [
-      88,
-      154
-     ]
-    }
-   },
-   {
-    "pattern_slot@rs.btn_slot": {
-     "$index": 101,
-     "offset": [
-      110,
-      154
-     ]
-    }
-   },
-   {
-    "clear@rs.btn_slot": {
-     "$index": 91,
-     "offset": [
-      132,
-      154
-     ]
-    }
-   },
-   {
     "create_pattern@rs.create_pattern_btn": {
      "offset": [
       174,
@@ -1967,12 +1844,10 @@
     }
    },
    {
-    "encode@rs.slot": {
-     "$index": 102,
-     "offset": [
-      173,
-      140
-     ]
+    "ed_enc@rs.dur_gate": {
+     "$index": 63,
+     "$cond": "(#dur = 1)",
+     "$inner": "rs.enc_cells"
     }
    },
    {
@@ -1984,12 +1859,10 @@
     }
    },
    {
-    "encode_proc@rs.slot": {
-     "$index": 103,
-     "offset": [
-      173,
-      176
-     ]
+    "ed_encp@rs.dur_gate": {
+     "$index": 63,
+     "$cond": "((#dur = 2) or (#dur = 3))",
+     "$inner": "rs.encp_cells"
     }
    },
    {
@@ -2018,6 +1891,36 @@
    },
    {
     "take_progress@common.inventory_take_progress_icon_button": {}
+   },
+   {
+    "ed_craft@rs.dur_gate": {
+     "$index": 63,
+     "$cond": "(#dur = 1)",
+     "$inner": "rs.ed_craft_panel"
+    }
+   },
+   {
+    "ed_proc@rs.dur_gate": {
+     "$index": 63,
+     "$cond": "(#dur = 2)",
+     "$inner": "rs.ed_proc_panel"
+    }
+   },
+   {
+    "ed_smith@rs.dur_gate": {
+     "$index": 63,
+     "$cond": "(#dur = 3)",
+     "$inner": "rs.ed_smith_panel"
+    }
+   },
+   {
+    "mode@rs.side_slot": {
+     "$index": 105,
+     "offset": [
+      -20,
+      146
+     ]
+    }
    }
   ]
  },
@@ -10826,7 +10729,9 @@
    18,
    18
   ],
-  "layer": 1
+  "layer": 1,
+  "anchor_from": "top_left",
+  "anchor_to": "top_left"
  },
  "amt_cell": {
   "type": "stack_panel",
@@ -10864,5 +10769,440 @@
    16
   ],
   "layer": 3
+ },
+ "dur_gate": {
+  "type": "stack_panel",
+  "$index|default": 63,
+  "$cond|default": "(#dur = 1)",
+  "$inner|default": "rs.empty_panel",
+  "collection_name": "container_items",
+  "controls": [
+   {
+    "gate": {
+     "type": "panel",
+     "collection_index": "$index",
+     "size": [
+      "100%",
+      "100%"
+     ],
+     "bindings": [
+      {
+       "binding_type": "collection",
+       "binding_collection_name": "container_items",
+       "binding_name": "#item_durability_current_amount",
+       "binding_name_override": "#dur",
+       "binding_condition": "always"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "$cond",
+       "target_property_name": "#visible"
+      }
+     ],
+     "controls": [
+      {
+       "content@$inner": {}
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "empty_panel": {
+  "type": "panel"
+ },
+ "ed_craft_panel": {
+  "type": "panel",
+  "controls": [
+   {
+    "m0@rs.btn_slot": {
+     "$index": 81,
+     "offset": [
+      12,
+      136
+     ]
+    }
+   },
+   {
+    "m1@rs.btn_slot": {
+     "$index": 82,
+     "offset": [
+      30,
+      136
+     ]
+    }
+   },
+   {
+    "m2@rs.btn_slot": {
+     "$index": 83,
+     "offset": [
+      48,
+      136
+     ]
+    }
+   },
+   {
+    "m3@rs.btn_slot": {
+     "$index": 84,
+     "offset": [
+      12,
+      154
+     ]
+    }
+   },
+   {
+    "m4@rs.btn_slot": {
+     "$index": 85,
+     "offset": [
+      30,
+      154
+     ]
+    }
+   },
+   {
+    "m5@rs.btn_slot": {
+     "$index": 86,
+     "offset": [
+      48,
+      154
+     ]
+    }
+   },
+   {
+    "m6@rs.btn_slot": {
+     "$index": 87,
+     "offset": [
+      12,
+      172
+     ]
+    }
+   },
+   {
+    "m7@rs.btn_slot": {
+     "$index": 88,
+     "offset": [
+      30,
+      172
+     ]
+    }
+   },
+   {
+    "m8@rs.btn_slot": {
+     "$index": 89,
+     "offset": [
+      48,
+      172
+     ]
+    }
+   },
+   {
+    "arrow": {
+     "type": "image",
+     "texture": "textures/ui/rs_craft_arrow",
+     "size": [
+      22,
+      15
+     ],
+     "offset": [
+      66,
+      155
+     ],
+     "layer": 3
+    }
+   },
+   {
+    "output@rs.btn_slot": {
+     "$index": 90,
+     "offset": [
+      88,
+      154
+     ]
+    }
+   },
+   {
+    "pattern_slot@rs.btn_slot": {
+     "$index": 101,
+     "offset": [
+      110,
+      154
+     ]
+    }
+   },
+   {
+    "clear@rs.btn_slot": {
+     "$index": 91,
+     "offset": [
+      132,
+      154
+     ]
+    }
+   }
+  ]
+ },
+ "ed_proc_panel": {
+  "type": "panel",
+  "controls": [
+   {
+    "proc_bg": {
+     "type": "image",
+     "texture": "textures/refinedstorage/gui/pattern_processing",
+     "size": [
+      130,
+      54
+     ],
+     "offset": [
+      12,
+      136
+     ],
+     "layer": 1
+    }
+   },
+   {
+    "pi0@rs.slot": {
+     "$index": 54,
+     "offset": [
+      12,
+      136
+     ]
+    }
+   },
+   {
+    "po0@rs.slot": {
+     "$index": 64,
+     "offset": [
+      69,
+      136
+     ]
+    }
+   },
+   {
+    "pi1@rs.slot": {
+     "$index": 55,
+     "offset": [
+      30,
+      136
+     ]
+    }
+   },
+   {
+    "po1@rs.slot": {
+     "$index": 65,
+     "offset": [
+      87,
+      136
+     ]
+    }
+   },
+   {
+    "pi2@rs.slot": {
+     "$index": 56,
+     "offset": [
+      48,
+      136
+     ]
+    }
+   },
+   {
+    "po2@rs.slot": {
+     "$index": 66,
+     "offset": [
+      105,
+      136
+     ]
+    }
+   },
+   {
+    "pi3@rs.slot": {
+     "$index": 57,
+     "offset": [
+      12,
+      154
+     ]
+    }
+   },
+   {
+    "po3@rs.slot": {
+     "$index": 67,
+     "offset": [
+      69,
+      154
+     ]
+    }
+   },
+   {
+    "pi4@rs.slot": {
+     "$index": 58,
+     "offset": [
+      30,
+      154
+     ]
+    }
+   },
+   {
+    "po4@rs.slot": {
+     "$index": 68,
+     "offset": [
+      87,
+      154
+     ]
+    }
+   },
+   {
+    "pi5@rs.slot": {
+     "$index": 59,
+     "offset": [
+      48,
+      154
+     ]
+    }
+   },
+   {
+    "po5@rs.slot": {
+     "$index": 69,
+     "offset": [
+      105,
+      154
+     ]
+    }
+   },
+   {
+    "pi6@rs.slot": {
+     "$index": 60,
+     "offset": [
+      12,
+      172
+     ]
+    }
+   },
+   {
+    "po6@rs.slot": {
+     "$index": 70,
+     "offset": [
+      69,
+      172
+     ]
+    }
+   },
+   {
+    "pi7@rs.slot": {
+     "$index": 61,
+     "offset": [
+      30,
+      172
+     ]
+    }
+   },
+   {
+    "po7@rs.slot": {
+     "$index": 71,
+     "offset": [
+      87,
+      172
+     ]
+    }
+   },
+   {
+    "pi8@rs.slot": {
+     "$index": 62,
+     "offset": [
+      48,
+      172
+     ]
+    }
+   },
+   {
+    "po8@rs.slot": {
+     "$index": 72,
+     "offset": [
+      105,
+      172
+     ]
+    }
+   }
+  ]
+ },
+ "ed_smith_panel": {
+  "type": "panel",
+  "controls": [
+   {
+    "smith_bg": {
+     "type": "image",
+     "texture": "textures/refinedstorage/gui/pattern_smithing_table",
+     "size": [
+      98,
+      18
+     ],
+     "offset": [
+      12,
+      154
+     ],
+     "layer": 1
+    }
+   },
+   {
+    "s0@rs.slot": {
+     "$index": 73,
+     "offset": [
+      12,
+      154
+     ]
+    }
+   },
+   {
+    "s1@rs.slot": {
+     "$index": 74,
+     "offset": [
+      30,
+      154
+     ]
+    }
+   },
+   {
+    "s2@rs.slot": {
+     "$index": 75,
+     "offset": [
+      48,
+      154
+     ]
+    }
+   },
+   {
+    "sout@rs.slot": {
+     "$index": 76,
+     "offset": [
+      92,
+      154
+     ]
+    }
+   }
+  ]
+ },
+ "enc_cells": {
+  "type": "panel",
+  "controls": [
+   {
+    "enc@rs.slot": {
+     "$index": 102,
+     "offset": [
+      173,
+      140
+     ]
+    }
+   }
+  ]
+ },
+ "encp_cells": {
+  "type": "panel",
+  "controls": [
+   {
+    "encp@rs.slot": {
+     "$index": 103,
+     "offset": [
+      173,
+      176
+     ]
+    }
+   }
+  ]
  }
 }
