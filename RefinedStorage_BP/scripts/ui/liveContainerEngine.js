@@ -1771,7 +1771,6 @@ export class LiveContainerEngine {
     rt.shownCtl = new Set();
     const setIfMissing = (slot, typeId, name, clickName, amount = 1) => {
       if (slot == null || slot < 0) return;
-      rt.shownCtl.add(slot);
       const item = container.getItem(slot);
       const wantAmount = amount;
       if (!item) {
@@ -1779,7 +1778,12 @@ export class LiveContainerEngine {
         try {
           container.setItem(slot, this._controlStack(typeId, name, wantAmount));
         } catch (e) {}
-      } else if (item.typeId !== typeId || (wantAmount > 1 && item.amount !== wantAmount)) {
+      } else {
+        // 'shown' = icon physically present last scan — a press only counts
+        // when it was really there; a client-eaten rewrite silently retries.
+        if (item.typeId === typeId) rt.shownCtl.add(slot);
+      }
+      if (item && (item.typeId !== typeId || (wantAmount > 1 && item.amount !== wantAmount))) {
         // Foreign item (or stale amount) in a control slot.
         if (!isUiItem(item.typeId) && !this._isDisplayItem(item)) {
           try {
@@ -1798,9 +1802,13 @@ export class LiveContainerEngine {
 
     const st = rt.state || {};
     // Both arrows whenever more than one page exists (tatuto's behavior).
-    if ((rt.pageCount || 1) > 1) {
-      setIfMissing(c.prev, UI_ITEMS.SCROLL_UP, "§b▲ Prev Page", "prev");
-      setIfMissing(c.next, UI_ITEMS.SCROLL_DOWN, "§b▼ Next Page", "next");
+    // The nameTag carries the live page label — _setPageLabels writes the
+    // same text, so the two never fight over the slot.
+    const pcShared = Math.max(1, rt.pageCount || 1);
+    const cpShared = Math.floor((st.scroll || 0) / Math.max(1, layout.pageSize)) + 1;
+    if (pcShared > 1) {
+      setIfMissing(c.prev, UI_ITEMS.SCROLL_UP, `§b◀ Page ${cpShared}/${pcShared}`, "prev");
+      setIfMissing(c.next, UI_ITEMS.SCROLL_DOWN, `§bPage ${cpShared}/${pcShared} ▶`, "next");
     } else {
       for (const s of [c.prev, c.next]) {
         const it = container.getItem(s);
@@ -5556,7 +5564,6 @@ export class LiveContainerEngine {
     rt.shownCtl = new Set();
     const setCtl = (slot, typeId, name, clickName, amount = 1, ghost = false) => {
       if (slot == null || slot < 0) return;
-      rt.shownCtl.add(slot);
       const item = container.getItem(slot);
       // Clamp by the item's real stack cap — asking for more than maxAmount
       // silently writes a smaller stack, which would read back as a press.
@@ -5576,6 +5583,9 @@ export class LiveContainerEngine {
       }
       const want = Math.min(amount, capOf(item));
       if (item.typeId === typeId) {
+        // 'shown' = icon physically present last scan — a press only counts
+        // when it was really there; a client-eaten rewrite silently retries.
+        rt.shownCtl.add(slot);
         if (item.amount === want - 1 && this._isGhostItem(item) === ghost) {
           if (clickName) clicks.push(clickName); // drop_one press
           try {
@@ -5662,10 +5672,12 @@ export class LiveContainerEngine {
     setCtl(c.craftRequests, UI_ITEMS.CRAFT_ARROW, "§6Request Craft", "craftRequests");
     rt.pageCount = Math.max(1, Math.ceil((rt.entries || []).length / Math.max(1, layout.pageSize)));
     // Tatuto shows both arrows whenever more than one page exists — paging
-    // past an end just clamps, the buttons never hide directionally.
+    // past an end just clamps, the buttons never hide directionally. The
+    // nameTag carries the live page label (same text _setPageLabels writes).
+    const cp = Math.floor((state.scroll || 0) / Math.max(1, layout.pageSize)) + 1;
     if (rt.pageCount > 1) {
-      setCtl(c.prev, UI_ITEMS.SCROLL_UP, "§b▲ Prev Page", "prev");
-      setCtl(c.next, UI_ITEMS.SCROLL_DOWN, "§b▼ Next Page", "next");
+      setCtl(c.prev, UI_ITEMS.SCROLL_UP, `§b◀ Page ${cp}/${rt.pageCount}`, "prev");
+      setCtl(c.next, UI_ITEMS.SCROLL_DOWN, `§bPage ${cp}/${rt.pageCount} ▶`, "next");
     } else {
       clearIfUi(c.prev);
       clearIfUi(c.next);
