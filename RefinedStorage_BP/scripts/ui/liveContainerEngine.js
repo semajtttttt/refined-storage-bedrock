@@ -5129,12 +5129,95 @@ export class LiveContainerEngine {
    * automation tick keeps working unchanged. Control slots cycle config
    * values when taken.
    */
+  /** Persisted device contents (patterns / upgrades / filters) live in cfg;
+      the physical slots only MIRROR it. A recreated or adopted entity has
+      empty slots, and the mirrors below would then write that emptiness back
+      over the saved config — the same class of loss as the crafter's
+      patterns. Whenever cfg disagrees with an all-empty row, rebuild the row
+      from cfg before the mirrors run. */
+  _restoreDeviceContents(container, layout, cfg, key) {
+    if (!this.ItemStack) return;
+    if (layout.patterns?.length && Array.isArray(cfg.patterns) && cfg.patterns.length &&
+        layout.patterns.every((s) => !container.getItem(s))) {
+      for (let i = 0; i < layout.patterns.length && i < cfg.patterns.length; i++) {
+        const p = cfg.patterns[i];
+        if (!p || !p.out) continue;
+        try {
+          const count = Math.max(1, p.count || 1);
+          const amt = Math.max(1, Math.min(64, Math.round((p.target || count) / count) || 1));
+          const it = new this.ItemStack("rs:pattern", amt);
+          const counts = new Map();
+          for (const t of p.inputs || []) {
+            if (t) counts.set(t, (counts.get(t) || 0) + 1);
+          }
+          const inputs = [...counts.entries()].map(([typeId, c]) => ({ typeId, count: c }));
+          const data = { out: p.out, count, inputs };
+          if (p.processing) data.processing = true;
+          it.setDynamicProperty("rs:pattern_data", JSON.stringify(data));
+          it.nameTag = `§bPattern: ${prettyId(p.out)}`;
+          container.setItem(layout.patterns[i], it);
+        } catch (e) {}
+      }
+    }
+    if (layout.upgrades?.length && Object.keys(cfg.upgrades || {}).length &&
+        layout.upgrades.every((s) => !container.getItem(s))) {
+      let i = 0;
+      for (const [typeId, count] of Object.entries(cfg.upgrades)) {
+        if (i >= layout.upgrades.length) break;
+        try {
+          container.setItem(layout.upgrades[i], new this.ItemStack(typeId, Math.max(1, Math.min(64, count || 1))));
+          i += 1;
+        } catch (e) {}
+      }
+    }
+    if (layout.post === "postDiskInterface" && this.networkManager && key) {
+      let saved = null;
+      try { saved = this.networkManager.getDriveSlots(key); } catch (e) {}
+      const bays = (layout.managed || []).slice(0, 6);
+      if (Array.isArray(saved) && saved.some(Boolean) && bays.every((s) => !container.getItem(s))) {
+        for (let i = 0; i < bays.length && i < saved.length; i++) {
+          const rec = saved[i];
+          if (!rec || !rec.typeId) continue;
+          try {
+            const it = new this.ItemStack(rec.typeId, 1);
+            if (rec.diskId) it.setDynamicProperty("rs:disk_id", rec.diskId);
+            container.setItem(bays[i], it);
+          } catch (e) {}
+        }
+      }
+    }
+    if (layout.filters?.length && layout.filters.every((s) => !container.getItem(s))) {
+      if (Array.isArray(cfg.filters) && cfg.filters.length) {
+        cfg.filters.slice(0, layout.filters.length).forEach((typeId, i) => {
+          try {
+            const g = new this.ItemStack(typeId, 1);
+            g.setLore([`${DISPLAY_MARKER}${typeId}`, `${ENGINE_LORE_PREFIX}filter`]);
+            container.setItem(layout.filters[i], g);
+          } catch (e) {}
+        });
+      } else if (cfg.fluidFilter && this.fluidRegistry) {
+        const def = this.fluidRegistry.getFluidById
+          ? this.fluidRegistry.getFluidById(cfg.fluidFilter)
+          : null;
+        if (def) {
+          try {
+            const g = new this.ItemStack(def.emptyContainerId || "minecraft:bucket", 1);
+            g.nameTag = `§9${def.name}`;
+            g.setLore([`${DISPLAY_MARKER}fluid:${def.id}`, `${ENGINE_LORE_PREFIX}fluid filter`]);
+            container.setItem(layout.filters[0], g);
+          } catch (e) {}
+        }
+      }
+    }
+  }
+
   _scanDeviceEntity(entity, container, layout, blockPos, key, dim, rt, blockTypeId, block) {
     const dropPos = { x: blockPos.x + 0.5, y: blockPos.y + 1, z: blockPos.z + 0.5 };
 
     const cfg = this.deviceRegistry
       ? this.deviceRegistry.getConfig(key, blockTypeId)
       : defaultDeviceConfig(blockTypeId);
+    this._restoreDeviceContents(container, layout, cfg, key);
     let dirty = false;
     const ready = rt.devReady === true;
 
