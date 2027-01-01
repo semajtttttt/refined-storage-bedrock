@@ -381,7 +381,12 @@ const PATTERN_LAYOUT = {
   smithIn: storageRange(73, 75),  // template + base + addition
   smithOut: 76,
   patternSlot: 101, // blank rs:pattern items live here; encode writes back into it
-  controls: { ...CTRL_CRAFT, encode: 102, encodeProc: 103, patternMode: 105 },
+  // Own control block — the 108-slot entity can't reach CTRL_CRAFT's 245+.
+  controls: {
+    prev: 92, next: 93, sortMode: 94, sortDir: 95, depositAll: 96,
+    takeAmount: 97, search: 98, recipeBook: 99, craftRequests: 100,
+    encode: 102, encodeProc: 103, patternMode: 105,
+  },
 };
 
 // Pattern-terminal editor tabs.
