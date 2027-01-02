@@ -2177,9 +2177,12 @@ export class RSMenus {
              cancel-job actions, keep-stock tasks. */
   async openAutocraftingMonitor(player, network, dimension) {
     for (;;) {
-      // Live chained-craft jobs (automationEngine job queue).
+      // Live chained-craft jobs (automationEngine job queue) + recently
+      // ended ones — the engine retains them ~60s so the outcome is visible.
       const jobs = (this.automation && Array.isArray(this.automation._jobs))
-        ? this.automation._jobs.filter((j) => j.status === "running" && (j.dimId === dimension?.id || !j.dimId))
+        ? this.automation._jobs.filter((j) =>
+            (j.status === "running" || (j.endedAt && Date.now() - j.endedAt < 60000)) &&
+            (j.dimId === dimension?.id || !j.dimId))
         : [];
 
       // Legacy crafter task model (pattern produced/target counters).

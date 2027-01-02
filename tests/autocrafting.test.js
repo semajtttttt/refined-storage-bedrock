@@ -384,5 +384,68 @@ test("autocraft: cancelJob releases the job and monitor lists it", () => {
   assert.ok(env.automation.listJobs().some((j) => j.id === job.id));
   assert.equal(env.automation.cancelJob(job.id, env.dim), true);
   runJobs(env, 1);
-  assert.equal(env.automation._jobs.length, 0, "cancelled job pruned");
+  assert.ok(job.endedAt > 0, "cancel stamped the end time");
+  // Cancelled jobs are retained ~60s so the monitor can show the outcome.
+  assert.ok(env.automation._jobs.includes(job), "cancelled job lingers for the monitor");
+});
+
+test("autocraft: finished job lingers for the monitor instead of vanishing", () => {
+  const env = createEnv();
+  env.planner.automation = env.automation;
+  stockLeaves(env);
+  const plan = request(env, "rs:64k_storage_disk", 1);
+  assert.ok(plan.steps.length >= 3);
+  const job = env.automation._jobs[0];
+  runUntilDone(env);
+  assert.equal(job.status, "done");
+  assert.ok(job.endedAt > 0, "end timestamp recorded");
+  assert.ok(env.automation._jobs.includes(job), "ended job retained for the monitor");
+  const tasks = env.planner._monitorTasks(net(env), env.dim);
+  assert.ok(tasks.some((t) => t.id === job.id), "monitor still lists the finished job");
+  assert.match(env.planner._jobStateLabel(job), /done/);
+});
+
+test("autocraft: non-workstation machine step feeds the crafter's faced machine and waits for output", () => {
+  const env = createEnv();
+  env.planner.automation = env.automation;
+  stock(env, "minecraft:stone", 64);
+  // Crafter B faces a container block standing in for the stonecutter —
+  // it has no direction state so the faced slot is north (z-1).
+  const machinePos = { x: POS.crafterB.x, y: POS.crafterB.y, z: POS.crafterB.z - 1 };
+  env.dim.setBlock(machinePos, "minecraft:stonecutter_block", { container: new MockContainer(4) });
+  setCrafter(env, POS.crafterB, {
+    patterns: [{
+      out: "minecraft:stone_bricks", count: 1,
+      inputs: [{ typeId: "minecraft:stone", count: 1 }],
+      processing: true, machine: "stonecutter", target: 0, produced: 0,
+    }],
+  });
+
+  env.automation.enqueueJob({
+    playerName: "",
+    dimId: env.dim.id,
+    anchor: POS.grid,
+    out: "minecraft:stone_bricks",
+    outCount: 2,
+    steps: [{
+      kind: "process", machine: "stonecutter", out: "minecraft:stone_bricks",
+      outCount: 1, crafts: 2, inputs: [{ typeId: "minecraft:stone", count: 1 }],
+    }],
+  });
+  const job = env.automation._jobs[0];
+  runJobs(env, 20);
+  assert.equal(job.status, "running", "external machine step must not instant-fail");
+
+  const inv = env.dim.getBlock(machinePos).getComponent("minecraft:inventory").container;
+  let inMachine = 0;
+  for (let i = 0; i < inv.size; i++) {
+    const it = inv.getItem(i);
+    if (it && it.typeId === "minecraft:stone") inMachine += it.amount;
+  }
+  assert.ok(inMachine >= 1, "ingredient sets were pushed into the faced machine");
+
+  // Simulate the machine + importer returning the output to the network.
+  stock(env, "minecraft:stone_bricks", 2);
+  runJobs(env, 5);
+  assert.equal(job.status, "done");
 });

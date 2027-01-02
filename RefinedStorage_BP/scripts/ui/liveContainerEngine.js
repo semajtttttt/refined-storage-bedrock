@@ -4396,7 +4396,10 @@ export class LiveContainerEngine {
     const tasks = [];
     try {
       for (const j of (this.automation && Array.isArray(this.automation._jobs) ? this.automation._jobs : [])) {
-        if (j.status !== "running") continue;
+        // Running jobs + recently-ended ones (the engine keeps them ~60s so
+        // the monitor can show the outcome instead of the row vanishing).
+        const running = j.status === "running";
+        if (!running && !(j.endedAt && Date.now() - j.endedAt < 60000)) continue;
         if (dim && j.dimId && j.dimId !== dim.id) continue;
         tasks.push({ kind: "job", id: j.id, resource: j.out, amount: j.outCount, job: j, start: Date.now() - (j.age || 0) * 50 });
       }
@@ -4416,7 +4419,7 @@ export class LiveContainerEngine {
     const items = [];
     if (task.kind === "job") {
       const j = task.job;
-      const stalled = (j.stall || 0) > 60;
+      const stalled = (j.stall || 0) > 60 || (j.status && j.status !== "running" && j.status !== "done");
       for (let s = j.idx; s < (j.steps || []).length; s++) {
         const step = j.steps[s];
         const remaining = Math.max(0, (step.crafts || 1) - (step.done || 0));
@@ -4541,7 +4544,7 @@ export class LiveContainerEngine {
       setCell(MO.taskIcons + i, this._displayStack(e.resource, 1));
       btn(MO.taskPress + i, this._guiStack(GUI_ITEMS.LABEL, " ", 0, [
         `§7Running: ${this._runningTime(e.start)}`,
-        `§7State: ${e.kind === "job" ? ((e.job.stall || 0) > 60 ? "§cstalled" : "§arunning") : "§arunning"}`,
+        `§7State: ${e.kind === "job" ? this._jobStateLabel(e.job) : "§arunning"}`,
       ]), () => this._monitorClick(MO.taskPress + i, entity, container, blockPos, key, dim, rt, null, tasks));
       setCell(MO.taskNames + i, this._guiStack(GUI_ITEMS.LABEL, this._padBytes(prettyId(e.resource), 30)));
       setCell(MO.taskPercents + i, this._guiStack(GUI_ITEMS.CELL, this._padBytes(`${pct}%`, 6), e.id === m.selected ? 0 : 1));
@@ -4603,9 +4606,17 @@ export class LiveContainerEngine {
   }
 
   _jobPercent(job) {
+    if (job.status === "done") return 100;
     const total = (job.steps || []).reduce((a, s) => a + Math.max(1, s.crafts || 1), 0);
     const done = (job.steps || []).reduce((a, s) => a + Math.min(Math.max(1, s.crafts || 1), s.done || 0), 0);
     return total > 0 ? Math.round(100 * done / total) : 0;
+  }
+
+  _jobStateLabel(j) {
+    if (!j) return "§arunning";
+    if (j.status === "running") return (j.stall || 0) > 60 ? "§cstalled" : "§arunning";
+    if (j.status === "done") return "§adone";
+    return `§c${j.status}${j.note ? `: ${j.note}` : ""}`;
   }
 
   _runningTime(start) {

@@ -52,6 +52,10 @@ const CUSTOM_RECIPES_KEY = "rs:custom_recipes";
 const CRAFT_BASE_TICKS = 60;
 const CRAFT_SPEED_TICKS = 12;
 
+// Ended jobs stay in _jobs this long so monitors/UIs can show their final
+// state (done/failed/cancelled) instead of the row blinking out of existence.
+const JOB_RETENTION_MS = 60000;
+
 // Pickaxe-style drop overrides for the Block Breaker: mining the block yields
 // the material item, not the ore block itself. Value: [dropTypeId, count].
 /** Tiered MA farmland: block id -> essence bonus added per harvest roll.
@@ -2153,8 +2157,9 @@ export class AutomationEngine {
   enqueueJob(spec) {
     // Hard cap on queued jobs — a runaway producer must never let the list
     // grow without bound (each running job costs a network BFS per tick).
-    if (this._jobs.length >= 64) {
-      console.warn(`[RS-Auto] job queue full (${this._jobs.length}) — dropping enqueue for ${spec && spec.out}`);
+    const running = this._jobs.reduce((n, j) => n + (j.status === "running" ? 1 : 0), 0);
+    if (running >= 64) {
+      console.warn(`[RS-Auto] job queue full (${running}) — dropping enqueue for ${spec && spec.out}`);
       return null;
     }
     const job = {
@@ -2168,6 +2173,7 @@ export class AutomationEngine {
       ...spec,
     };
     this._jobs.push(job);
+    console.warn(`[RS-Auto] job ${job.id} queued: ${job.outCount}x ${job.out} (${(job.steps || []).length} steps)`);
     return job.id;
   }
 
@@ -2214,7 +2220,15 @@ export class AutomationEngine {
       consuming right now, and which crafter it's running on. */
   describeJob(job) {
     const step = job.steps[job.idx];
-    const lines = [`§7Step ${Math.min(job.idx + 1, job.steps.length)}/${job.steps.length}`];
+    const lines = [];
+    if (job.status && job.status !== "running") {
+      lines.push(
+        job.status === "done"
+          ? "§aDone"
+          : `§c${job.status}${job.note ? ` — ${job.note}` : ""}`
+      );
+    }
+    lines.push(`§7Step ${Math.min(job.idx + 1, job.steps.length)}/${job.steps.length}`);
     if (step) {
       const remaining = Math.max(0, (step.crafts || 1) - (step.done || 0));
       const uses = (step.inputs || [])
@@ -2234,8 +2248,10 @@ export class AutomationEngine {
   /** Cancel a running job; releases any workstation reservation. */
   cancelJob(id, dim) {
     const j = this._jobs.find((x) => x.id === id);
-    if (!j) return false;
+    if (!j || j.status !== "running") return false;
     j.status = "cancelled";
+    j.endedAt = Date.now();
+    console.warn(`[RS-Auto] job ${j.id} cancelled (${j.outCount}x ${j.out}, step ${j.idx + 1}/${j.steps.length})`);
     if (j.stationKey) {
       this._releaseStation(j, (dimId) => {
         try {
@@ -2298,11 +2314,15 @@ export class AutomationEngine {
       if (job.stall > 120) this._failJob(job, dim, "timed out waiting for materials or a free machine");
       else if (job.age > 900) this._failJob(job, dim, "timed out");
     }
-    // Prune finished jobs + release stale workstation reservations.
+    // Prune finished jobs + release stale workstation reservations. Ended
+    // jobs linger briefly so the crafting monitor can show what happened —
+    // a job that fails two seconds after it started otherwise vanishes
+    // before the player ever sees it.
+    const now = Date.now();
     this._jobs = this._jobs.filter((j) => {
       if (j.status === "running") return true;
       if (j.stationKey) this._releaseStation(j, getDimension);
-      return false;
+      return now - (j.endedAt || 0) < JOB_RETENTION_MS;
     });
   }
 
@@ -2311,6 +2331,8 @@ export class AutomationEngine {
   _failJob(job, dim, why) {
     job.status = "failed";
     job.note = why;
+    job.endedAt = Date.now();
+    console.warn(`[RS-Auto] job ${job.id} failed: ${why} (${job.outCount}x ${job.out}, step ${job.idx + 1}/${job.steps.length})`);
     this._messagePlayer(job, dim, `§c[RS] Craft of ${job.outCount}x ${prettyId(job.out)} failed: ${why}.`);
   }
 
@@ -2318,6 +2340,8 @@ export class AutomationEngine {
             notify, run any queued next-batch. */
   _finishJob(job, dim) {
     job.status = "done";
+    job.endedAt = Date.now();
+    console.warn(`[RS-Auto] job ${job.id} done: ${job.outCount}x ${job.out}`);
     this._messagePlayer(job, dim, `§a[RS] ${job.outCount}x ${prettyId(job.out)} delivered to network storage.`);
   }
 
@@ -2442,7 +2466,9 @@ export class AutomationEngine {
             inputs to the leased station, collect output when done. */
   _jobProcessStep(job, step, network, dim, getDimension) {
     const spec = this._wsSpec(step.machine);
-    if (!spec) { this._failJob(job, dim, `no ${step.machine} machine`); return true; }
+    // Machines without an RS workstation (stonecutter, other add-ons) run
+    // through the faced-machine route used by crafter processing patterns.
+    if (!spec) return this._jobExternalStep(job, step, network, dim, getDimension);
 
     // Validate the claimed station still exists and is ours.
     let w = null;
@@ -2532,6 +2558,117 @@ export class AutomationEngine {
     cfg.job.enchants = step.enchants || null;
     this.deviceRegistry.saveConfig(job.stationKey, cfg);
     return true;
+  }
+
+  /**
+   * External-machine processing step (stonecutter, other add-on machines):
+   * no RS workstation knows the machine, so drive the crafter that owns the
+   * pattern's faced machine — pull one ingredient set per pace interval and
+   * push it in, then wait for the output to land back in network storage
+   * (an Importer on the machine returns it, same as a manual processing
+   * craft). Returns "wait"/true/false like the other step handlers.
+   */
+  _jobExternalStep(job, step, network, dim, getDimension) {
+    // Bind the step to the crafter that owns its processing pattern (once).
+    if (job.crafterKey === undefined || job.crafterKey === null) {
+      job.crafterKey = "none";
+      for (const node of network.crafters || []) {
+        const ccfg = this.deviceRegistry.getConfig(node.key);
+        if ((ccfg.patterns || []).some((p) => p && p.out === step.out && p.processing)) {
+          job.crafterKey = node.key;
+          break;
+        }
+      }
+    }
+    if (job.crafterKey === "none") {
+      job.note = `no crafter knows the ${step.machine || "external"} pattern`;
+      return false;
+    }
+
+    const ccfg = this.deviceRegistry.getConfig(job.crafterKey);
+    const { dimensionId, location } = parsePosKey(job.crafterKey);
+    const cDim = dimensionId === job.dimId ? dim : getDimension(dimensionId);
+    let cBlock = null;
+    try { cBlock = cDim && cDim.getBlock(location); } catch (e) {}
+    if (!cBlock) return false;
+    const { root, rootCfg } = this._crafterChainRoot(cBlock, ccfg);
+    const targetLoc = addVec(root.location, getDeviceTargetOffset(root, rootCfg?.direction));
+    const handle = this.inventoryAdapter.getInventoryAt(root.dimension || cDim, targetLoc);
+    if (!handle) {
+      job.note = `no ${step.machine || "machine"} in front of crafter`;
+      return false;
+    }
+
+    const interval = Math.max(4, CRAFT_BASE_TICKS - this._upCount(ccfg, "rs:speed_upgrade") * CRAFT_SPEED_TICKS);
+
+    // Baseline output stock: the step completes once this much more output
+    // has been returned to the network.
+    const countOut = () => {
+      let n = 0;
+      try {
+        for (const e of this.networkManager.listItems(network, dim) || [])
+          if (e.item && e.item.typeId === step.out) n += e.count || 0;
+      } catch (e) {}
+      return n;
+    };
+    if (job.extBaseline === undefined || job.extBaseline === null) {
+      job.extBaseline = countOut();
+      job.extInjected = 0;
+    }
+
+    // Feed the machine one ingredient set per pace interval.
+    if ((job.extInjected || 0) < (step.crafts || 1)) {
+      step.tickAcc = (step.tickAcc || 0) + DEVICE_TICK_INTERVAL;
+      if (step.tickAcc < interval) return "wait";
+      step.tickAcc = 0;
+      const pulled = [];
+      let ok = true;
+      for (const ing of step.inputs || []) {
+        let need = Math.max(1, ing.count || 1);
+        for (const alt of substitutePool(ing.typeId)) {
+          if (need <= 0) break;
+          const pull = this.networkManager.extractByTypeId(network, dim, alt, need);
+          for (const e of pull.items || []) pulled.push(e);
+          need -= pull.extracted;
+        }
+        if (need > 0) { ok = false; break; }
+      }
+      if (!ok) {
+        for (const e of pulled) {
+          try { this.networkManager.insertSerializedItem(network, dim, e.item, e.count, this.ItemStack, this.EnchantmentTypes); } catch (e2) {}
+        }
+        return false; // blocked — upstream may still be producing the input
+      }
+      let allIn = true;
+      for (const e of pulled) {
+        const stacks = buildItemStacks(e.item, e.count, this.ItemStack, this.EnchantmentTypes);
+        let left = e.count;
+        for (const s of stacks) {
+          left -= this.inventoryAdapter.insertStack(handle, s);
+        }
+        if (left > 0) {
+          // Whatever the machine rejected goes back to the network.
+          try { this.networkManager.insertSerializedItem(network, dim, e.item, left, this.ItemStack, this.EnchantmentTypes); } catch (e2) {}
+          allIn = false;
+        }
+      }
+      if (!allIn) return false; // machine full — retry next pace tick
+      job.extInjected = (job.extInjected || 0) + 1;
+      return true;
+    }
+
+    // All sets fed — wait for the machine's output to return to storage.
+    const want = (job.extBaseline || 0) + (step.crafts || 1) * (step.outCount || 1);
+    if (countOut() >= want) {
+      job.idx += 1;
+      job.crafterKey = null;
+      job.extBaseline = null;
+      job.extInjected = 0;
+      job.note = null;
+      return true;
+    }
+    job.note = `waiting on ${step.machine || "machine"} output — needs an Importer`;
+    return false;
   }
 
   /**

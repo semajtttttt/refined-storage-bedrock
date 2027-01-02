@@ -258,13 +258,16 @@ export class MockDimension {
   /** Place a block (creating the MockBlock) and return it. */
   setBlock(loc, typeId, opts = {}) {
     const b = new MockBlock(typeId, loc, opts);
+    b.dimension = this;
     this.blocks.set(this._key(loc), b);
     return b;
   }
 
   /** Block at loc; air block when nothing was placed. */
   getBlock(loc) {
-    return this.blocks.get(this._key(loc)) || new MockBlock("minecraft:air", loc);
+    const b = this.blocks.get(this._key(loc)) || new MockBlock("minecraft:air", loc);
+    b.dimension = this;
+    return b;
   }
 
   /** Spawn by type id (auto container) or adopt a prebuilt entity. */
